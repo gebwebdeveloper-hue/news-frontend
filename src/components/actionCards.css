@@ -1,0 +1,112 @@
+.ld-actions-section {
+  padding: 6px 0 36px;
+  background-color: #f8f6f2;
+}
+
+.ld-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.ld-action-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 158px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #f4e4c5;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 4px 12px rgba(42, 24, 12, 0.09);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ld-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(42, 24, 12, 0.15);
+}
+
+.ld-action-card-content {
+  width: 100%;
+  padding: 14px 14px 14px 41%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ld-action-card-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #8f0f13;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.75);
+}
+
+.ld-action-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #261b12;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+}
+
+.ld-action-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #981014 0%, #71070a 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(72, 8, 10, 0.22);
+}
+
+.ld-action-arrow {
+  display: inline-flex;
+  width: 13px;
+  height: 13px;
+  transition: transform 0.2s;
+}
+
+.ld-action-card:hover .ld-action-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 1180px) {
+  .ld-actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .ld-action-card {
+    min-height: 170px;
+  }
+
+  .ld-action-card-content {
+    padding: 18px 20px 18px 39%;
+  }
+}
+
+@media (max-width: 640px) {
+  .ld-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-action-card {
+    min-height: 154px;
+  }
+
+  .ld-action-card-content {
+    padding: 16px 16px 16px 40%;
+  }
+}

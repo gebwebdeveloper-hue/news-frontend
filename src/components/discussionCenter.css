@@ -1,0 +1,206 @@
+.ld-discussion-section {
+  padding: 28px 0 18px;
+  background-color: #f8f6f2;
+}
+
+.ld-discussion-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #d6c3a5;
+  box-shadow: 0 6px 20px rgba(42, 24, 12, 0.1);
+  background-color: #f4e4c5;
+}
+
+.ld-discussion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 24px;
+  background: linear-gradient(180deg, #8b0c10 0%, #6b070a 100%);
+  color: #ffffff;
+  border-bottom: 1px solid #520406;
+}
+
+.ld-discussion-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ld-discussion-bookmark {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  color: #ffffff;
+}
+
+.ld-discussion-heading {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.ld-discussion-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.ld-discussion-all-link:hover {
+  opacity: 0.85;
+}
+
+.ld-discussion-arrow {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+
+.ld-discussion-all-link:hover .ld-discussion-arrow,
+.ld-discussion-cta:hover .ld-discussion-arrow {
+  transform: translateX(3px);
+}
+
+.ld-discussion-body {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 36px 26px 24px;
+  background-color: #f4e4c5;
+  background-image: url('/Vintage Parchment with Books and Quill.png');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.ld-discussion-media {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(92, 66, 38, 0.22);
+  box-shadow: 0 4px 14px rgba(32, 20, 10, 0.14);
+  aspect-ratio: 16 / 9.2;
+  background-color: #e6d7b9;
+}
+
+.ld-discussion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ld-discussion-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 120px;
+}
+
+.ld-discussion-article-title {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.25;
+  font-weight: 800;
+  color: #8f0f13;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+}
+
+.ld-discussion-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  color: #5b3e24;
+}
+
+.ld-discussion-divider-line {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(91, 62, 36, 0.15), rgba(91, 62, 36, 0.65));
+}
+
+.ld-discussion-divider-line:last-child {
+  background: linear-gradient(90deg, rgba(91, 62, 36, 0.65), rgba(91, 62, 36, 0.15));
+}
+
+.ld-discussion-divider-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: #6b4423;
+}
+
+.ld-discussion-excerpt {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: #24190f;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+}
+
+.ld-discussion-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #981014 0%, #74080b 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(72, 8, 10, 0.25);
+  transition: filter 0.2s, transform 0.15s;
+}
+
+.ld-discussion-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1080px) {
+  .ld-discussion-body {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 20px 24px;
+  }
+
+  .ld-discussion-content {
+    padding-right: 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ld-discussion-header {
+    padding: 12px 16px;
+  }
+
+  .ld-discussion-heading {
+    font-size: 18px;
+  }
+
+  .ld-discussion-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 16px;
+    background-size: cover;
+    background-position: right bottom;
+  }
+
+  .ld-discussion-content {
+    padding-right: 0;
+  }
+}

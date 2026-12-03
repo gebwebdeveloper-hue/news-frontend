@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import Hero from './components/hero';
-import LatestNews from './components/latestNews';
-import SpecialReports from './components/specialReports';
-import OpinionEditorial from './components/opinionEditorial';
-import Newsletter from './components/newsletter';
+import DiscussionCenter from './components/discussionCenter';
+import PopularSections from './components/popularSections';
+import ActionCards from './components/actionCards';
 import Footer from './components/footer';
 
 function App() {
@@ -12,10 +11,9 @@ function App() {
   return (
     <main>
       <Hero langCode={langCode} onLangChange={setLangCode} />
-      <LatestNews langCode={langCode} />
-      <SpecialReports langCode={langCode} />
-      <OpinionEditorial langCode={langCode} />
-      <Newsletter langCode={langCode} />
+      <DiscussionCenter langCode={langCode} />
+      <PopularSections langCode={langCode} />
+      <ActionCards langCode={langCode} />
       <Footer langCode={langCode} />
     </main>
   );

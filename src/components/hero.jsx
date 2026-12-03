@@ -19,6 +19,10 @@ const CONTENT = {
     timeText: '১০:৫৬ পূর্বাহ্ণ',
     taglineLine1: 'সময়ের সংবাদ,',
     taglineLine2: 'সমাজের দর্পণ',
+    mastheadTopText: 'লেখক ও পাঠকের মিলনমঞ্চ',
+    mastheadBottomText: 'সত্য ও সুন্দরের দর্পণ',
+    rightTaglineLine1: 'সাহিত্য • সংস্কৃতি • সমাজচিন্তা',
+    rightTaglineLine2: '— চেতনার আলোকবর্তিকা',
     searchPlaceholder: 'খবর খুঁজুন...',
     searchAria: 'অনুসন্ধান',
     langAria: 'ভাষা নির্বাচন করুন',
@@ -40,65 +44,32 @@ const CONTENT = {
     heroAria: 'প্রধান সংবাদ',
     slidesAria: 'প্রধান সংবাদ স্লাইড',
     slideLabel: 'স্লাইড',
+    prevSlideAria: 'পূর্ববর্তী স্লাইড',
+    nextSlideAria: 'পরবর্তী স্লাইড',
     featuredSlides: [
       {
         id: 1,
-        badge: 'প্রধান প্রতিবেদন',
-        title: 'ভারতের শিক্ষা ব্যবস্থায় বড় পরিবর্তনের পথে',
-        excerpt:
-          'নতুন জাতীয় শিক্ষা নীতির পরিপ্রেক্ষিতে বিদ্যালয় থেকে উচ্চশিক্ষা পর্যন্ত একাধিক গুরুত্বপূর্ণ সংস্কারের ঘোষণা। শিক্ষার্থী, শিক্ষক ও বিশেষজ্ঞদের মিশ্র প্রতিক্রিয়া।',
-        cta: 'সম্পূর্ণ প্রতিবেদন পড়ুন',
-        author: 'লেখকদল',
-        readTime: '৮ মিনিট পড়তে সময় লাগবে',
-        category: 'শিক্ষা',
-        image: '/hero-education.jpg',
-        imageAlt: 'বিদ্যালয়ে শিক্ষার্থীরা',
+        titleHighlight: 'সাহিত্যের',
+        titleMain: 'এক অনন্ত যাত্রা...',
+        subtitleLine1: 'লেখক দর্পণ—',
+        subtitleLine2: 'সাহিত্যের প্রতি, সমাজের প্রতি',
+        cta: 'পড়ুন আমাদের পত্রিকা',
       },
       {
         id: 2,
-        badge: 'বিশেষ প্রতিবেদন',
-        title: 'ত্রিপুরায় সবুজ পর্যটন ও পরিবেশবান্ধব অবকাঠামোয় নতুন দিশা',
-        excerpt:
-          'উত্তর-পূর্ব ভারতের পাহাড় ও অরণ্যঘেরা পর্যটন কেন্দ্রগুলিতে আধুনিক যোগাযোগ ও স্থানীয় কর্মসংস্থানের লক্ষ্যে নতুন প্রকল্পের সূচনা।',
-        cta: 'সম্পূর্ণ প্রতিবেদন পড়ুন',
-        author: 'লেখকদল',
-        readTime: '৬ মিনিট পড়তে সময় লাগবে',
-        category: 'রাজ্য সংবাদ',
-        image: '/hero-tourism.jpg',
-        imageAlt: 'ত্রিপুরার পাহাড়ি দৃশ্য',
+        titleHighlight: 'সময়ের',
+        titleMain: 'কথা ও ভাবনার দর্পণ...',
+        subtitleLine1: 'গল্প, কবিতা ও প্রবন্ধ—',
+        subtitleLine2: 'বাঙালির মননশীল পাঠশালা',
+        cta: 'বিশেষ সংখ্যা পড়ুন',
       },
       {
         id: 3,
-        badge: 'প্রযুক্তি বিশেষ',
-        title: 'দেশীয় সেমিকন্ডাক্টর শিল্পে নতুন বিনিয়োগ ও কর্মসংস্থানের সুযোগ',
-        excerpt:
-          'চিপ উৎপাদন ও ডিজাইন ক্ষেত্রে স্বনির্ভরতা অর্জনে একাধিক গবেষণা কেন্দ্র ও কারখানা স্থাপনের উদ্যোগ নিচ্ছে প্রযুক্তি সংস্থাগুলি।',
-        cta: 'সম্পূর্ণ প্রতিবেদন পড়ুন',
-        author: 'লেখকদল',
-        readTime: '৭ মিনিট পড়তে সময় লাগবে',
-        category: 'প্রযুক্তি',
-        image: '/hero-semiconductor.jpg',
-        imageAlt: 'সেমিকন্ডাক্টর মাইক্রোচিপ',
-      },
-    ],
-    secondaryStories: [
-      {
-        id: 'tripura-tourism',
-        badge: 'রাজ্য সংবাদ',
-        title: 'ত্রিপুরায় পর্যটনের নতুন সম্ভাবনা, বিনিয়োগে জোর রাজ্য সরকারের',
-        readTime: '৫ মিনিট পড়ুন',
-        location: 'ত্রিপুরা',
-        image: '/hero-tourism.jpg',
-        imageAlt: 'ত্রিপুরার কুয়াশাচ্ছন্ন পাহাড় ও অরণ্য',
-      },
-      {
-        id: 'semiconductor-india',
-        badge: 'প্রযুক্তি',
-        title: 'ভারতে সেমিকন্ডাক্টর উৎপাদনে নতুন উদ্যোগ',
-        readTime: '৬ মিনিট পড়ুন',
-        location: 'প্রযুক্তি',
-        image: '/hero-semiconductor.jpg',
-        imageAlt: 'আধুনিক সেমিকন্ডাক্টর সার্কিট বোর্ড',
+        titleHighlight: 'সৃজনের',
+        titleMain: 'আলোয় নতুন দিগন্ত...',
+        subtitleLine1: 'নবীন ও প্রবীণ লেখকের—',
+        subtitleLine2: 'অনন্য সাহিত্য সম্ভার',
+        cta: 'সব বিভাগ দেখুন',
       },
     ],
   },
@@ -114,6 +85,10 @@ const CONTENT = {
     timeText: '10:56 AM',
     taglineLine1: 'News of the Times,',
     taglineLine2: 'Mirror of Society',
+    mastheadTopText: 'Voice of Writers & Readers',
+    mastheadBottomText: 'Journal of Truth & Literature',
+    rightTaglineLine1: 'Literature • Culture • Society',
+    rightTaglineLine2: '— Reflection of the Times',
     searchPlaceholder: 'Search news...',
     searchAria: 'Search',
     langAria: 'Select language',
@@ -135,65 +110,32 @@ const CONTENT = {
     heroAria: 'Top Stories',
     slidesAria: 'Featured story slides',
     slideLabel: 'Slide',
+    prevSlideAria: 'Previous slide',
+    nextSlideAria: 'Next slide',
     featuredSlides: [
       {
         id: 1,
-        badge: 'Lead Story',
-        title: "India's Education System Set for Major Transformation",
-        excerpt:
-          'Major reforms announced from school to higher education under the National Education Policy, drawing mixed reactions from students, teachers, and experts.',
-        cta: 'Read Full Report',
-        author: 'Editorial Desk',
-        readTime: '8 min read',
-        category: 'Education',
-        image: '/hero-education.jpg',
-        imageAlt: 'Students walking toward school',
+        titleHighlight: 'An Endless',
+        titleMain: 'Journey of Literature...',
+        subtitleLine1: 'Lekhak Darpan —',
+        subtitleLine2: 'For Literature, For Society',
+        cta: 'Read Our Journal',
       },
       {
         id: 2,
-        badge: 'Special Report',
-        title: 'New Direction for Eco-Tourism & Green Infrastructure in Tripura',
-        excerpt:
-          'New projects launched across hill and forest destinations in Northeast India to boost modern connectivity and local employment.',
-        cta: 'Read Full Report',
-        author: 'Editorial Desk',
-        readTime: '6 min read',
-        category: 'State News',
-        image: '/hero-tourism.jpg',
-        imageAlt: 'Misty hills of Tripura',
+        titleHighlight: 'Mirror of',
+        titleMain: 'Time & Thought...',
+        subtitleLine1: 'Stories, Poetry & Essays —',
+        subtitleLine2: 'A Sanctuary for Thoughtful Readers',
+        cta: 'Explore Special Issue',
       },
       {
         id: 3,
-        badge: 'Tech Focus',
-        title: 'Fresh Investment & Job Growth in Domestic Semiconductor Industry',
-        excerpt:
-          'Technology firms are setting up new research centers and fabrication units to build self-reliance in chip design and manufacturing.',
-        cta: 'Read Full Report',
-        author: 'Editorial Desk',
-        readTime: '7 min read',
-        category: 'Technology',
-        image: '/hero-semiconductor.jpg',
-        imageAlt: 'Semiconductor microchip',
-      },
-    ],
-    secondaryStories: [
-      {
-        id: 'tripura-tourism',
-        badge: 'State News',
-        title: 'New Tourism Potential in Tripura as State Government Boosts Investment',
-        readTime: '5 min read',
-        location: 'Tripura',
-        image: '/hero-tourism.jpg',
-        imageAlt: 'Misty hills and forests in Tripura',
-      },
-      {
-        id: 'semiconductor-india',
-        badge: 'Technology',
-        title: 'New Initiative for Semiconductor Manufacturing in India',
-        readTime: '6 min read',
-        location: 'Technology',
-        image: '/hero-semiconductor.jpg',
-        imageAlt: 'Modern semiconductor circuit board',
+        titleHighlight: 'New Horizons',
+        titleMain: 'in Creative Writing...',
+        subtitleLine1: 'Voices of Writers —',
+        subtitleLine2: 'Heritage, Culture & Reflection',
+        cta: 'Browse All Sections',
       },
     ],
   },
@@ -244,11 +186,27 @@ function ChevronDownIcon() {
   );
 }
 
-function UserIcon() {
+function OpenBookIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 20c0-3.9 3.4-6.5 7.5-6.5s7.5 2.6 7.5 6.5" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16.5H4.5A2.5 2.5 0 0 0 2 22V5.5z" />
+      <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16.5h7.5A2.5 2.5 0 0 1 22 22V5.5z" />
+    </svg>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <polyline points="15 6 9 12 15 18" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <polyline points="9 6 15 12 9 18" />
     </svg>
   );
 }
@@ -276,6 +234,8 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
 
   const t = CONTENT[langCode];
   const currentLang = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
+  const homeNavItem = t.navItems.find((item) => item.isHome) || t.navItems[0];
+  const categoryNavItems = t.navItems.filter((item) => !item.isHome);
   const slideCount = t.featuredSlides.length;
   const currentSlide = t.featuredSlides[activeSlide % slideCount];
 
@@ -328,24 +288,75 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
             </ul>
           </div>
 
-          <div className="ld-datetime">
-            <span className="ld-datetime-item">
-              <CalendarIcon />
-              <span>{t.dateText}</span>
-            </span>
-            <span className="ld-datetime-sep" aria-hidden="true">|</span>
-            <span className="ld-datetime-item">
-              <ClockIcon />
-              <span>{t.timeText}</span>
-            </span>
+          <div className="ld-topbar-right">
+            <div className="ld-datetime">
+              <span className="ld-datetime-item">
+                <CalendarIcon />
+                <span>{t.dateText}</span>
+              </span>
+              <span className="ld-datetime-sep" aria-hidden="true">|</span>
+              <span className="ld-datetime-item">
+                <ClockIcon />
+                <span>{t.timeText}</span>
+              </span>
+            </div>
+
+            <div className="ld-topbar-actions">
+              <div className="ld-lang-dropdown" ref={langDropdownRef}>
+                <button
+                  type="button"
+                  className={`ld-lang-btn ${langMenuOpen ? 'is-open' : ''}`}
+                  onClick={() => setLangMenuOpen((prev) => !prev)}
+                  aria-haspopup="listbox"
+                  aria-expanded={langMenuOpen}
+                  aria-label={t.langAria}
+                >
+                  <span>{currentLang.label}</span>
+                  <span className="ld-lang-caret" aria-hidden="true">▾</span>
+                </button>
+
+                {langMenuOpen && (
+                  <ul className="ld-lang-menu" role="listbox" aria-label={t.langAria}>
+                    {LANGUAGES.map((lang) => {
+                      const isSelected = lang.code === langCode;
+                      return (
+                        <li key={lang.code} role="option" aria-selected={isSelected}>
+                          <button
+                            type="button"
+                            className={`ld-lang-option ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              setLangCode(lang.code);
+                              setLangMenuOpen(false);
+                            }}
+                          >
+                            <span>{lang.nativeName}</span>
+                            {isSelected && <span className="ld-lang-check" aria-hidden="true">✓</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <button type="button" className="ld-subscribe-btn">
+                {t.subscribe}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Masthead Header */}
+      {/* Main Vintage Parchment Masthead Header */}
       <header className="ld-header">
         <div className="ld-container ld-header-inner">
-          <div className="ld-brand">
+          <div className="ld-tagline ld-tagline-left">
+            <span>{t.taglineLine1}</span>
+            <span>{t.taglineLine2}</span>
+          </div>
+
+          <div className="ld-brand-center">
+            <span className="ld-masthead-kicker">{t.mastheadTopText}</span>
             <a href="#home" className="ld-logo-link" aria-label="লেখক দর্পণ">
               <img
                 src="/Bengali Author Mirror Logo.png"
@@ -353,15 +364,70 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
                 className="ld-logo-img"
               />
             </a>
-            <span className="ld-brand-divider" aria-hidden="true" />
-            <div className="ld-tagline">
-              <span>{t.taglineLine1}</span>
-              <span>{t.taglineLine2}</span>
+            <div className="ld-masthead-sub">
+              <span className="ld-masthead-line" aria-hidden="true" />
+              <span>{t.mastheadBottomText}</span>
+              <span className="ld-masthead-line" aria-hidden="true" />
             </div>
           </div>
 
-          <div className="ld-header-actions">
-            {searchOpen && (
+          <div className="ld-tagline ld-tagline-right">
+            <span>{t.rightTaglineLine1}</span>
+            <span>{t.rightTaglineLine2}</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Primary Category Navigation */}
+      <nav className="ld-nav" aria-label={t.navAria}>
+        <div className="ld-container ld-nav-inner">
+          <button
+            type="button"
+            className={`ld-nav-square-btn ld-nav-home-btn ${activeNav === homeNavItem.id ? 'is-active' : ''}`}
+            onClick={() => setActiveNav(homeNavItem.id)}
+            aria-label={homeNavItem.label}
+            title={homeNavItem.label}
+          >
+            <HomeIcon />
+          </button>
+
+          <ul className="ld-nav-list">
+            {categoryNavItems.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <li key={item.id} className="ld-nav-item">
+                  <button
+                    type="button"
+                    className={`ld-nav-link ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setActiveNav(item.id)}
+                  >
+                    <span>{item.label}</span>
+                    {item.hasDropdown && (
+                      <span className="ld-nav-chevron">
+                        <ChevronDownIcon />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <button
+            type="button"
+            className={`ld-nav-square-btn ld-nav-search-btn ${searchOpen ? 'is-active' : ''}`}
+            aria-label={t.searchAria}
+            aria-expanded={searchOpen}
+            title={t.searchAria}
+            onClick={() => setSearchOpen((prev) => !prev)}
+          >
+            <SearchIcon />
+          </button>
+        </div>
+
+        {searchOpen && (
+          <div className="ld-nav-search-bar">
+            <div className="ld-container">
               <form
                 className="ld-search-form"
                 onSubmit={(e) => {
@@ -375,184 +441,76 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label={t.searchAria}
+                  autoFocus
                 />
               </form>
-            )}
-
-            <button
-              type="button"
-              className="ld-icon-btn"
-              aria-label={t.searchAria}
-              onClick={() => setSearchOpen((prev) => !prev)}
-            >
-              <SearchIcon />
-            </button>
-
-            <div className="ld-lang-dropdown" ref={langDropdownRef}>
-              <button
-                type="button"
-                className={`ld-lang-btn ${langMenuOpen ? 'is-open' : ''}`}
-                onClick={() => setLangMenuOpen((prev) => !prev)}
-                aria-haspopup="listbox"
-                aria-expanded={langMenuOpen}
-                aria-label={t.langAria}
-              >
-                <span>{currentLang.label}</span>
-                <span className="ld-lang-caret" aria-hidden="true">▾</span>
-              </button>
-
-              {langMenuOpen && (
-                <ul className="ld-lang-menu" role="listbox" aria-label={t.langAria}>
-                  {LANGUAGES.map((lang) => {
-                    const isSelected = lang.code === langCode;
-                    return (
-                      <li key={lang.code} role="option" aria-selected={isSelected}>
-                        <button
-                          type="button"
-                          className={`ld-lang-option ${isSelected ? 'is-selected' : ''}`}
-                          onClick={() => {
-                            setLangCode(lang.code);
-                            setLangMenuOpen(false);
-                          }}
-                        >
-                          <span>{lang.nativeName}</span>
-                          {isSelected && <span className="ld-lang-check" aria-hidden="true">✓</span>}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
             </div>
-
-            <button type="button" className="ld-subscribe-btn">
-              {t.subscribe}
-            </button>
           </div>
-        </div>
-      </header>
-
-      {/* Primary Category Navigation */}
-      <nav className="ld-nav" aria-label={t.navAria}>
-        <div className="ld-container">
-          <ul className="ld-nav-list">
-            {t.navItems.map((item) => {
-              const isActive = activeNav === item.id;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`ld-nav-link ${isActive ? 'is-active' : ''}`}
-                    onClick={() => setActiveNav(item.id)}
-                  >
-                    {item.isHome && (
-                      <span className="ld-nav-home-icon">
-                        <HomeIcon />
-                      </span>
-                    )}
-                    <span>{item.label}</span>
-                    {item.hasDropdown && (
-                      <span className="ld-nav-chevron">
-                        <ChevronDownIcon />
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        )}
       </nav>
 
       {/* Hero Section */}
       <section className="ld-hero-section" aria-label={t.heroAria}>
-        <div className="ld-container">
-          <div className="ld-hero-grid">
-            {/* Left Main Featured Story */}
-            <article className="ld-hero-main">
-              <div className="ld-hero-main-media" key={`media-${currentSlide.id}`}>
-                <img
-                  src={currentSlide.image}
-                  alt={currentSlide.imageAlt}
-                  className="ld-hero-main-img"
-                />
-                <div className="ld-hero-main-fade" aria-hidden="true" />
-              </div>
+        <button
+          type="button"
+          className="ld-hero-arrow ld-hero-arrow-prev"
+          aria-label={t.prevSlideAria}
+          onClick={() => setActiveSlide((prev) => (prev - 1 + slideCount) % slideCount)}
+        >
+          <ChevronLeftIcon />
+        </button>
 
-              <div className="ld-hero-main-content" key={`content-${currentSlide.id}`}>
-                <span className="ld-badge">{currentSlide.badge}</span>
+        <div className="ld-container ld-hero-container">
+          <div className="ld-hero-banner-content" key={`content-${currentSlide.id}`}>
+            <h1 className="ld-hero-title">
+              <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>
+              <span className="ld-hero-title-main">{currentSlide.titleMain}</span>
+            </h1>
 
-                <h1 className="ld-hero-title">{currentSlide.title}</h1>
-
-                <p className="ld-hero-excerpt">{currentSlide.excerpt}</p>
-
-                <a href="#featured-story" className="ld-hero-cta">
-                  <span>{currentSlide.cta}</span>
-                  <span className="ld-cta-arrow">
-                    <ArrowRightIcon />
-                  </span>
-                </a>
-
-                <div className="ld-hero-meta">
-                  <span className="ld-meta-item">
-                    <UserIcon />
-                    <span>{currentSlide.author}</span>
-                  </span>
-                  <span className="ld-meta-item">
-                    <ClockIcon />
-                    <span>{currentSlide.readTime}</span>
-                  </span>
-                  <span className="ld-meta-sep" aria-hidden="true">|</span>
-                  <span className="ld-meta-category">{currentSlide.category}</span>
-                </div>
-              </div>
-            </article>
-
-            {/* Right Stacked Secondary Cards */}
-            <div className="ld-hero-sidebar">
-              {t.secondaryStories.map((story) => (
-                <article key={story.id} className="ld-side-card">
-                  <img
-                    src={story.image}
-                    alt={story.imageAlt}
-                    className="ld-side-card-img"
-                  />
-                  <div className="ld-side-card-overlay" aria-hidden="true" />
-
-                  <div className="ld-side-card-content">
-                    <span className="ld-badge ld-badge-sm">{story.badge}</span>
-
-                    <div className="ld-side-card-bottom">
-                      <h2 className="ld-side-card-title">{story.title}</h2>
-                      <div className="ld-side-card-meta">
-                        <span className="ld-meta-item">
-                          <ClockIcon />
-                          <span>{story.readTime}</span>
-                        </span>
-                        <span className="ld-meta-sep" aria-hidden="true">|</span>
-                        <span>{story.location}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
+            <div className="ld-hero-divider" aria-hidden="true">
+              <span className="ld-hero-divider-line" />
+              <span className="ld-hero-divider-icon">
+                <OpenBookIcon />
+              </span>
+              <span className="ld-hero-divider-line" />
             </div>
-          </div>
 
-          {/* Carousel Dots */}
-          <div className="ld-hero-dots" role="tablist" aria-label={t.slidesAria}>
-            {t.featuredSlides.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={activeSlide === index}
-                aria-label={`${t.slideLabel} ${index + 1}`}
-                className={`ld-dot ${activeSlide === index ? 'is-active' : ''}`}
-                onClick={() => setActiveSlide(index)}
-              />
-            ))}
+            <p className="ld-hero-subtitle">
+              <span>{currentSlide.subtitleLine1}</span>
+              <span>{currentSlide.subtitleLine2}</span>
+            </p>
+
+            <a href="#featured-story" className="ld-hero-cta">
+              <span>{currentSlide.cta}</span>
+              <span className="ld-cta-arrow">
+                <ArrowRightIcon />
+              </span>
+            </a>
           </div>
+        </div>
+
+        <button
+          type="button"
+          className="ld-hero-arrow ld-hero-arrow-next"
+          aria-label={t.nextSlideAria}
+          onClick={() => setActiveSlide((prev) => (prev + 1) % slideCount)}
+        >
+          <ChevronRightIcon />
+        </button>
+
+        {/* Carousel Dots */}
+        <div className="ld-hero-dots" role="tablist" aria-label={t.slidesAria}>
+          {t.featuredSlides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              aria-selected={activeSlide === index}
+              aria-label={`${t.slideLabel} ${index + 1}`}
+              className={`ld-dot ${activeSlide === index ? 'is-active' : ''}`}
+              onClick={() => setActiveSlide(index)}
+            />
+          ))}
         </div>
       </section>
     </div>
