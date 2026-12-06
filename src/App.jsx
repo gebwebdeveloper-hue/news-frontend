@@ -4,6 +4,7 @@ import DiscussionCenter from './components/discussionCenter';
 import PopularSections from './components/popularSections';
 import ActionCards from './components/actionCards';
 import AdvertiseSection from './components/advertiseSection';
+import GamesSection from './components/gamesSection';
 import Footer from './components/footer';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
       <AdvertiseSection langCode={langCode} />
       <PopularSections langCode={langCode} />
       <ActionCards langCode={langCode} />
+      <GamesSection langCode={langCode} />
       <Footer langCode={langCode} />
     </main>
   );

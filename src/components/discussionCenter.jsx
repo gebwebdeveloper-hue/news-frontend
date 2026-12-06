@@ -2,35 +2,35 @@ import './discussionCenter.css';
 
 const CONTENT = {
   bn: {
-    sectionAria: 'আলোচনার কেন্দ্র',
-    headerTitle: 'আলোচনার কেন্দ্র',
-    viewAll: 'সকল আলোচনা',
+    sectionAria: 'আমাদের ত্রিপুরার অজানা তথ্য',
+    headerTitle: 'আমাদের ত্রিপুরার অজানা তথ্য',
+    viewAll: 'আমাদের প্রকাশনা দেখুন',
     articleTitle: 'ত্রিপুরার ইতিহাসে রাজবংশীয় প্রশাসনিকতা',
     articleExcerpt:
       'উত্তর-পূর্ব ভারতের ইতিহাসে ত্রিপুরার রাজবংশের এক অনন্য অধ্যায়, যার প্রশাসনিক বৈশিষ্ট্য আজও গবেষণার বিষয় হয়ে আছে।',
     cta: 'বিস্তারিত পড়ুন',
     imageAlt: 'উজ্জয়ন্ত প্রাসাদ, আগরতলা',
-    issueAria: 'সাম্প্রতিক সংখ্যা',
+    issueAria: 'মাসিক পত্রিকা — সাম্প্রতিক সংখ্যা',
     issueHeaderTitle: 'সাম্প্রতিক সংখ্যা',
     issueLogoAlt: 'লেখক দর্পণ',
-    issueTagline: 'সাহিত্য ও সংস্কৃতি বিষয়ক',
+    issueTagline: 'লেখক ত্রিপুরা পাবলিশার্স নিবেদিত',
     issueMonth: 'নভেম্বর ২০২৫',
     issueNumber: 'সংখ্যা: ১২৮',
     issueCta: 'অনলাইন পত্রিকা পড়ুন',
   },
   en: {
-    sectionAria: 'Discussion Center',
-    headerTitle: 'Discussion Center',
-    viewAll: 'All Discussions',
+    sectionAria: 'Unknown Facts of Our Tripura',
+    headerTitle: 'Unknown Facts of Our Tripura',
+    viewAll: 'Click here for our publications',
     articleTitle: 'Dynastic Administration in the History of Tripura',
     articleExcerpt:
       'A remarkable chapter in Northeast Indian history, the royal administration of Tripura remains a subject of deep scholarly research today.',
     cta: 'Read Details',
     imageAlt: 'Ujjayanta Palace in bloom, Agartala',
-    issueAria: 'Recent Issue',
+    issueAria: 'Monthly Magazine — Recent Issue',
     issueHeaderTitle: 'Recent Issue',
     issueLogoAlt: 'Lekhak Darpan',
-    issueTagline: 'Literature & Culture',
+    issueTagline: 'Lekhok Tripura Publishers Presents',
     issueMonth: 'November 2025',
     issueNumber: 'Issue: 128',
     issueCta: 'Read Online Magazine',
@@ -122,7 +122,12 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
                 <h2 className="ld-discussion-heading">{t.headerTitle}</h2>
               </div>
 
-              <a href="#all-discussions" className="ld-discussion-all-link">
+              <a
+                href="https://lekhoktripura.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ld-discussion-all-link"
+              >
                 <span>{t.viewAll}</span>
                 <span className="ld-discussion-arrow">
                   <ArrowRightIcon />
@@ -162,7 +167,7 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
             </div>
           </div>
 
-          <aside className="ld-issue-card" aria-label={t.issueAria}>
+          <aside id="monthly-magazine" className="ld-issue-card" aria-label={t.issueAria}>
             <header className="ld-discussion-header ld-issue-header">
               <span className="ld-issue-header-icon">
                 <FeatherIcon />
@@ -171,7 +176,13 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
             </header>
 
             <div className="ld-issue-body">
-              <div className="ld-issue-cover">
+              <a
+                href="https://lekhoktripura.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ld-issue-cover"
+                aria-label={t.issueAria}
+              >
                 <div className="ld-issue-cover-top">
                   <img
                     src="/Bengali Author Mirror Logo.png"
@@ -189,9 +200,14 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
                   <span>{t.issueMonth}</span>
                   <span>{t.issueNumber}</span>
                 </div>
-              </div>
+              </a>
 
-              <a href="#online-magazine" className="ld-discussion-cta ld-issue-cta">
+              <a
+                href="https://lekhoktripura.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ld-discussion-cta ld-issue-cta"
+              >
                 <span>{t.issueCta}</span>
                 <span className="ld-discussion-arrow">
                   <ArrowRightIcon />

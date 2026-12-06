@@ -90,7 +90,9 @@ export default function ActionCards({ langCode = 'bn' }) {
   const t = CONTENT[langCode] || CONTENT.bn;
 
   return (
-    <section className="ld-actions-section" aria-label={t.sectionAria}>
+    <section id="submit-writing" className="ld-actions-section" aria-label={t.sectionAria}>
+      <div id="subscription" />
+      <div id="know-writers" />
       <div className="ld-container">
         <div className="ld-actions-grid">
           {t.cards.map((card) => (

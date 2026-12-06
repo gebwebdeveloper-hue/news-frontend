@@ -29,17 +29,22 @@ const CONTENT = {
     subscribe: 'সাবস্ক্রাইব',
     navAria: 'প্রধান মেনু',
     navItems: [
-      { id: 'home', label: 'হোম', isHome: true },
-      { id: 'national', label: 'জাতীয়', hasDropdown: true },
-      { id: 'politics', label: 'রাজনীতি' },
-      { id: 'state', label: 'রাজ্য সংবাদ' },
-      { id: 'education', label: 'শিক্ষা' },
-      { id: 'tech', label: 'প্রযুক্তি' },
-      { id: 'economy', label: 'অর্থনীতি' },
-      { id: 'sports', label: 'খেলা' },
-      { id: 'entertainment', label: 'বিনোদন' },
-      { id: 'opinion', label: 'মতামত' },
-      { id: 'special', label: 'বিশেষ প্রতিবেদন' },
+      { id: 'home', label: 'হোম', href: '#home', isHome: true },
+      { id: 'monthly-magazine', label: 'মাসিক পত্রিকা', href: '#monthly-magazine' },
+      { id: 'know-writers', label: 'লেখক পরিচিতি', href: '#know-writers' },
+      { id: 'subscription', label: 'সাবস্ক্রিপশন', href: '#subscription' },
+      { id: 'games', label: 'খেলার আসর', href: '#games' },
+      {
+        id: 'contact-for',
+        label: 'যোগাযোগ করুন',
+        hasDropdown: true,
+        dropdownItems: [
+          { id: 'ad', label: 'বিজ্ঞাপনের জন্য (Biggapon)', href: '#advertise' },
+          { id: 'story', label: 'গল্প প্রকাশের জন্য (Story)', href: '#submit-writing' },
+          { id: 'poem', label: 'কবিতা প্রকাশের জন্য (Kobita)', href: '#submit-writing' },
+          { id: 'serial', label: 'ধারাবাহিক গল্প প্রকাশের জন্য (Dharabahik Golpo)', href: '#submit-writing' },
+        ],
+      },
     ],
     heroAria: 'প্রধান সংবাদ',
     slidesAria: 'প্রধান সংবাদ স্লাইড',
@@ -95,17 +100,22 @@ const CONTENT = {
     subscribe: 'Subscribe',
     navAria: 'Primary menu',
     navItems: [
-      { id: 'home', label: 'Home', isHome: true },
-      { id: 'national', label: 'National', hasDropdown: true },
-      { id: 'politics', label: 'Politics' },
-      { id: 'state', label: 'State News' },
-      { id: 'education', label: 'Education' },
-      { id: 'tech', label: 'Technology' },
-      { id: 'economy', label: 'Economy' },
-      { id: 'sports', label: 'Sports' },
-      { id: 'entertainment', label: 'Entertainment' },
-      { id: 'opinion', label: 'Opinion' },
-      { id: 'special', label: 'Special Reports' },
+      { id: 'home', label: 'Home', href: '#home', isHome: true },
+      { id: 'monthly-magazine', label: 'Monthly Magazine', href: '#monthly-magazine' },
+      { id: 'know-writers', label: 'Know Writers', href: '#know-writers' },
+      { id: 'subscription', label: 'Subscription', href: '#subscription' },
+      { id: 'games', label: 'Play Games', href: '#games' },
+      {
+        id: 'contact-for',
+        label: 'Contact for',
+        hasDropdown: true,
+        dropdownItems: [
+          { id: 'ad', label: 'For Advertisement (Biggapon)', href: '#advertise' },
+          { id: 'story', label: 'For Publishing Short Story (Story)', href: '#submit-writing' },
+          { id: 'poem', label: 'For Publishing Poem (Kobita)', href: '#submit-writing' },
+          { id: 'serial', label: 'For Publishing Serial Stories (Dharabahik Golpo)', href: '#submit-writing' },
+        ],
+      },
     ],
     heroAria: 'Top Stories',
     slidesAria: 'Featured story slides',
@@ -207,7 +217,9 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [internalLangCode, setInternalLangCode] = useState('bn');
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const langDropdownRef = useRef(null);
+  const contactDropdownRef = useRef(null);
 
   const langCode = controlledLangCode ?? internalLangCode;
   const setLangCode = onLangChange ?? setInternalLangCode;
@@ -237,10 +249,14 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
       if (langDropdownRef.current && !langDropdownRef.current.contains(event.target)) {
         setLangMenuOpen(false);
       }
+      if (contactDropdownRef.current && !contactDropdownRef.current.contains(event.target)) {
+        setContactMenuOpen(false);
+      }
     }
     function handleEscape(event) {
       if (event.key === 'Escape') {
         setLangMenuOpen(false);
+        setContactMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -300,20 +316,56 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
           <ul className="ld-nav-list">
             {categoryNavItems.map((item) => {
               const isActive = activeNav === item.id;
-              return (
-                <li key={item.id} className="ld-nav-item">
-                  <button
-                    type="button"
-                    className={`ld-nav-link ${isActive ? 'is-active' : ''}`}
-                    onClick={() => setActiveNav(item.id)}
-                  >
-                    <span>{item.label}</span>
-                    {item.hasDropdown && (
-                      <span className="ld-nav-chevron">
+              if (item.hasDropdown && item.dropdownItems) {
+                return (
+                  <li key={item.id} className="ld-nav-item ld-nav-has-dropdown" ref={contactDropdownRef}>
+                    <button
+                      type="button"
+                      className={`ld-nav-link ${isActive || contactMenuOpen ? 'is-active' : ''}`}
+                      aria-haspopup="menu"
+                      aria-expanded={contactMenuOpen}
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        setContactMenuOpen((prev) => !prev);
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      <span className={`ld-nav-chevron ${contactMenuOpen ? 'is-open' : ''}`}>
                         <ChevronDownIcon />
                       </span>
+                    </button>
+
+                    {contactMenuOpen && (
+                      <ul className="ld-nav-dropdown-menu" role="menu">
+                        {item.dropdownItems.map((sub) => (
+                          <li key={sub.id} role="none">
+                            <a
+                              href={sub.href}
+                              role="menuitem"
+                              className="ld-nav-dropdown-link"
+                              onClick={() => setContactMenuOpen(false)}
+                            >
+                              {sub.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                  </button>
+                  </li>
+                );
+              }
+              return (
+                <li key={item.id} className="ld-nav-item">
+                  <a
+                    href={item.href || '#home'}
+                    className={`ld-nav-link ${isActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setActiveNav(item.id);
+                      setContactMenuOpen(false);
+                    }}
+                  >
+                    <span>{item.label}</span>
+                  </a>
                 </li>
               );
             })}

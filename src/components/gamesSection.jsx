@@ -1,0 +1,707 @@
+import { useState } from 'react';
+import './gamesSection.css';
+
+const CONTENT = {
+  bn: {
+    sectionAria: 'খেলার আসর',
+    headerTitle: 'খেলার আসর',
+    headerTag: 'বুদ্ধি ও সাহিত্যের খেলা',
+    tabs: [
+      { id: 'xo', label: 'X ও O (টিক-ট্যাক-টো)' },
+      { id: 'crossword', label: '১. বাংলা শব্দছক' },
+      { id: 'sudoku', label: '২. সুডোকু (Sudoku)' },
+      { id: 'quiz', label: '৩. সাহিত্য কুইজ' },
+    ],
+    xo: {
+      title: 'X ও O খেলা',
+      vsCpu: 'কম্পিউটারের সাথে',
+      twoPlayer: '২ জন খেলোয়াড়',
+      turn: 'চাল:',
+      winner: 'বিজয়ী:',
+      draw: 'খেলা ড্র হয়েছে!',
+      reset: 'নতুন খেলা',
+    },
+    crossword: {
+      title: 'বাংলা শব্দছক',
+      subtitle: 'ঘর নির্বাচন করে নিচের অক্ষর থেকে সঠিক অক্ষর বসান অথবা টাইপ করুন',
+      acrossTitle: 'পাশাপাশি',
+      downTitle: 'উপর-নিচ',
+      acrossClues: [
+        '১. লেখার উপকরণ (৩ অক্ষর)',
+        '৩. চোখ (৩ অক্ষর)',
+      ],
+      downClues: [
+        '১. বলা বা বর্ণনা (৩ অক্ষর)',
+        '২. নিমগ্ন বা ডুবে থাকা (৩ অক্ষর)',
+      ],
+      check: 'যাচাই করুন',
+      reveal: 'উত্তর দেখুন',
+      reset: 'রিসেট',
+      solvedMsg: 'অভিনন্দন! সব শব্দ সঠিক হয়েছে।',
+      partialMsg: 'কিছু ঘর এখনো খালি বা ভুল আছে।',
+    },
+    sudoku: {
+      title: 'সুডোকু (৯×৯)',
+      subtitle: 'প্রতিটি সারি, স্তম্ভ ও ৩×৩ বক্সে ১ থেকে ৯ পর্যন্ত সংখ্যা একবার করে বসান',
+      check: 'যাচাই করুন',
+      hint: 'সংকেত',
+      reset: 'নতুন করে শুরু',
+      solvedMsg: 'দারুণ! সুডোকু সম্পূর্ণ সঠিক হয়েছে।',
+      errorMsg: 'লাল চিহ্নিত ঘরে নিয়ম অনুযায়ী ভুল আছে।',
+    },
+    quiz: {
+      title: 'সাহিত্য কুইজ',
+      scoreLabel: 'স্কোর:',
+      questionLabel: 'প্রশ্ন',
+      next: 'পরবর্তী প্রশ্ন',
+      finish: 'ফলাফল দেখুন',
+      restart: 'আবার খেলুন',
+      resultTitle: 'কুইজ সম্পন্ন!',
+      questions: [
+        {
+          q: 'ত্রিপুরার রাজবংশের প্রাচীন ইতিহাস কোন গ্রন্থে লিপিবদ্ধ আছে?',
+          options: ['রাজমালা', 'চৈতন্যচরিতামৃত', 'মনসামঙ্গল', 'অন্নদামঙ্গল'],
+          answer: 0,
+        },
+        {
+          q: '“গীতাঞ্জলি” কাব্যগ্রন্থের জন্য কে নোবেল পুরস্কার লাভ করেন?',
+          options: ['কাজী নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'জীবনানন্দ দাশ', 'মাইকেল মধুসূদন দত্ত'],
+          answer: 1,
+        },
+        {
+          q: '“বিদ্রোহী” কবিতার রচয়িতা কে?',
+          options: ['সুকান্ত ভট্টাচার্য', 'সত্যেন্দ্রনাথ দত্ত', 'কাজী নজরুল ইসলাম', 'জসীমউদ্দীন'],
+          answer: 2,
+        },
+        {
+          q: 'ত্রিপুরার বিখ্যাত প্রাসাদ “উজ্জয়ন্ত প্রাসাদ” কোন শহরে অবস্থিত?',
+          options: ['উদয়পুর', 'ধর্মনগর', 'আগরতলা', 'কৈলাসহর'],
+          answer: 2,
+        },
+      ],
+    },
+  },
+  en: {
+    sectionAria: 'Play Games',
+    headerTitle: 'Play Games',
+    headerTag: 'Mind & Literary Puzzles',
+    tabs: [
+      { id: 'xo', label: 'X & O (Tic-Tac-Toe)' },
+      { id: 'crossword', label: '1. বাংলা শব্দছক (Crossword)' },
+      { id: 'sudoku', label: '2. Sudoku' },
+      { id: 'quiz', label: '3. সাহিত্য কুইজ (Quiz)' },
+    ],
+    xo: {
+      title: 'X & O Game',
+      vsCpu: 'Vs Computer',
+      twoPlayer: '2 Players',
+      turn: 'Turn:',
+      winner: 'Winner:',
+      draw: "It's a Draw!",
+      reset: 'New Game',
+    },
+    crossword: {
+      title: 'Bengali Crossword (বাংলা শব্দছক)',
+      subtitle: 'Select a cell and pick a Bengali letter below or type directly',
+      acrossTitle: 'Across',
+      downTitle: 'Down',
+      acrossClues: [
+        '1. Writing instrument (3 letters)',
+        '3. Eye (3 letters)',
+      ],
+      downClues: [
+        '1. Narration / speaking (3 letters)',
+        '2. Deeply absorbed (3 letters)',
+      ],
+      check: 'Check',
+      reveal: 'Reveal',
+      reset: 'Reset',
+      solvedMsg: 'Congratulations! All words are correct.',
+      partialMsg: 'Some cells are still empty or incorrect.',
+    },
+    sudoku: {
+      title: 'Sudoku (9×9)',
+      subtitle: 'Fill every row, column, and 3×3 box with digits 1–9 without repeats',
+      check: 'Check',
+      hint: 'Hint',
+      reset: 'Reset',
+      solvedMsg: 'Well done! Sudoku solved accurately.',
+      errorMsg: 'Highlighted cells contain a conflict.',
+    },
+    quiz: {
+      title: 'Literature Quiz (সাহিত্য কুইজ)',
+      scoreLabel: 'Score:',
+      questionLabel: 'Question',
+      next: 'Next Question',
+      finish: 'See Results',
+      restart: 'Play Again',
+      resultTitle: 'Quiz Complete!',
+      questions: [
+        {
+          q: 'Which historic chronicle records the royal dynasty of Tripura?',
+          options: ['Rajmala', 'Chaitanya Charitamrita', 'Manasamangal', 'Annadamangal'],
+          answer: 0,
+        },
+        {
+          q: 'Who won the Nobel Prize in Literature for "Gitanjali"?',
+          options: ['Kazi Nazrul Islam', 'Rabindranath Tagore', 'Jibanananda Das', 'Michael Madhusudan Dutt'],
+          answer: 1,
+        },
+        {
+          q: 'Who wrote the iconic Bengali poem "Bidrohi" (The Rebel)?',
+          options: ['Sukanta Bhattacharya', 'Satyendranath Dutta', 'Kazi Nazrul Islam', 'Jasimuddin'],
+          answer: 2,
+        },
+        {
+          q: 'In which city is Tripura’s famous Ujjayanta Palace located?',
+          options: ['Udaipur', 'Dharmanagar', 'Agartala', 'Kailashahar'],
+          answer: 2,
+        },
+      ],
+    },
+  },
+};
+
+const XO_WIN_LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+
+function getXoWinner(board) {
+  for (const [a, b, c] of XO_WIN_LINES) {
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      return { winner: board[a], line: [a, b, c] };
+    }
+  }
+  return null;
+}
+
+const CROSSWORD_SOLUTION = [
+  ['ক', 'ল', 'ম'],
+  ['থ', null, 'গ'],
+  ['ন', 'য়', 'ন'],
+];
+
+const CROSSWORD_NUMBERS = {
+  '0-0': '১',
+  '0-2': '২',
+  '2-0': '৩',
+};
+
+const CROSSWORD_LETTERS = ['ক', 'ল', 'ম', 'থ', 'গ', 'ন', 'য়'];
+
+const SUDOKU_PUZZLE = [
+  [5, 3, 0, 0, 7, 0, 0, 0, 0],
+  [6, 0, 0, 1, 9, 5, 0, 0, 0],
+  [0, 9, 8, 0, 0, 0, 0, 6, 0],
+  [8, 0, 0, 0, 6, 0, 0, 0, 3],
+  [4, 0, 0, 8, 0, 3, 0, 0, 1],
+  [7, 0, 0, 0, 2, 0, 0, 0, 6],
+  [0, 6, 0, 0, 0, 0, 2, 8, 0],
+  [0, 0, 0, 4, 1, 9, 0, 0, 5],
+  [0, 0, 0, 0, 8, 0, 0, 7, 9],
+];
+
+const SUDOKU_SOLUTION = [
+  [5, 3, 4, 6, 7, 8, 9, 1, 2],
+  [6, 7, 2, 1, 9, 5, 3, 4, 8],
+  [1, 9, 8, 3, 4, 2, 5, 6, 7],
+  [8, 5, 9, 7, 6, 1, 4, 2, 3],
+  [4, 2, 6, 8, 5, 3, 7, 9, 1],
+  [7, 1, 3, 9, 2, 4, 8, 5, 6],
+  [9, 6, 1, 5, 3, 7, 2, 8, 4],
+  [2, 8, 7, 4, 1, 9, 6, 3, 5],
+  [3, 4, 5, 2, 8, 6, 1, 7, 9],
+];
+
+function GamepadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="6" width="20" height="12" rx="4" />
+      <line x1="6" y1="12" x2="10" y2="12" />
+      <line x1="8" y1="10" x2="8" y2="14" />
+      <circle cx="15.5" cy="11" r="0.8" fill="currentColor" />
+      <circle cx="17.5" cy="13" r="0.8" fill="currentColor" />
+    </svg>
+  );
+}
+
+function XoGame({ labels }) {
+  const [board, setBoard] = useState(Array(9).fill(null));
+  const [xIsNext, setXIsNext] = useState(true);
+  const [vsCpu, setVsCpu] = useState(true);
+
+  const winInfo = getXoWinner(board);
+  const isDraw = !winInfo && board.every(Boolean);
+
+  function pickCpuMove(nextBoard) {
+    const empty = nextBoard
+      .map((v, i) => (v === null ? i : -1))
+      .filter((i) => i !== -1);
+    if (empty.length === 0) return null;
+    for (const idx of empty) {
+      const test = [...nextBoard];
+      test[idx] = 'O';
+      if (getXoWinner(test)) return idx;
+    }
+    for (const idx of empty) {
+      const test = [...nextBoard];
+      test[idx] = 'X';
+      if (getXoWinner(test)) return idx;
+    }
+    if (nextBoard[4] === null) return 4;
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  function handleCellClick(index) {
+    if (board[index] || winInfo || isDraw) return;
+    const next = [...board];
+    next[index] = xIsNext ? 'X' : 'O';
+
+    if (vsCpu && xIsNext) {
+      const afterPlayerWin = getXoWinner(next);
+      if (!afterPlayerWin && next.some((c) => c === null)) {
+        const cpuIdx = pickCpuMove(next);
+        if (cpuIdx !== null) {
+          next[cpuIdx] = 'O';
+        }
+        setBoard(next);
+        setXIsNext(true);
+        return;
+      }
+    }
+
+    setBoard(next);
+    setXIsNext(!xIsNext);
+  }
+
+  function resetGame() {
+    setBoard(Array(9).fill(null));
+    setXIsNext(true);
+  }
+
+  return (
+    <div className="ld-game-panel">
+      <div className="ld-game-top">
+        <h3 className="ld-game-title">{labels.title}</h3>
+        <div className="ld-game-mode-group">
+          <button
+            type="button"
+            className={`ld-game-pill ${vsCpu ? 'is-active' : ''}`}
+            onClick={() => {
+              setVsCpu(true);
+              resetGame();
+            }}
+          >
+            {labels.vsCpu}
+          </button>
+          <button
+            type="button"
+            className={`ld-game-pill ${!vsCpu ? 'is-active' : ''}`}
+            onClick={() => {
+              setVsCpu(false);
+              resetGame();
+            }}
+          >
+            {labels.twoPlayer}
+          </button>
+        </div>
+      </div>
+
+      <div className="ld-xo-status">
+        {winInfo ? (
+          <span>
+            {labels.winner} <strong>{winInfo.winner}</strong>
+          </span>
+        ) : isDraw ? (
+          <strong>{labels.draw}</strong>
+        ) : (
+          <span>
+            {labels.turn} <strong>{xIsNext ? 'X' : 'O'}</strong>
+          </span>
+        )}
+      </div>
+
+      <div className="ld-xo-board" role="grid" aria-label={labels.title}>
+        {board.map((cell, idx) => {
+          const isWinCell = winInfo?.line.includes(idx);
+          return (
+            <button
+              key={idx}
+              type="button"
+              className={`ld-xo-cell ${cell === 'X' ? 'is-x' : cell === 'O' ? 'is-o' : ''} ${
+                isWinCell ? 'is-win' : ''
+              }`}
+              onClick={() => handleCellClick(idx)}
+            >
+              {cell}
+            </button>
+          );
+        })}
+      </div>
+
+      <button type="button" className="ld-game-btn" onClick={resetGame}>
+        {labels.reset}
+      </button>
+    </div>
+  );
+}
+
+function CrosswordGame({ labels }) {
+  const [grid, setGrid] = useState([
+    ['', '', ''],
+    ['', null, ''],
+    ['', '', ''],
+  ]);
+  const [selected, setSelected] = useState({ r: 0, c: 0 });
+  const [status, setStatus] = useState('');
+
+  function setCell(r, c, val) {
+    setGrid((prev) => prev.map((row, ri) => (ri === r ? row.map((cell, ci) => (ci === c ? val : cell)) : row)));
+    setStatus('');
+  }
+
+  function handleCheck() {
+    let allCorrect = true;
+    for (let r = 0; r < 3; r += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        if (CROSSWORD_SOLUTION[r][c] !== null && grid[r][c] !== CROSSWORD_SOLUTION[r][c]) {
+          allCorrect = false;
+        }
+      }
+    }
+    setStatus(allCorrect ? 'solved' : 'partial');
+  }
+
+  function handleReveal() {
+    setGrid(CROSSWORD_SOLUTION.map((row) => [...row]));
+    setStatus('solved');
+  }
+
+  function handleReset() {
+    setGrid([
+      ['', '', ''],
+      ['', null, ''],
+      ['', '', ''],
+    ]);
+    setSelected({ r: 0, c: 0 });
+    setStatus('');
+  }
+
+  return (
+    <div className="ld-game-panel">
+      <div className="ld-game-top">
+        <div>
+          <h3 className="ld-game-title">{labels.title}</h3>
+          <p className="ld-game-sub">{labels.subtitle}</p>
+        </div>
+      </div>
+
+      <div className="ld-cw-layout">
+        <div className="ld-cw-left">
+          <div className="ld-cw-grid">
+            {grid.map((row, r) =>
+              row.map((val, c) => {
+                if (val === null) {
+                  return <div key={`${r}-${c}`} className="ld-cw-block" aria-hidden="true" />;
+                }
+                const isSelected = selected.r === r && selected.c === c;
+                const num = CROSSWORD_NUMBERS[`${r}-${c}`];
+                return (
+                  <div
+                    key={`${r}-${c}`}
+                    className={`ld-cw-cell ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => setSelected({ r, c })}
+                  >
+                    {num && <span className="ld-cw-num">{num}</span>}
+                    <input
+                      type="text"
+                      maxLength={2}
+                      value={val}
+                      onFocus={() => setSelected({ r, c })}
+                      onChange={(e) => setCell(r, c, e.target.value.slice(-1))}
+                      aria-label={`${r + 1}-${c + 1}`}
+                    />
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="ld-cw-bank">
+            {CROSSWORD_LETTERS.map((ch) => (
+              <button
+                key={ch}
+                type="button"
+                className="ld-cw-letter-btn"
+                onClick={() => setCell(selected.r, selected.c, ch)}
+              >
+                {ch}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ld-cw-clues">
+          <div>
+            <h4>{labels.acrossTitle}</h4>
+            <ul>
+              {labels.acrossClues.map((clue) => (
+                <li key={clue}>{clue}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4>{labels.downTitle}</h4>
+            <ul>
+              {labels.downClues.map((clue) => (
+                <li key={clue}>{clue}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="ld-game-actions">
+            <button type="button" className="ld-game-btn" onClick={handleCheck}>
+              {labels.check}
+            </button>
+            <button type="button" className="ld-game-btn-secondary" onClick={handleReveal}>
+              {labels.reveal}
+            </button>
+            <button type="button" className="ld-game-btn-secondary" onClick={handleReset}>
+              {labels.reset}
+            </button>
+          </div>
+          {status === 'solved' && <p className="ld-game-msg is-ok">{labels.solvedMsg}</p>}
+          {status === 'partial' && <p className="ld-game-msg is-err">{labels.partialMsg}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SudokuGame({ labels }) {
+  const [board, setBoard] = useState(() => SUDOKU_PUZZLE.map((r) => [...r]));
+  const [checked, setChecked] = useState(false);
+
+  function handleChange(r, c, raw) {
+    if (SUDOKU_PUZZLE[r][c] !== 0) return;
+    const digit = raw.replace(/[^1-9]/g, '').slice(-1);
+    const nextVal = digit ? Number(digit) : 0;
+    setBoard((prev) => prev.map((row, ri) => (ri === r ? row.map((v, ci) => (ci === c ? nextVal : v)) : row)));
+    setChecked(false);
+  }
+
+  function handleHint() {
+    for (let r = 0; r < 9; r += 1) {
+      for (let c = 0; c < 9; c += 1) {
+        if (board[r][c] === 0) {
+          setBoard((prev) =>
+            prev.map((row, ri) => (ri === r ? row.map((v, ci) => (ci === c ? SUDOKU_SOLUTION[r][c] : v)) : row))
+          );
+          setChecked(false);
+          return;
+        }
+      }
+    }
+  }
+
+  function handleReset() {
+    setBoard(SUDOKU_PUZZLE.map((r) => [...r]));
+    setChecked(false);
+  }
+
+  const isSolved = board.every((row, r) => row.every((val, c) => val === SUDOKU_SOLUTION[r][c]));
+  const hasConflict = board.some((row, r) =>
+    row.some((val, c) => val !== 0 && val !== SUDOKU_SOLUTION[r][c])
+  );
+
+  return (
+    <div className="ld-game-panel">
+      <div className="ld-game-top">
+        <div>
+          <h3 className="ld-game-title">{labels.title}</h3>
+          <p className="ld-game-sub">{labels.subtitle}</p>
+        </div>
+      </div>
+
+      <div className="ld-sudoku-grid">
+        {board.map((row, r) =>
+          row.map((val, c) => {
+            const isFixed = SUDOKU_PUZZLE[r][c] !== 0;
+            const isWrong = checked && val !== 0 && val !== SUDOKU_SOLUTION[r][c];
+            return (
+              <input
+                key={`${r}-${c}`}
+                type="text"
+                inputMode="numeric"
+                maxLength={1}
+                readOnly={isFixed}
+                value={val === 0 ? '' : val}
+                onChange={(e) => handleChange(r, c, e.target.value)}
+                className={`ld-sudoku-cell ${isFixed ? 'is-fixed' : ''} ${isWrong ? 'is-wrong' : ''} ${
+                  (c + 1) % 3 === 0 && c !== 8 ? 'is-box-right' : ''
+                } ${(r + 1) % 3 === 0 && r !== 8 ? 'is-box-bottom' : ''}`}
+                aria-label={`Row ${r + 1} Column ${c + 1}`}
+              />
+            );
+          })
+        )}
+      </div>
+
+      <div className="ld-game-actions">
+        <button type="button" className="ld-game-btn" onClick={() => setChecked(true)}>
+          {labels.check}
+        </button>
+        <button type="button" className="ld-game-btn-secondary" onClick={handleHint}>
+          {labels.hint}
+        </button>
+        <button type="button" className="ld-game-btn-secondary" onClick={handleReset}>
+          {labels.reset}
+        </button>
+      </div>
+
+      {checked && isSolved && <p className="ld-game-msg is-ok">{labels.solvedMsg}</p>}
+      {checked && !isSolved && hasConflict && <p className="ld-game-msg is-err">{labels.errorMsg}</p>}
+    </div>
+  );
+}
+
+function QuizGame({ labels }) {
+  const [index, setIndex] = useState(0);
+  const [selectedOpt, setSelectedOpt] = useState(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const questions = labels.questions;
+  const current = questions[index];
+
+  function handleSelect(optIndex) {
+    if (selectedOpt !== null) return;
+    setSelectedOpt(optIndex);
+    if (optIndex === current.answer) {
+      setScore((s) => s + 1);
+    }
+  }
+
+  function handleNext() {
+    if (index + 1 < questions.length) {
+      setIndex((i) => i + 1);
+      setSelectedOpt(null);
+    } else {
+      setFinished(true);
+    }
+  }
+
+  function handleRestart() {
+    setIndex(0);
+    setSelectedOpt(null);
+    setScore(0);
+    setFinished(false);
+  }
+
+  return (
+    <div className="ld-game-panel">
+      <div className="ld-game-top">
+        <h3 className="ld-game-title">{labels.title}</h3>
+        <span className="ld-quiz-score">
+          {labels.scoreLabel} {score}/{questions.length}
+        </span>
+      </div>
+
+      {finished ? (
+        <div className="ld-quiz-done">
+          <h4>{labels.resultTitle}</h4>
+          <p>
+            {labels.scoreLabel} <strong>{score}</strong> / {questions.length}
+          </p>
+          <button type="button" className="ld-game-btn" onClick={handleRestart}>
+            {labels.restart}
+          </button>
+        </div>
+      ) : (
+        <div className="ld-quiz-body">
+          <p className="ld-quiz-progress">
+            {labels.questionLabel} {index + 1} / {questions.length}
+          </p>
+          <h4 className="ld-quiz-q">{current.q}</h4>
+
+          <div className="ld-quiz-options">
+            {current.options.map((opt, optIdx) => {
+              let stateClass = '';
+              if (selectedOpt !== null) {
+                if (optIdx === current.answer) stateClass = 'is-correct';
+                else if (optIdx === selectedOpt) stateClass = 'is-wrong';
+              }
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  className={`ld-quiz-opt ${stateClass}`}
+                  onClick={() => handleSelect(optIdx)}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedOpt !== null && (
+            <button type="button" className="ld-game-btn" onClick={handleNext}>
+              {index + 1 < questions.length ? labels.next : labels.finish}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function GamesSection({ langCode = 'bn' }) {
+  const t = CONTENT[langCode] || CONTENT.bn;
+  const [activeTab, setActiveTab] = useState('xo');
+
+  return (
+    <section id="games" className="ld-games-section" aria-label={t.sectionAria}>
+      <div className="ld-container">
+        <div className="ld-games-card">
+          <header className="ld-games-header">
+            <div className="ld-games-title-wrap">
+              <span className="ld-games-icon">
+                <GamepadIcon />
+              </span>
+              <h2 className="ld-games-heading">{t.headerTitle}</h2>
+            </div>
+            <span className="ld-games-tag">{t.headerTag}</span>
+          </header>
+
+          <div className="ld-games-body">
+            <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
+              {t.tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`ld-games-tab ${activeTab === tab.id ? 'is-active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {activeTab === 'xo' && <XoGame labels={t.xo} />}
+            {activeTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
+            {activeTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
+            {activeTab === 'quiz' && <QuizGame labels={t.quiz} />}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
