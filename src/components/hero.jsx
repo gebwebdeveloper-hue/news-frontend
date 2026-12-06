@@ -19,7 +19,7 @@ const CONTENT = {
     timeText: '১০:৫৬ পূর্বাহ্ণ',
     taglineLine1: 'সময়ের সংবাদ,',
     taglineLine2: 'সমাজের দর্পণ',
-    mastheadTopText: 'লেখক ও পাঠকের মিলনমঞ্চ',
+    mastheadTopText: 'লেখক ত্রিপুরা পাবলিশার্স নিবেদিত',
     mastheadBottomText: 'সত্য ও সুন্দরের দর্পণ',
     rightTaglineLine1: 'সাহিত্য • সংস্কৃতি • সমাজচিন্তা',
     rightTaglineLine2: '— চেতনার আলোকবর্তিকা',
@@ -85,7 +85,7 @@ const CONTENT = {
     timeText: '10:56 AM',
     taglineLine1: 'News of the Times,',
     taglineLine2: 'Mirror of Society',
-    mastheadTopText: 'Voice of Writers & Readers',
+    mastheadTopText: 'Lekhok Tripura Publishers Presents',
     mastheadBottomText: 'Journal of Truth & Literature',
     rightTaglineLine1: 'Literature • Culture • Society',
     rightTaglineLine2: '— Reflection of the Times',
@@ -140,26 +140,6 @@ const CONTENT = {
     ],
   },
 };
-
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <polyline points="12 7 12 12 15.5 14" />
-    </svg>
-  );
-}
 
 function SearchIcon() {
   return (
@@ -273,80 +253,6 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
 
   return (
     <div className="ld-portal">
-      {/* Top Breaking News Utility Bar */}
-      <div className="ld-topbar">
-        <div className="ld-container ld-topbar-inner">
-          <div className="ld-breaking-group">
-            <span className="ld-breaking-badge">{t.breakingBadge}</span>
-            <ul className="ld-breaking-list" aria-label={t.breakingBadge}>
-              {t.breakingNews.map((item) => (
-                <li key={item} className="ld-breaking-item">
-                  <span className="ld-breaking-dot" aria-hidden="true" />
-                  <a href="#breaking">{item}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="ld-topbar-right">
-            <div className="ld-datetime">
-              <span className="ld-datetime-item">
-                <CalendarIcon />
-                <span>{t.dateText}</span>
-              </span>
-              <span className="ld-datetime-sep" aria-hidden="true">|</span>
-              <span className="ld-datetime-item">
-                <ClockIcon />
-                <span>{t.timeText}</span>
-              </span>
-            </div>
-
-            <div className="ld-topbar-actions">
-              <div className="ld-lang-dropdown" ref={langDropdownRef}>
-                <button
-                  type="button"
-                  className={`ld-lang-btn ${langMenuOpen ? 'is-open' : ''}`}
-                  onClick={() => setLangMenuOpen((prev) => !prev)}
-                  aria-haspopup="listbox"
-                  aria-expanded={langMenuOpen}
-                  aria-label={t.langAria}
-                >
-                  <span>{currentLang.label}</span>
-                  <span className="ld-lang-caret" aria-hidden="true">▾</span>
-                </button>
-
-                {langMenuOpen && (
-                  <ul className="ld-lang-menu" role="listbox" aria-label={t.langAria}>
-                    {LANGUAGES.map((lang) => {
-                      const isSelected = lang.code === langCode;
-                      return (
-                        <li key={lang.code} role="option" aria-selected={isSelected}>
-                          <button
-                            type="button"
-                            className={`ld-lang-option ${isSelected ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              setLangCode(lang.code);
-                              setLangMenuOpen(false);
-                            }}
-                          >
-                            <span>{lang.nativeName}</span>
-                            {isSelected && <span className="ld-lang-check" aria-hidden="true">✓</span>}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-
-              <button type="button" className="ld-subscribe-btn">
-                {t.subscribe}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Main Vintage Parchment Masthead Header */}
       <header className="ld-header">
         <div className="ld-container ld-header-inner">
@@ -413,16 +319,55 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
             })}
           </ul>
 
-          <button
-            type="button"
-            className={`ld-nav-square-btn ld-nav-search-btn ${searchOpen ? 'is-active' : ''}`}
-            aria-label={t.searchAria}
-            aria-expanded={searchOpen}
-            title={t.searchAria}
-            onClick={() => setSearchOpen((prev) => !prev)}
-          >
-            <SearchIcon />
-          </button>
+          <div className="ld-nav-actions">
+            <div className="ld-lang-dropdown" ref={langDropdownRef}>
+              <button
+                type="button"
+                className={`ld-lang-btn ${langMenuOpen ? 'is-open' : ''}`}
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                aria-haspopup="listbox"
+                aria-expanded={langMenuOpen}
+                aria-label={t.langAria}
+              >
+                <span>{currentLang.label}</span>
+                <span className="ld-lang-caret" aria-hidden="true">▾</span>
+              </button>
+
+              {langMenuOpen && (
+                <ul className="ld-lang-menu" role="listbox" aria-label={t.langAria}>
+                  {LANGUAGES.map((lang) => {
+                    const isSelected = lang.code === langCode;
+                    return (
+                      <li key={lang.code} role="option" aria-selected={isSelected}>
+                        <button
+                          type="button"
+                          className={`ld-lang-option ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            setLangCode(lang.code);
+                            setLangMenuOpen(false);
+                          }}
+                        >
+                          <span>{lang.nativeName}</span>
+                          {isSelected && <span className="ld-lang-check" aria-hidden="true">✓</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={`ld-nav-square-btn ld-nav-search-btn ${searchOpen ? 'is-active' : ''}`}
+              aria-label={t.searchAria}
+              aria-expanded={searchOpen}
+              title={t.searchAria}
+              onClick={() => setSearchOpen((prev) => !prev)}
+            >
+              <SearchIcon />
+            </button>
+          </div>
         </div>
 
         {searchOpen && (
