@@ -69,28 +69,35 @@
 }
 
 .ld-games-tab {
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid #cdb692;
+  padding: 8px 15px;
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
   background-color: #fffaf0;
-  color: #3a2b1d;
+  color: #1a120b;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
+  box-shadow: 3px 3px 0 #1a120b;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
 }
 
 .ld-games-tab:hover {
-  border-color: #8b0c10;
-  color: #8b0c10;
+  background-color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-games-tab:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-games-tab.is-active {
-  background: linear-gradient(180deg, #981014 0%, #74080b 100%);
-  border-color: #74080b;
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(72, 8, 10, 0.22);
+  background-color: #b23612;
+  border-color: #1a120b;
+  color: #fffaf0;
+  box-shadow: 3px 3px 0 #1a120b;
 }
 
 .ld-game-panel {
@@ -133,45 +140,79 @@
 
 .ld-game-pill {
   padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid #cdb692;
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
   background-color: #fffaf0;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
-  color: #3a2b1d;
+  color: #1a120b;
   cursor: pointer;
+  box-shadow: 2px 2px 0 #1a120b;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
+}
+
+.ld-game-pill:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-game-pill.is-active {
-  background-color: #8b0c10;
-  border-color: #8b0c10;
-  color: #ffffff;
+  background-color: #b23612;
+  border-color: #1a120b;
+  color: #fffaf0;
 }
 
 .ld-game-btn {
-  padding: 9px 20px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #981014 0%, #74080b 100%);
-  color: #ffffff;
+  padding: 12px 24px;
+  border: 2px solid #1a120b;
+  border-radius: 0;
+  background-color: #b23612;
+  color: #fffaf0;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(72, 8, 10, 0.22);
+  box-shadow: 5px 5px 0 #1a120b;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.ld-game-btn:hover {
+  background-color: #c73f17;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #1a120b;
+}
+
+.ld-game-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 #1a120b;
 }
 
 .ld-game-btn-secondary {
   padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid #cdb692;
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
   background-color: #fffaf0;
-  color: #3a2b1d;
+  color: #1a120b;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 3px 3px 0 #1a120b;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
+}
+
+.ld-game-btn-secondary:hover {
+  background-color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-game-btn-secondary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-game-actions {
@@ -466,6 +507,27 @@
 }
 
 @media (max-width: 720px) {
+  .ld-games-header {
+    padding: 12px 16px;
+  }
+
+  .ld-games-heading {
+    font-size: 18px;
+  }
+
+  .ld-games-tag {
+    display: none;
+  }
+
+  .ld-games-body {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .ld-game-panel {
+    padding: 16px 14px;
+  }
+
   .ld-cw-layout,
   .ld-quiz-options {
     grid-template-columns: 1fr;
@@ -479,5 +541,33 @@
     width: 31px;
     height: 31px;
     font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ld-games-tab {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .ld-xo-board {
+    grid-template-columns: repeat(3, 68px);
+    gap: 6px;
+  }
+
+  .ld-xo-cell {
+    width: 68px;
+    height: 68px;
+    font-size: 26px;
+  }
+
+  .ld-sudoku-grid {
+    grid-template-columns: repeat(9, 28px);
+  }
+
+  .ld-sudoku-cell {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
   }
 }

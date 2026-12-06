@@ -361,24 +361,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
   margin-top: 4px;
-  padding: 11px 20px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #981014 0%, #74080b 100%);
-  color: #ffffff;
+  padding: 14px 28px;
+  border: 2px solid #1a120b;
+  border-radius: 0;
+  background-color: #b23612;
+  color: #fffaf0;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(72, 8, 10, 0.25);
-  transition: filter 0.2s, transform 0.15s;
+  box-shadow: 6px 6px 0 #1a120b;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .ld-adv-submit-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  background-color: #c73f17;
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 #1a120b;
+}
+
+.ld-adv-submit-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 #1a120b;
 }
 
 .ld-adv-arrow {

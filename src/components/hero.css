@@ -256,29 +256,36 @@
 
 .ld-lang-btn {
   height: 40px;
-  padding: 0 12px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 165, 165, 0.28);
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  padding: 0 14px;
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
+  background-color: #f7ebd3;
+  color: #1a120b;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
+  box-shadow: 3px 3px 0 #1a120b;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
 }
 
 .ld-lang-btn:hover,
 .ld-lang-btn.is-open {
-  background-color: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 200, 200, 0.45);
+  background-color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-lang-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-lang-caret {
   font-size: 10px;
-  color: #d4d4d8;
+  color: #1a120b;
   transition: transform 0.2s;
 }
 
@@ -379,24 +386,27 @@
   flex-shrink: 0;
   width: 44px;
   height: 40px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 165, 165, 0.28);
-  background: linear-gradient(180deg, #d1161c 0%, #a50c11 100%);
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
+  background-color: #b5191f;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.28);
-  transition: filter 0.18s, transform 0.15s;
+  box-shadow: 3px 3px 0 #1a120b;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
 }
 
 .ld-nav-square-btn:hover {
-  filter: brightness(1.08);
+  background-color: #c91e25;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a120b;
 }
 
 .ld-nav-square-btn:active {
-  transform: translateY(1px);
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-nav-square-btn svg {
@@ -634,22 +644,31 @@
 .ld-hero-cta {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   width: fit-content;
   margin-top: 8px;
-  background: linear-gradient(180deg, #a81318 0%, #830b10 100%);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 700;
-  padding: 12px 26px;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(72, 8, 10, 0.28);
-  transition: filter 0.2s, transform 0.15s;
+  background-color: #b23612;
+  color: #fffaf0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 15px 34px;
+  border-radius: 0;
+  border: 2px solid #1a120b;
+  box-shadow: 6px 6px 0 #1a120b;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
 }
 
 .ld-hero-cta:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  background-color: #c73f17;
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 #1a120b;
+}
+
+.ld-hero-cta:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 #1a120b;
 }
 
 .ld-cta-arrow {
@@ -671,19 +690,27 @@
   z-index: 4;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background-color: rgba(28, 20, 14, 0.68);
-  color: #ffffff;
+  border-radius: 0;
+  border: 1.5px solid #1a120b;
+  background-color: #f5ebd6;
+  color: #1a120b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.15s;
+  box-shadow: 3px 3px 0 #1a120b;
+  transition: background-color 0.15s, transform 0.14s, box-shadow 0.14s;
 }
 
 .ld-hero-arrow:hover {
-  background-color: rgba(28, 20, 14, 0.9);
+  background-color: #ffffff;
+  transform: translateY(calc(-50% - 1px)) translateX(-1px);
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-hero-arrow:active {
+  transform: translateY(calc(-50% + 3px)) translateX(3px);
+  box-shadow: 0 0 0 #1a120b;
 }
 
 .ld-hero-arrow svg {
@@ -713,20 +740,19 @@
 }
 
 .ld-dot {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background-color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid #1a120b;
+  background-color: #f5ebd6;
   cursor: pointer;
-  transition: background-color 0.2s, transform 0.2s, border-color 0.2s;
+  transition: background-color 0.2s, transform 0.2s;
 }
 
 .ld-dot.is-active {
-  background-color: #9e1116;
-  border-color: #ffffff;
+  background-color: #b5191f;
+  border-color: #1a120b;
   transform: scale(1.15);
 }
 
@@ -805,14 +831,45 @@
     height: 48px;
   }
 
+  .ld-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .ld-nav-inner {
+    flex-wrap: wrap;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .ld-nav-list {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    margin-top: 4px;
+    padding: 4px 0 0;
+  }
+
+  .ld-nav-dropdown-menu {
+    min-width: 230px;
+    max-width: calc(100vw - 28px);
+  }
+
+  .ld-lang-btn {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
   .ld-nav-square-btn {
     width: 38px;
     height: 36px;
   }
 
   .ld-nav-link {
-    padding: 9px 10px;
-    font-size: 14px;
+    padding: 8px 9px;
+    font-size: 13.5px;
   }
 
   .ld-hero-section {

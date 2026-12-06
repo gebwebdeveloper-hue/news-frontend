@@ -59,16 +59,31 @@
 .ld-action-card-cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   margin-top: 4px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #981014 0%, #71070a 100%);
-  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 0;
+  border: 2px solid #1a120b;
+  background-color: #b23612;
+  color: #fffaf0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(72, 8, 10, 0.22);
+  box-shadow: 4px 4px 0 #1a120b;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.ld-action-card:hover .ld-action-card-cta {
+  background-color: #c73f17;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #1a120b;
+}
+
+.ld-action-card:active .ld-action-card-cta {
+  transform: translate(2.5px, 2.5px);
+  box-shadow: 1.5px 1.5px 0 #1a120b;
 }
 
 .ld-action-arrow {
@@ -107,6 +122,6 @@
   }
 
   .ld-action-card-content {
-    padding: 16px 16px 16px 40%;
+    padding: 14px 14px 14px 38%;
   }
 }
