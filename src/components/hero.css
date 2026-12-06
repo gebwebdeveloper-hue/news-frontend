@@ -131,9 +131,9 @@
 .ld-header {
   position: relative;
   background-color: #f6ebd4;
-  background-image: url('/Vintage Parchment Header with Quill and Tree.png');
+  background-image: url('/Aged Parchment Texture Background.png');
   background-size: cover;
-  background-position: center 12%;
+  background-position: center;
   background-repeat: no-repeat;
   border-bottom: 2px solid #520609;
 }
@@ -539,34 +539,42 @@
    ========================================= */
 .ld-hero-section {
   position: relative;
-  min-height: 490px;
+  padding: 24px 0 18px;
+  background-color: #f3ead6;
+  border-bottom: 1.5px solid #1a120b;
+}
+
+.ld-hero-frame {
+  position: relative;
+  min-height: 460px;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  padding: 40px 56px;
   background-color: #f3e2c1;
   background-image: url('/Vintage Library Bookshelf Background.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  border-bottom: 2px solid #d9c5a0;
+  border: 2px solid #1a120b;
+  box-shadow: 6px 6px 0 #1a120b;
   overflow: hidden;
 }
 
-.ld-hero-container {
+.ld-hero-card {
   position: relative;
   z-index: 2;
+  max-width: 520px;
   width: 100%;
-  padding-top: 44px;
-  padding-bottom: 64px;
-}
-
-.ld-hero-banner-content {
-  max-width: 560px;
-  padding-left: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  animation: ldFadeIn 0.45s ease;
+  animation: ldFadeIn 0.4s ease;
 }
 
 @keyframes ldFadeIn {
@@ -580,80 +588,42 @@
 
 .ld-hero-title {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  letter-spacing: -0.01em;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #17120d;
 }
 
 .ld-hero-title-highlight {
-  font-size: clamp(38px, 4.4vw, 56px);
-  line-height: 1.12;
-  font-weight: 800;
   color: #a31116;
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
 }
 
 .ld-hero-title-main {
-  font-size: clamp(30px, 3.6vw, 46px);
-  line-height: 1.18;
-  font-weight: 800;
   color: #17120d;
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
-}
-
-.ld-hero-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 340px;
-  margin: 2px 0;
-  color: #5b3e24;
-}
-
-.ld-hero-divider-line {
-  flex: 1;
-  height: 1.5px;
-  background: linear-gradient(90deg, rgba(91, 62, 36, 0.15), rgba(91, 62, 36, 0.65));
-}
-
-.ld-hero-divider-line:last-child {
-  background: linear-gradient(90deg, rgba(91, 62, 36, 0.65), rgba(91, 62, 36, 0.15));
-}
-
-.ld-hero-divider-icon {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  color: #6b4423;
 }
 
 .ld-hero-subtitle {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: clamp(16px, 1.55vw, 20px);
-  line-height: 1.45;
-  font-weight: 600;
-  color: #2c2015;
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+  font-size: 16.5px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: #3a2c1e;
 }
 
 .ld-hero-cta {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   width: fit-content;
-  margin-top: 8px;
+  margin-top: 6px;
   background-color: #b23612;
   color: #fffaf0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 15px 34px;
+  padding: 13px 28px;
   border-radius: 0;
   border: 2px solid #1a120b;
   box-shadow: 6px 6px 0 #1a120b;
@@ -682,14 +652,20 @@
   transform: translateX(3px);
 }
 
-/* Carousel Arrows */
-.ld-hero-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 4;
-  width: 40px;
-  height: 40px;
+/* Bottom Centered Controls Bar */
+.ld-hero-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #1a120b;
+}
+
+.ld-hero-ctrl-btn {
+  width: 32px;
+  height: 32px;
   border-radius: 0;
   border: 1.5px solid #1a120b;
   background-color: #f5ebd6;
@@ -698,50 +674,38 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 3px 3px 0 #1a120b;
-  transition: background-color 0.15s, transform 0.14s, box-shadow 0.14s;
+  box-shadow: 2px 2px 0 #1a120b;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.ld-hero-arrow:hover {
+.ld-hero-ctrl-btn:hover {
   background-color: #ffffff;
-  transform: translateY(calc(-50% - 1px)) translateX(-1px);
-  box-shadow: 4px 4px 0 #1a120b;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #1a120b;
 }
 
-.ld-hero-arrow:active {
-  transform: translateY(calc(-50% + 3px)) translateX(3px);
+.ld-hero-ctrl-btn:active {
+  transform: translate(2px, 2px);
   box-shadow: 0 0 0 #1a120b;
 }
 
-.ld-hero-arrow svg {
-  width: 20px;
-  height: 20px;
-}
-
-.ld-hero-arrow-prev {
-  left: 16px;
-}
-
-.ld-hero-arrow-next {
-  right: 16px;
+.ld-hero-ctrl-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 /* Carousel Dots */
 .ld-hero-dots {
-  position: absolute;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  margin: 0 4px;
 }
 
 .ld-dot {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid #1a120b;
@@ -751,9 +715,9 @@
 }
 
 .ld-dot.is-active {
-  background-color: #b5191f;
+  background-color: #b23612;
   border-color: #1a120b;
-  transform: scale(1.15);
+  transform: scale(1.1);
 }
 
 /* =========================================
@@ -873,40 +837,24 @@
   }
 
   .ld-hero-section {
+    padding: 16px 0 14px;
+  }
+
+  .ld-hero-frame {
     min-height: 360px;
+    padding: 24px 20px;
     background-position: left center;
   }
 
-  .ld-hero-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(247, 232, 200, 0.92) 0%, rgba(247, 232, 200, 0.65) 68%, rgba(247, 232, 200, 0.18) 100%);
-    z-index: 1;
-  }
-
-  .ld-hero-container {
-    padding-top: 32px;
-    padding-bottom: 52px;
-  }
-
-  .ld-hero-banner-content {
-    padding-left: 28px;
-    padding-right: 28px;
+  .ld-hero-card {
     max-width: 100%;
-    gap: 10px;
+    padding: 0;
+    box-shadow: none;
   }
 
-  .ld-hero-arrow {
-    width: 32px;
-    height: 32px;
-  }
-
-  .ld-hero-arrow-prev {
-    left: 8px;
-  }
-
-  .ld-hero-arrow-next {
-    right: 8px;
+  .ld-hero-cta {
+    padding: 11px 22px;
+    font-size: 13.5px;
+    box-shadow: 4px 4px 0 #1a120b;
   }
 }

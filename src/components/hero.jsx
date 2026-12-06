@@ -201,6 +201,15 @@ function ChevronRightIcon() {
   );
 }
 
+function ArrowLeftIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="11 6 5 12 11 18" />
+    </svg>
+  );
+}
+
 function ArrowRightIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -210,9 +219,27 @@ function ArrowRightIcon() {
   );
 }
 
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="5" width="4" height="14" />
+      <rect x="14" y="5" width="4" height="14" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <polygon points="7 5 19 12 7 19" />
+    </svg>
+  );
+}
+
 export default function Hero({ langCode: controlledLangCode, onLangChange }) {
   const [activeNav, setActiveNav] = useState('home');
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [internalLangCode, setInternalLangCode] = useState('bn');
@@ -232,12 +259,12 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
   const currentSlide = t.featuredSlides[activeSlide % slideCount];
 
   useEffect(() => {
-    if (slideCount <= 1) return undefined;
+    if (slideCount <= 1 || isPaused) return undefined;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slideCount);
     }, 5000);
     return () => clearInterval(timer);
-  }, [activeSlide, slideCount]);
+  }, [activeSlide, slideCount, isPaused]);
 
   useEffect(() => {
     document.documentElement.lang = langCode;
@@ -448,66 +475,71 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
 
       {/* Hero Section */}
       <section className="ld-hero-section" aria-label={t.heroAria}>
-        <button
-          type="button"
-          className="ld-hero-arrow ld-hero-arrow-prev"
-          aria-label={t.prevSlideAria}
-          onClick={() => setActiveSlide((prev) => (prev - 1 + slideCount) % slideCount)}
-        >
-          <ChevronLeftIcon />
-        </button>
+        <div className="ld-container">
+          <div className="ld-hero-frame">
+            <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
+              <h1 className="ld-hero-title">
+                <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>{' '}
+                <span className="ld-hero-title-main">{currentSlide.titleMain}</span>
+              </h1>
 
-        <div className="ld-container ld-hero-container">
-          <div className="ld-hero-banner-content" key={`content-${currentSlide.id}`}>
-            <h1 className="ld-hero-title">
-              <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>
-              <span className="ld-hero-title-main">{currentSlide.titleMain}</span>
-            </h1>
+              <p className="ld-hero-subtitle">
+                <span>{currentSlide.subtitleLine1}</span>{' '}
+                <span>{currentSlide.subtitleLine2}</span>
+              </p>
 
-            <div className="ld-hero-divider" aria-hidden="true">
-              <span className="ld-hero-divider-line" />
-              <span className="ld-hero-divider-icon">
-                <OpenBookIcon />
-              </span>
-              <span className="ld-hero-divider-line" />
+              <a href="#featured-story" className="ld-hero-cta">
+                <span>{currentSlide.cta}</span>
+                <span className="ld-cta-arrow">
+                  <ArrowRightIcon />
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div className="ld-hero-controls-bar">
+            <button
+              type="button"
+              className="ld-hero-ctrl-btn"
+              aria-label={t.prevSlideAria}
+              onClick={() => setActiveSlide((prev) => (prev - 1 + slideCount) % slideCount)}
+            >
+              <ArrowLeftIcon />
+            </button>
+
+            <div className="ld-hero-dots" role="tablist" aria-label={t.slidesAria}>
+              {t.featuredSlides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === index}
+                  aria-label={`${t.slideLabel} ${index + 1}`}
+                  className={`ld-dot ${activeSlide === index ? 'is-active' : ''}`}
+                  onClick={() => setActiveSlide(index)}
+                />
+              ))}
             </div>
 
-            <p className="ld-hero-subtitle">
-              <span>{currentSlide.subtitleLine1}</span>
-              <span>{currentSlide.subtitleLine2}</span>
-            </p>
-
-            <a href="#featured-story" className="ld-hero-cta">
-              <span>{currentSlide.cta}</span>
-              <span className="ld-cta-arrow">
-                <ArrowRightIcon />
-              </span>
-            </a>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="ld-hero-arrow ld-hero-arrow-next"
-          aria-label={t.nextSlideAria}
-          onClick={() => setActiveSlide((prev) => (prev + 1) % slideCount)}
-        >
-          <ChevronRightIcon />
-        </button>
-
-        {/* Carousel Dots */}
-        <div className="ld-hero-dots" role="tablist" aria-label={t.slidesAria}>
-          {t.featuredSlides.map((slide, index) => (
             <button
-              key={slide.id}
               type="button"
-              role="tab"
-              aria-selected={activeSlide === index}
-              aria-label={`${t.slideLabel} ${index + 1}`}
-              className={`ld-dot ${activeSlide === index ? 'is-active' : ''}`}
-              onClick={() => setActiveSlide(index)}
-            />
-          ))}
+              className="ld-hero-ctrl-btn"
+              aria-label={t.nextSlideAria}
+              onClick={() => setActiveSlide((prev) => (prev + 1) % slideCount)}
+            >
+              <ArrowRightIcon />
+            </button>
+
+            <button
+              type="button"
+              className="ld-hero-ctrl-btn"
+              aria-label={isPaused ? 'Play slideshow' : 'Pause slideshow'}
+              aria-pressed={isPaused}
+              onClick={() => setIsPaused((prev) => !prev)}
+            >
+              {isPaused ? <PlayIcon /> : <PauseIcon />}
+            </button>
+          </div>
         </div>
       </section>
     </div>

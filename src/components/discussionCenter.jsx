@@ -136,14 +136,6 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
             </header>
 
             <div className="ld-discussion-body">
-              <div className="ld-discussion-media">
-                <img
-                  src="/Ujjayanta Palace in Bloom.png"
-                  alt={t.imageAlt}
-                  className="ld-discussion-img"
-                />
-              </div>
-
               <div className="ld-discussion-content">
                 <h3 className="ld-discussion-article-title">{t.articleTitle}</h3>
 
