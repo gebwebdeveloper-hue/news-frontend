@@ -30,6 +30,7 @@ const CONTENT = {
     navAria: 'প্রধান মেনু',
     navItems: [
       { id: 'home', label: 'হোম', href: '#home', isHome: true },
+      { id: 'read-newspaper', label: 'পত্রিকা পড়ুন', href: '#read-newspaper' },
       { id: 'monthly-magazine', label: 'মাসিক পত্রিকা', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'লেখক পরিচিতি', href: '#know-writers' },
       { id: 'subscription', label: 'সাবস্ক্রিপশন', href: '#subscription' },
@@ -101,6 +102,7 @@ const CONTENT = {
     navAria: 'Primary menu',
     navItems: [
       { id: 'home', label: 'Home', href: '#home', isHome: true },
+      { id: 'read-newspaper', label: 'Read Newspaper', href: '#read-newspaper' },
       { id: 'monthly-magazine', label: 'Monthly Magazine', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'Know Writers', href: '#know-writers' },
       { id: 'subscription', label: 'Subscription', href: '#subscription' },
@@ -236,7 +238,12 @@ function PlayIcon() {
   );
 }
 
-export default function Hero({ langCode: controlledLangCode, onLangChange }) {
+export default function Hero({
+  langCode: controlledLangCode,
+  onLangChange,
+  currentPage = 'home',
+  onNavigate,
+}) {
   const [activeNav, setActiveNav] = useState('home');
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -332,8 +339,13 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
         <div className="ld-container ld-nav-inner">
           <button
             type="button"
-            className={`ld-nav-square-btn ld-nav-home-btn ${activeNav === homeNavItem.id ? 'is-active' : ''}`}
-            onClick={() => setActiveNav(homeNavItem.id)}
+            className={`ld-nav-square-btn ld-nav-home-btn ${
+              currentPage === 'home' && activeNav === homeNavItem.id ? 'is-active' : ''
+            }`}
+            onClick={() => {
+              setActiveNav(homeNavItem.id);
+              onNavigate?.('home', '#home');
+            }}
             aria-label={homeNavItem.label}
             title={homeNavItem.label}
           >
@@ -385,10 +397,21 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
                 <li key={item.id} className="ld-nav-item">
                   <a
                     href={item.href || '#home'}
-                    className={`ld-nav-link ${isActive ? 'is-active' : ''}`}
-                    onClick={() => {
+                    className={`ld-nav-link ${
+                      (item.id === 'read-newspaper' && currentPage === 'read-newspaper') ||
+                      (currentPage === 'home' && isActive)
+                        ? 'is-active'
+                        : ''
+                    }`}
+                    onClick={(e) => {
                       setActiveNav(item.id);
                       setContactMenuOpen(false);
+                      if (item.id === 'read-newspaper') {
+                        e.preventDefault();
+                        onNavigate?.('read-newspaper', '#read-newspaper');
+                      } else if (currentPage !== 'home') {
+                        onNavigate?.('home', item.href || '#home');
+                      }
                     }}
                   >
                     <span>{item.label}</span>
@@ -474,7 +497,8 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
       </nav>
 
       {/* Hero Section */}
-      <section className="ld-hero-section" aria-label={t.heroAria}>
+      {currentPage === 'home' && (
+        <section className="ld-hero-section" aria-label={t.heroAria}>
         <div className="ld-container">
           <div className="ld-hero-frame">
             <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
@@ -542,6 +566,7 @@ export default function Hero({ langCode: controlledLangCode, onLangChange }) {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }
