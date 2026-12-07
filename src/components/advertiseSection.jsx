@@ -111,11 +111,12 @@ function ArrowRightIcon() {
   );
 }
 
-export default function AdvertiseSection({ langCode = 'bn' }) {
+export default function AdvertiseSection({ langCode = 'bn', isOpen = false, onClose }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [selectedPlacement, setSelectedPlacement] = useState('banner');
   const [placementMenuOpen, setPlacementMenuOpen] = useState(false);
   const placementDropdownRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [message, setMessage] = useState('');
@@ -141,8 +142,19 @@ export default function AdvertiseSection({ langCode = 'bn' }) {
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
     };
   }, []);
+
+  function handleReset() {
+    setName('');
+    setContact('');
+    setMessage('');
+    setError('');
+    setSubmitted(false);
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -152,14 +164,17 @@ export default function AdvertiseSection({ langCode = 'bn' }) {
     }
     setError('');
     setSubmitted(true);
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = setTimeout(() => {
+      handleReset();
+      onClose?.();
+    }, 1500);
   }
 
-  function handleReset() {
-    setName('');
-    setContact('');
-    setMessage('');
-    setError('');
-    setSubmitted(false);
+  if (!isOpen) {
+    return null;
   }
 
   return (

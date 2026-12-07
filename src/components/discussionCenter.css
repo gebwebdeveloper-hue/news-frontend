@@ -281,12 +281,21 @@
   line-height: 1.35;
 }
 
+.ld-issue-callout {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  color: #4a3726;
+}
+
 .ld-issue-cta {
   width: 100%;
   justify-content: center;
   margin-top: 0;
   padding: 9px 14px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 @media (max-width: 1080px) {

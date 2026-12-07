@@ -397,6 +397,34 @@
   text-decoration: underline;
 }
 
+.ld-paper-google-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.ld-paper-google-btn {
+  min-height: 40px;
+}
+
+.ld-paper-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  color: #7b634b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ld-paper-auth-divider::before,
+.ld-paper-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #dfd0b8;
+}
+
 @media (max-width: 900px) {
   .ld-paper-admin-grid {
     grid-template-columns: repeat(2, 1fr);

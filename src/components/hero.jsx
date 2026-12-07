@@ -17,15 +17,12 @@ const CONTENT = {
     ],
     dateText: 'বৃহস্পতিবার, ০৩ ডিসেম্বর ২০২৬',
     timeText: '১০:৫৬ পূর্বাহ্ণ',
-    taglineLine1: 'সময়ের সংবাদ,',
-    taglineLine2: 'সমাজের দর্পণ',
     mastheadTopText: 'লেখক ত্রিপুরা পাবলিশার্স নিবেদিত',
-    mastheadBottomText: 'সত্য ও সুন্দরের দর্পণ',
-    rightTaglineLine1: 'সাহিত্য • সংস্কৃতি • সমাজচিন্তা',
-    rightTaglineLine2: '— চেতনার আলোকবর্তিকা',
     searchPlaceholder: 'খবর খুঁজুন...',
     searchAria: 'অনুসন্ধান',
     langAria: 'ভাষা নির্বাচন করুন',
+    signIn: 'লগইন',
+    signOut: 'লগআউট',
     subscribe: 'সাবস্ক্রাইব',
     navAria: 'প্রধান মেনু',
     navItems: [
@@ -34,7 +31,7 @@ const CONTENT = {
       { id: 'monthly-magazine', label: 'মাসিক পত্রিকা', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'লেখক পরিচিতি', href: '#know-writers' },
       { id: 'subscription', label: 'সাবস্ক্রিপশন', href: '#subscription' },
-      { id: 'games', label: 'খেলার আসর', href: '#games' },
+      { id: 'games', label: 'মগজাস্ত্র', href: '#games' },
       {
         id: 'contact-for',
         label: 'যোগাযোগ করুন',
@@ -89,15 +86,12 @@ const CONTENT = {
     ],
     dateText: 'Thursday, 03 December 2026',
     timeText: '10:56 AM',
-    taglineLine1: 'News of the Times,',
-    taglineLine2: 'Mirror of Society',
     mastheadTopText: 'Lekhok Tripura Publishers Presents',
-    mastheadBottomText: 'Journal of Truth & Literature',
-    rightTaglineLine1: 'Literature • Culture • Society',
-    rightTaglineLine2: '— Reflection of the Times',
     searchPlaceholder: 'Search news...',
     searchAria: 'Search',
     langAria: 'Select language',
+    signIn: 'Sign In',
+    signOut: 'Sign Out',
     subscribe: 'Subscribe',
     navAria: 'Primary menu',
     navItems: [
@@ -106,7 +100,7 @@ const CONTENT = {
       { id: 'monthly-magazine', label: 'Monthly Magazine', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'Know Writers', href: '#know-writers' },
       { id: 'subscription', label: 'Subscription', href: '#subscription' },
-      { id: 'games', label: 'Play Games', href: '#games' },
+      { id: 'games', label: 'Games', href: '#games' },
       {
         id: 'contact-for',
         label: 'Contact for',
@@ -243,6 +237,9 @@ export default function Hero({
   onLangChange,
   currentPage = 'home',
   onNavigate,
+  user,
+  onOpenAuth,
+  onLogout,
 }) {
   const [activeNav, setActiveNav] = useState('home');
   const [activeSlide, setActiveSlide] = useState(0);
@@ -306,11 +303,6 @@ export default function Hero({
       {/* Main Vintage Parchment Masthead Header */}
       <header className="ld-header">
         <div className="ld-container ld-header-inner">
-          <div className="ld-tagline ld-tagline-left">
-            <span>{t.taglineLine1}</span>
-            <span>{t.taglineLine2}</span>
-          </div>
-
           <div className="ld-brand-center">
             <span className="ld-masthead-kicker">{t.mastheadTopText}</span>
             <a href="#home" className="ld-logo-link" aria-label="লেখক দর্পণ">
@@ -320,16 +312,6 @@ export default function Hero({
                 className="ld-logo-img"
               />
             </a>
-            <div className="ld-masthead-sub">
-              <span className="ld-masthead-line" aria-hidden="true" />
-              <span>{t.mastheadBottomText}</span>
-              <span className="ld-masthead-line" aria-hidden="true" />
-            </div>
-          </div>
-
-          <div className="ld-tagline ld-tagline-right">
-            <span>{t.rightTaglineLine1}</span>
-            <span>{t.rightTaglineLine2}</span>
           </div>
         </div>
       </header>
@@ -399,6 +381,8 @@ export default function Hero({
                     href={item.href || '#home'}
                     className={`ld-nav-link ${
                       (item.id === 'read-newspaper' && currentPage === 'read-newspaper') ||
+                      (item.id === 'games' && currentPage === 'games') ||
+                      (item.id === 'know-writers' && currentPage === 'know-writers') ||
                       (currentPage === 'home' && isActive)
                         ? 'is-active'
                         : ''
@@ -409,6 +393,12 @@ export default function Hero({
                       if (item.id === 'read-newspaper') {
                         e.preventDefault();
                         onNavigate?.('read-newspaper', '#read-newspaper');
+                      } else if (item.id === 'games') {
+                        e.preventDefault();
+                        onNavigate?.('games', '#games');
+                      } else if (item.id === 'know-writers') {
+                        e.preventDefault();
+                        onNavigate?.('know-writers', '#know-writers');
                       } else if (currentPage !== 'home') {
                         onNavigate?.('home', item.href || '#home');
                       }
@@ -469,6 +459,29 @@ export default function Hero({
             >
               <SearchIcon />
             </button>
+
+            {user ? (
+              <div className="ld-nav-user-pill">
+                <span className="ld-nav-user-name" title={user.email}>
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  className="ld-nav-logout-btn"
+                  onClick={onLogout}
+                >
+                  {t.signOut}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="ld-nav-auth-btn"
+                onClick={onOpenAuth}
+              >
+                {t.signIn}
+              </button>
+            )}
           </div>
         </div>
 

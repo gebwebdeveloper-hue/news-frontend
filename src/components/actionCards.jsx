@@ -19,13 +19,6 @@ const CONTENT = {
         href: '#subscription',
       },
       {
-        id: 'become-writer',
-        title: 'লেখক হোন',
-        description: 'আমাদের সঙ্গে যুক্ত হোন লেখক হিসেবে',
-        cta: 'লেখক নিবন্ধন',
-        href: '#become-writer',
-      },
-      {
         id: 'advertise',
         title: 'বিজ্ঞাপন দিন',
         description: 'আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন',
@@ -50,13 +43,6 @@ const CONTENT = {
         description: 'Get an annual journal subscription',
         cta: 'Join Now',
         href: '#subscription',
-      },
-      {
-        id: 'become-writer',
-        title: 'Become a Writer',
-        description: 'Join our editorial community',
-        cta: 'Register',
-        href: '#become-writer',
       },
       {
         id: 'advertise',
@@ -95,14 +81,6 @@ function ActionIcon({ id }) {
       </svg>
     );
   }
-  if (id === 'become-writer') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 11l18-5v12L3 13v-2z" />
@@ -111,17 +89,28 @@ function ActionIcon({ id }) {
   );
 }
 
-export default function ActionCards({ langCode = 'bn' }) {
+export default function ActionCards({ langCode = 'bn', onOpenAdvertise }) {
   const t = CONTENT[langCode] || CONTENT.bn;
 
   return (
     <section id="submit-writing" className="ld-actions-section" aria-label={t.sectionAria}>
       <div id="subscription" />
-      <div id="know-writers" />
       <div className="ld-container">
         <div className="ld-actions-grid">
           {t.cards.map((card) => (
-            <a key={card.id} href={card.href} className="ld-action-card">
+            <a
+              key={card.id}
+              href={card.href}
+              className="ld-action-card"
+              onClick={
+                card.id === 'advertise' && onOpenAdvertise
+                  ? (e) => {
+                      e.preventDefault();
+                      onOpenAdvertise();
+                    }
+                  : undefined
+              }
+            >
               <div className="ld-action-card-content">
                 <div className="ld-action-card-header">
                   <span className="ld-action-card-icon">

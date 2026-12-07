@@ -3,6 +3,7 @@ import './gamesSection.css';
 
 const CONTENT = {
   bn: {
+    backHome: 'হোমে ফিরুন',
     sectionAria: 'খেলার আসর',
     headerTitle: 'খেলার আসর',
     headerTag: 'বুদ্ধি ও সাহিত্যের খেলা',
@@ -82,6 +83,7 @@ const CONTENT = {
     },
   },
   en: {
+    backHome: 'Back to Home',
     sectionAria: 'Play Games',
     headerTitle: 'Play Games',
     headerTag: 'Mind & Literary Puzzles',
@@ -661,13 +663,20 @@ function QuizGame({ labels }) {
   );
 }
 
-export default function GamesSection({ langCode = 'bn' }) {
+export default function GamesSection({ langCode = 'bn', onBackHome }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [activeTab, setActiveTab] = useState('xo');
 
   return (
     <section id="games" className="ld-games-section" aria-label={t.sectionAria}>
       <div className="ld-container">
+        {onBackHome && (
+          <div className="ld-games-topbar">
+            <button type="button" className="ld-games-back-btn" onClick={onBackHome}>
+              ← {t.backHome}
+            </button>
+          </div>
+        )}
         <div className="ld-games-card">
           <header className="ld-games-header">
             <div className="ld-games-title-wrap">

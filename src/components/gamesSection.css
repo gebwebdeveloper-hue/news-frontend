@@ -1,6 +1,32 @@
 .ld-games-section {
-  padding: 6px 0 36px;
+  padding: 24px 0 40px;
   background-color: #f8f6f2;
+}
+
+.ld-games-topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.ld-games-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #cdb894;
+  background-color: #fffaf0;
+  color: #5c1614;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ld-games-back-btn:hover {
+  background-color: #f5ebd8;
+  border-color: #8b0c10;
 }
 
 .ld-games-card {

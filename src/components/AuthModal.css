@@ -1,0 +1,129 @@
+.ld-auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 12, 8, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 200;
+}
+
+.ld-auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 26px;
+  border-radius: 12px;
+  background-color: #fffaf0;
+  border: 1.5px solid #8b0c10;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.ld-auth-modal h2 {
+  margin: 0 0 14px;
+  color: #6b070a;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ld-auth-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #5c1614;
+  cursor: pointer;
+}
+
+.ld-auth-google-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.ld-auth-google-btn {
+  min-height: 40px;
+}
+
+.ld-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  color: #7b634b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ld-auth-divider::before,
+.ld-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #dfd0b8;
+}
+
+.ld-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ld-auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ld-auth-form label span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a3726;
+}
+
+.ld-auth-form input {
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #cdb894;
+  background-color: #ffffff;
+  font-size: 14px;
+}
+
+.ld-auth-msg-err {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.ld-auth-submit-btn {
+  margin-top: 4px;
+  padding: 11px 16px;
+  border: 2px solid #1a120b;
+  background-color: #8b0c10;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1a120b;
+}
+
+.ld-auth-submit-btn:hover {
+  background-color: #a61116;
+}
+
+.ld-auth-switch-btn {
+  margin-top: 14px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #8b0c10;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

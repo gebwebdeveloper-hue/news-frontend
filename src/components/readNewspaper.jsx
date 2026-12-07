@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import './readNewspaper.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const TOKEN_KEY = 'ld_auth_token';
 
 const MONTH_NAMES = {
   bn: [
@@ -108,24 +107,25 @@ const CONTENT = {
   },
 };
 
-export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
+export default function ReadNewspaper({
+  langCode = 'bn',
+  onBackHome,
+  token = '',
+  user = null,
+  onOpenAuth,
+  onLogout,
+  refreshUser,
+}) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const months = MONTH_NAMES[langCode] || MONTH_NAMES.bn;
   const today = useMemo(() => new Date(), []);
 
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
-  const [user, setUser] = useState(null);
   const [editions, setEditions] = useState([]);
   const [selectedYear, setSelectedYear] = useState(() => String(new Date().getFullYear()));
   const [selectedMonth, setSelectedMonth] = useState(() => String(new Date().getMonth() + 1));
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [paperState, setPaperState] = useState({ loading: false, data: null, notFound: false, error: '' });
   const [backendOffline, setBackendOffline] = useState(false);
-
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
-  const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
-  const [authError, setAuthError] = useState('');
   const [pendingPlan, setPendingPlan] = useState(null);
 
   const [adminOpen, setAdminOpen] = useState(false);
@@ -159,28 +159,6 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
     }
   }, []);
 
-  const fetchMe = useCallback(async (authToken) => {
-    if (!authToken) {
-      setUser(null);
-      return;
-    }
-    try {
-      const res = await fetch(`${API_BASE}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      if (!res.ok) {
-        localStorage.removeItem(TOKEN_KEY);
-        setToken('');
-        setUser(null);
-        return;
-      }
-      const json = await res.json();
-      setUser(json.user);
-    } catch {
-      setUser(null);
-    }
-  }, []);
-
   const fetchEdition = useCallback(async (date, authToken) => {
     if (!date) return;
     setPaperState({ loading: true, data: null, notFound: false, error: '' });
@@ -205,10 +183,6 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
   useEffect(() => {
     fetchCalendar();
   }, [fetchCalendar]);
-
-  useEffect(() => {
-    fetchMe(token);
-  }, [token, fetchMe]);
 
   useEffect(() => {
     if (selectedDate) {
@@ -284,7 +258,7 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
   const startRazorpayCheckout = async (plan, authToken = token) => {
     if (!authToken) {
       setPendingPlan(plan);
-      setAuthModalOpen(true);
+      onOpenAuth?.();
       return;
     }
 
@@ -335,7 +309,7 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
           });
           const verifyJson = await verifyRes.json();
           if (verifyRes.ok && verifyJson.verified) {
-            await fetchMe(authToken);
+            await refreshUser?.();
             await fetchEdition(selectedDate, authToken);
           } else {
             setPaperState((prev) => ({
@@ -355,39 +329,14 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
     }
   };
 
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    setAuthError('');
-    try {
-      const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
-      const payload =
-        authMode === 'login'
-          ? { email: authForm.email, password: authForm.password }
-          : authForm;
-
-      const res = await fetch(`${API_BASE}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Authentication failed');
-
-      localStorage.setItem(TOKEN_KEY, json.token);
-      setToken(json.token);
-      setUser(json.user);
-      setAuthModalOpen(false);
-      setAuthForm({ name: '', email: '', password: '' });
-
-      if (pendingPlan) {
-        const planToRun = pendingPlan;
-        setPendingPlan(null);
-        await startRazorpayCheckout(planToRun, json.token);
-      }
-    } catch (err) {
-      setAuthError(err.message);
+  useEffect(() => {
+    if (token && pendingPlan) {
+      const planToRun = pendingPlan;
+      setPendingPlan(null);
+      startRazorpayCheckout(planToRun, token);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, pendingPlan]);
 
   const handleAdminUpload = async (e) => {
     e.preventDefault();
@@ -420,12 +369,6 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken('');
-    setUser(null);
-  };
-
   return (
     <section className="ld-paper-page">
       <div className="ld-container">
@@ -443,7 +386,7 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
                 {user.hasActiveSubscription && (
                   <span className="ld-paper-sub-badge">{t.subscriptionActive}</span>
                 )}
-                <button type="button" className="ld-paper-link-btn" onClick={handleLogout}>
+                <button type="button" className="ld-paper-link-btn" onClick={onLogout}>
                   {t.signOut}
                 </button>
               </div>
@@ -453,7 +396,7 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
                 className="ld-paper-auth-btn"
                 onClick={() => {
                   setPendingPlan(null);
-                  setAuthModalOpen(true);
+                  onOpenAuth?.();
                 }}
               >
                 {t.signIn}
@@ -674,68 +617,6 @@ export default function ReadNewspaper({ langCode = 'bn', onBackHome }) {
           </div>
         </div>
       </div>
-
-      {authModalOpen && (
-        <div className="ld-paper-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="ld-paper-modal">
-            <button
-              type="button"
-              className="ld-paper-modal-close"
-              onClick={() => setAuthModalOpen(false)}
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <h2>{authMode === 'login' ? t.authTitleLogin : t.authTitleRegister}</h2>
-            <form onSubmit={handleAuthSubmit} className="ld-paper-auth-form">
-              {authMode === 'register' && (
-                <label>
-                  <span>{t.nameLabel}</span>
-                  <input
-                    type="text"
-                    required
-                    value={authForm.name}
-                    onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                  />
-                </label>
-              )}
-              <label>
-                <span>{t.emailLabel}</span>
-                <input
-                  type="email"
-                  required
-                  value={authForm.email}
-                  onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                />
-              </label>
-              <label>
-                <span>{t.passwordLabel}</span>
-                <input
-                  type="password"
-                  minLength={6}
-                  required
-                  value={authForm.password}
-                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                />
-              </label>
-              {authError && <p className="ld-paper-msg-err">{authError}</p>}
-              <button type="submit" className="ld-paper-cta-btn">
-                {authMode === 'login' ? t.loginSubmit : t.registerSubmit}
-              </button>
-            </form>
-            <button
-              type="button"
-              className="ld-paper-switch-auth"
-              onClick={() => {
-                setAuthError('');
-                setAuthMode((prev) => (prev === 'login' ? 'register' : 'login'));
-              }}
-            >
-              {authMode === 'login' ? t.switchToRegister : t.switchToLogin}
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

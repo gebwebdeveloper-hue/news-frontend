@@ -5,7 +5,7 @@ const CONTENT = {
     sectionAria: 'আমাদের ত্রিপুরার অজানা তথ্য',
     headerTitle: 'আমাদের ত্রিপুরার অজানা তথ্য',
     viewAll: 'আমাদের প্রকাশনা দেখুন',
-    articleTitle: 'ত্রিপুরার ইতিহাসে রাজবংশীয় প্রশাসনিকতা',
+    articleTitle: 'ত্রিপুরার অজানা তথ্য',
     articleExcerpt:
       'উত্তর-পূর্ব ভারতের ইতিহাসে ত্রিপুরার রাজবংশের এক অনন্য অধ্যায়, যার প্রশাসনিক বৈশিষ্ট্য আজও গবেষণার বিষয় হয়ে আছে।',
     cta: 'বিস্তারিত পড়ুন',
@@ -16,13 +16,14 @@ const CONTENT = {
     issueTagline: 'লেখক ত্রিপুরা পাবলিশার্স নিবেদিত',
     issueMonth: 'নভেম্বর ২০২৫',
     issueNumber: 'সংখ্যা: ১২৮',
-    issueCta: 'অনলাইন পত্রিকা পড়ুন',
+    issueCallout: 'লেখক ত্রিপুরা পাবলিশার্সের সাথে বইয়ে আপনার গল্প প্রকাশ করুন',
+    issueCta: 'বই প্রকাশ করুন',
   },
   en: {
     sectionAria: 'Unknown Facts of Our Tripura',
     headerTitle: 'Unknown Facts of Our Tripura',
     viewAll: 'Click here for our publications',
-    articleTitle: 'Dynastic Administration in the History of Tripura',
+    articleTitle: 'Unknown facts about Tripura',
     articleExcerpt:
       'A remarkable chapter in Northeast Indian history, the royal administration of Tripura remains a subject of deep scholarly research today.',
     cta: 'Read Details',
@@ -33,7 +34,8 @@ const CONTENT = {
     issueTagline: 'Lekhok Tripura Publishers Presents',
     issueMonth: 'November 2025',
     issueNumber: 'Issue: 128',
-    issueCta: 'Read Online Magazine',
+    issueCallout: 'Publish your story in Book with Lekhok Tripura Publishers',
+    issueCta: 'Publish Your Book',
   },
 };
 
@@ -169,7 +171,7 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
 
             <div className="ld-issue-body">
               <a
-                href="https://lekhoktripura.in"
+                href="https://www.lekhoktripura.in/reader"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ld-issue-cover"
@@ -194,8 +196,10 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
                 </div>
               </a>
 
+              <p className="ld-issue-callout">{t.issueCallout}</p>
+
               <a
-                href="https://lekhoktripura.in"
+                href="https://www.lekhoktripura.in/reader"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ld-discussion-cta ld-issue-cta"
