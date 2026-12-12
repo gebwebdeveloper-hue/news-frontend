@@ -3,6 +3,7 @@ import AdminDashboard from './admin/AdminDashboard';
 import AdminNewspaper from './admin/AdminNewspaper';
 import AdminReaders from './admin/AdminReaders';
 import AdminPurchases from './admin/AdminPurchases';
+import AdminManageHome from './admin/AdminManageHome';
 import './AdminPanel.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -11,6 +12,7 @@ const ADMIN_TOKEN_KEY = 'ld_admin_token';
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', subtitle: 'Overview & recent activity' },
   { id: 'newspaper', label: 'Newspaper', subtitle: 'Upload & manage daily e-paper PDFs' },
+  { id: 'manage-home', label: 'Manage Home', subtitle: 'Edit hero card background image & taglines' },
   { id: 'readers', label: 'Readers', subtitle: 'Registered users & subscriptions' },
   { id: 'purchases', label: 'Purchases', subtitle: 'Paid orders & revenue' },
 ];
@@ -33,6 +35,15 @@ function NavIcon({ id }) {
         <path d="M18 14h-8" />
         <path d="M15 18h-5" />
         <path d="M10 6h8v4h-8V6Z" />
+      </svg>
+    );
+  }
+  if (id === 'manage-home') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+        <path d="M9 21v-6h6v6" />
       </svg>
     );
   }
@@ -64,8 +75,10 @@ export default function AdminPanel({ onBackHome }) {
   const [admin, setAdmin] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(Boolean(localStorage.getItem(ADMIN_TOKEN_KEY)));
   const [activeTab, setActiveTab] = useState(getInitialTab);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -133,6 +146,7 @@ export default function AdminPanel({ onBackHome }) {
 
   const handleSelectTab = (tabId) => {
     setActiveTab(tabId);
+    setMobileMenuOpen(false);
     if (window.location.pathname === '/admin') {
       window.history.replaceState({}, '', `/admin#${tabId}`);
     }
@@ -207,19 +221,43 @@ export default function AdminPanel({ onBackHome }) {
 
             <label>
               <span>Password</span>
-              <input
-                type="password"
-                required
-                placeholder="Enter password"
-                value={loginForm.password}
-                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-              />
+              <div className="ld-admin-password-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="Enter password"
+                  value={loginForm.password}
+                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="ld-admin-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </label>
 
             {loginError && <p className="ld-adm-alert is-error">{loginError}</p>}
 
             <button type="submit" className="ld-adm-btn-primary" disabled={loginLoading}>
-              {loginLoading ? 'Signing in...' : 'Sign In to Admin Panel'}
+              {loginLoading && <span className="ld-adm-spinner" aria-hidden="true" />}
+              <span>{loginLoading ? 'Signing in...' : 'Sign In to Admin Panel'}</span>
             </button>
           </form>
 
@@ -237,7 +275,18 @@ export default function AdminPanel({ onBackHome }) {
 
   return (
     <div className="ld-admin-shell">
-      <aside className="ld-admin-sidebar" aria-label="Admin navigation">
+      {mobileMenuOpen && (
+        <div
+          className="ld-admin-sidebar-backdrop"
+          role="presentation"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`ld-admin-sidebar ${mobileMenuOpen ? 'is-open' : ''}`}
+        aria-label="Admin navigation"
+      >
         <div className="ld-admin-brand">
           <div className="ld-admin-brand-logo-wrap">
             <img
@@ -246,10 +295,18 @@ export default function AdminPanel({ onBackHome }) {
               className="ld-admin-brand-logo"
             />
           </div>
-          <div>
+          <div className="ld-admin-brand-text">
             <strong>Lekhak Darpan</strong>
             <span>Admin Console</span>
           </div>
+          <button
+            type="button"
+            className="ld-admin-drawer-close"
+            aria-label="Close menu"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            ×
+          </button>
         </div>
 
         <nav className="ld-admin-nav">
@@ -291,9 +348,24 @@ export default function AdminPanel({ onBackHome }) {
 
       <div className="ld-admin-main">
         <header className="ld-admin-header">
-          <div>
-            <h1 className="ld-admin-page-title">{activeNav.label}</h1>
-            <p className="ld-admin-page-sub">{activeNav.subtitle}</p>
+          <div className="ld-admin-header-left">
+            <button
+              type="button"
+              className="ld-admin-menu-btn"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div>
+              <h1 className="ld-admin-page-title">{activeNav.label}</h1>
+              <p className="ld-admin-page-sub">{activeNav.subtitle}</p>
+            </div>
           </div>
 
           <div className="ld-admin-header-actions">
@@ -344,6 +416,8 @@ export default function AdminPanel({ onBackHome }) {
               onRefresh={() => loadOverview(adminToken)}
             />
           )}
+
+          {activeTab === 'manage-home' && <AdminManageHome adminToken={adminToken} />}
 
           {activeTab === 'readers' && (
             <AdminReaders

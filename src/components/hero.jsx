@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './hero.css';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const LANGUAGES = [
   { code: 'bn', label: 'বাংলা', nativeName: 'বাংলা (Bengali)' },
   { code: 'en', label: 'English', nativeName: 'English' },
@@ -249,6 +251,7 @@ export default function Hero({
   const [internalLangCode, setInternalLangCode] = useState('bn');
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
+  const [homeConfig, setHomeConfig] = useState({ bgImageUrl: '', slides: null });
   const langDropdownRef = useRef(null);
   const contactDropdownRef = useRef(null);
 
@@ -259,8 +262,56 @@ export default function Hero({
   const currentLang = LANGUAGES.find((l) => l.code === langCode) || LANGUAGES[0];
   const homeNavItem = t.navItems.find((item) => item.isHome) || t.navItems[0];
   const categoryNavItems = t.navItems.filter((item) => !item.isHome);
-  const slideCount = t.featuredSlides.length;
-  const currentSlide = t.featuredSlides[activeSlide % slideCount];
+  const slidesToRender =
+    Array.isArray(homeConfig.slides) && homeConfig.slides.length > 0
+      ? homeConfig.slides.map((s, idx) => ({
+          id: s.id || idx + 1,
+          bgImageUrl: s.bgImageUrl || homeConfig.bgImageUrl || '',
+          ...(s[langCode] || s.en || s.bn || {}),
+        }))
+      : t.featuredSlides;
+  const slideCount = slidesToRender.length;
+  const currentSlide = slidesToRender[activeSlide % slideCount];
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadHomeConfig = () => {
+      fetch(`${API_BASE}/api/home`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!cancelled && json) {
+            setHomeConfig({
+              bgImageUrl: json.bgImageUrl || '',
+              slides: Array.isArray(json.slides) ? json.slides : null,
+            });
+          }
+        })
+        .catch(() => {
+          // Keep built-in defaults if backend is unavailable
+        });
+    };
+
+    if (currentPage === 'home') {
+      loadHomeConfig();
+    }
+
+    const onFocus = () => {
+      if (currentPage === 'home') loadHomeConfig();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && currentPage === 'home') {
+        loadHomeConfig();
+      }
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [currentPage]);
 
   useEffect(() => {
     if (slideCount <= 1 || isPaused) return undefined;
@@ -513,7 +564,14 @@ export default function Hero({
       {currentPage === 'home' && (
         <section className="ld-hero-section" aria-label={t.heroAria}>
         <div className="ld-container">
-          <div className="ld-hero-frame">
+          <div
+            className="ld-hero-frame"
+            style={
+              currentSlide.bgImageUrl || homeConfig.bgImageUrl
+                ? { backgroundImage: `url('${currentSlide.bgImageUrl || homeConfig.bgImageUrl}')` }
+                : undefined
+            }
+          >
             <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
               <h1 className="ld-hero-title">
                 <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>{' '}
@@ -545,7 +603,7 @@ export default function Hero({
             </button>
 
             <div className="ld-hero-dots" role="tablist" aria-label={t.slidesAria}>
-              {t.featuredSlides.map((slide, index) => (
+              {slidesToRender.map((slide, index) => (
                 <button
                   key={slide.id}
                   type="button"

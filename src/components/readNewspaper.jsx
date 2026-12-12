@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './readNewspaper.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -136,17 +136,11 @@ export default function ReadNewspaper({
   const [backendOffline, setBackendOffline] = useState(false);
   const [pendingPlan, setPendingPlan] = useState(null);
 
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [adminForm, setAdminForm] = useState({
-    date: new Date().toISOString().slice(0, 10),
-    title: '',
-    secret: '',
-    file: null,
-  });
-  const [adminStatus, setAdminStatus] = useState({ loading: false, message: '', error: '' });
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showPdfViewer, setShowPdfViewer] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const selectorBarRef = useRef(null);
 
   const fetchCalendar = useCallback(async () => {
     try {
@@ -276,6 +270,24 @@ export default function ReadNewspaper({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showPaywall]);
 
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onPointerDown = (e) => {
+      if (selectorBarRef.current && !selectorBarRef.current.contains(e.target)) {
+        setOpenDropdown(null);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpenDropdown(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openDropdown]);
+
   const startRazorpayCheckout = async (plan, authToken = token) => {
     if (!authToken) {
       setShowPaywall(false);
@@ -362,37 +374,6 @@ export default function ReadNewspaper({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, pendingPlan]);
 
-  const handleAdminUpload = async (e) => {
-    e.preventDefault();
-    if (!adminForm.file) {
-      setAdminStatus({ loading: false, message: '', error: 'Please select a PDF file' });
-      return;
-    }
-    setAdminStatus({ loading: true, message: '', error: '' });
-    try {
-      const formData = new FormData();
-      formData.append('date', adminForm.date);
-      formData.append('title', adminForm.title);
-      formData.append('pdf', adminForm.file);
-
-      const res = await fetch(`${API_BASE}/api/newspapers/admin/upload`, {
-        method: 'POST',
-        headers: { 'x-admin-secret': adminForm.secret },
-        body: formData,
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Upload failed');
-
-      setAdminStatus({ loading: false, message: json.message, error: '' });
-      await fetchCalendar();
-      setSelectedYear(String(json.edition.year));
-      setSelectedMonth(String(json.edition.month));
-      setSelectedDate(json.edition.date);
-    } catch (err) {
-      setAdminStatus({ loading: false, message: '', error: err.message });
-    }
-  };
-
   return (
     <section className="ld-paper-page">
       <div className="ld-container">
@@ -426,14 +407,6 @@ export default function ReadNewspaper({
                 {t.signIn}
               </button>
             )}
-
-            <button
-              type="button"
-              className="ld-paper-admin-toggle"
-              onClick={() => setAdminOpen((prev) => !prev)}
-            >
-              {t.adminUploadBtn}
-            </button>
           </div>
         </div>
 
@@ -445,100 +418,127 @@ export default function ReadNewspaper({
             </div>
           </header>
 
-          {adminOpen && (
-            <form className="ld-paper-admin-box" onSubmit={handleAdminUpload}>
-              <h3>{t.adminTitle}</h3>
-              <div className="ld-paper-admin-grid">
-                <label>
-                  <span>{t.adminDate}</span>
-                  <input
-                    type="date"
-                    required
-                    value={adminForm.date}
-                    onChange={(e) => setAdminForm({ ...adminForm, date: e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>{t.adminPaperTitle}</span>
-                  <input
-                    type="text"
-                    placeholder="Lekhak Darpan Daily"
-                    value={adminForm.title}
-                    onChange={(e) => setAdminForm({ ...adminForm, title: e.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>{t.adminFile}</span>
-                  <input
-                    type="file"
-                    accept="application/pdf"
-                    required
-                    onChange={(e) => setAdminForm({ ...adminForm, file: e.target.files?.[0] || null })}
-                  />
-                </label>
-                <label>
-                  <span>{t.adminSecret}</span>
-                  <input
-                    type="password"
-                    required
-                    value={adminForm.secret}
-                    onChange={(e) => setAdminForm({ ...adminForm, secret: e.target.value })}
-                  />
-                </label>
-              </div>
-              <div className="ld-paper-admin-footer">
-                <button type="submit" className="ld-paper-cta-btn" disabled={adminStatus.loading}>
-                  {adminStatus.loading ? t.uploading : t.adminSubmit}
-                </button>
-                {adminStatus.message && <span className="ld-paper-msg-ok">{adminStatus.message}</span>}
-                {adminStatus.error && <span className="ld-paper-msg-err">{adminStatus.error}</span>}
-              </div>
-            </form>
-          )}
-
           {/* Year -> Month -> Day Selector */}
-          <div className="ld-paper-selector-bar">
-            <label className="ld-paper-select-group">
-              <span>{t.yearLabel}</span>
-              <select
-                value={selectedYear}
-                onChange={(e) => handleYearChange(e.target.value)}
+          <div className="ld-paper-selector-bar" ref={selectorBarRef}>
+            <div className="ld-paper-select-group is-year">
+              <span className="ld-paper-select-label">{t.yearLabel}</span>
+              <button
+                type="button"
+                className={`ld-paper-dropdown-trigger ${openDropdown === 'year' ? 'is-open' : ''}`}
+                aria-expanded={openDropdown === 'year'}
+                onClick={() => setOpenDropdown((prev) => (prev === 'year' ? null : 'year'))}
               >
-                {availableYears.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>{selectedYear}</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              {openDropdown === 'year' && (
+                <div className="ld-paper-dropdown-menu" role="listbox" aria-label={t.yearLabel}>
+                  {availableYears.map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      role="option"
+                      aria-selected={y === selectedYear}
+                      className={`ld-paper-dropdown-item ${y === selectedYear ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        handleYearChange(y);
+                        setOpenDropdown(null);
+                      }}
+                    >
+                      {y}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <label className="ld-paper-select-group">
-              <span>{t.monthLabel}</span>
-              <select
-                value={selectedMonth}
-                onChange={(e) => handleMonthChange(e.target.value)}
+            <div className="ld-paper-select-group is-month">
+              <span className="ld-paper-select-label">{t.monthLabel}</span>
+              <button
+                type="button"
+                className={`ld-paper-dropdown-trigger ${openDropdown === 'month' ? 'is-open' : ''}`}
+                aria-expanded={openDropdown === 'month'}
+                onClick={() => setOpenDropdown((prev) => (prev === 'month' ? null : 'month'))}
               >
-                {availableMonths.map((m) => (
-                  <option key={m} value={m}>
-                    {months[Number(m) - 1] || m}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>{months[Number(selectedMonth) - 1] || selectedMonth}</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              {openDropdown === 'month' && (
+                <div className="ld-paper-dropdown-menu" role="listbox" aria-label={t.monthLabel}>
+                  {availableMonths.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="option"
+                      aria-selected={m === selectedMonth}
+                      className={`ld-paper-dropdown-item ${m === selectedMonth ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        handleMonthChange(m);
+                        setOpenDropdown(null);
+                      }}
+                    >
+                      {months[Number(m) - 1] || m}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <label className="ld-paper-select-group">
-              <span>{t.dayLabel}</span>
-              <select
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+            <div className="ld-paper-select-group is-day">
+              <span className="ld-paper-select-label">{t.dayLabel}</span>
+              <button
+                type="button"
+                className={`ld-paper-dropdown-trigger ${openDropdown === 'day' ? 'is-open' : ''}`}
+                aria-expanded={openDropdown === 'day'}
+                onClick={() => setOpenDropdown((prev) => (prev === 'day' ? null : 'day'))}
               >
-                {availableDays.map((d) => (
-                  <option key={d.date} value={d.date}>
-                    {String(d.day).padStart(2, '0')}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>{selectedDate.slice(8, 10) || '01'}</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+              {openDropdown === 'day' && (
+                <div className="ld-paper-day-grid-menu" role="listbox" aria-label={t.dayLabel}>
+                  {availableDays.map((d) => {
+                    const isSelected = d.date === selectedDate;
+                    return (
+                      <button
+                        key={d.date}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`ld-paper-day-cell ${isSelected ? 'is-selected' : ''} ${
+                          d.hasEdition ? 'has-edition' : ''
+                        }`}
+                        onClick={() => {
+                          setSelectedDate(d.date);
+                          setOpenDropdown(null);
+                        }}
+                      >
+                        {String(d.day).padStart(2, '0')}
+                        {d.hasEdition && <span className="ld-paper-day-dot" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="ld-paper-viewer-area">
@@ -555,16 +555,6 @@ export default function ReadNewspaper({
                 <p className="ld-paper-empty">
                   {t.noEditions} ({selectedDate})
                 </p>
-                <button
-                  type="button"
-                  className="ld-paper-cta-btn"
-                  onClick={() => {
-                    setAdminForm((prev) => ({ ...prev, date: selectedDate }));
-                    setAdminOpen(true);
-                  }}
-                >
-                  {t.uploadForDateBtn}
-                </button>
               </div>
             )}
 

@@ -24,6 +24,12 @@ export default function AdminNewspaper({
   const [deletingDate, setDeletingDate] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const [editingEdition, setEditingEdition] = useState(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editFile, setEditFile] = useState(null);
+  const [editStatus, setEditStatus] = useState({ loading: false, error: '' });
+  const editFileInputRef = useRef(null);
+
   const filteredEditions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return editions;
@@ -88,6 +94,49 @@ export default function AdminNewspaper({
     }
   };
 
+  const openEditModal = (edition) => {
+    setEditingEdition(edition);
+    setEditTitle(edition.title || '');
+    setEditFile(null);
+    setEditStatus({ loading: false, error: '' });
+    if (editFileInputRef.current) editFileInputRef.current.value = '';
+  };
+
+  const closeEditModal = () => {
+    if (editStatus.loading) return;
+    setEditingEdition(null);
+    setEditFile(null);
+    setEditStatus({ loading: false, error: '' });
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingEdition) return;
+    setEditStatus({ loading: true, error: '' });
+    try {
+      const formData = new FormData();
+      formData.append('title', editTitle);
+      if (editFile) {
+        formData.append('pdf', editFile);
+      }
+
+      const res = await fetch(`${API_BASE}/api/newspapers/admin/${editingEdition.date}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${adminToken}` },
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Update failed');
+
+      setEditStatus({ loading: false, error: '' });
+      setEditingEdition(null);
+      setEditFile(null);
+      onRefresh();
+    } catch (err) {
+      setEditStatus({ loading: false, error: err.message });
+    }
+  };
+
   return (
     <div className="ld-adm-news">
       <div className="ld-adm-card">
@@ -145,7 +194,8 @@ export default function AdminNewspaper({
               className="ld-adm-btn-primary"
               disabled={uploadStatus.loading}
             >
-              {uploadStatus.loading ? 'Uploading...' : 'Upload PDF'}
+              {uploadStatus.loading && <span className="ld-adm-spinner" aria-hidden="true" />}
+              <span>{uploadStatus.loading ? 'Uploading...' : 'Upload PDF'}</span>
             </button>
           </div>
         </form>
@@ -220,14 +270,23 @@ export default function AdminNewspaper({
                         : '—'}
                     </td>
                     <td className="ld-adm-col-right">
-                      <button
-                        type="button"
-                        className="ld-adm-del-btn"
-                        disabled={deletingDate === ed.date}
-                        onClick={() => handleDeleteEdition(ed.date)}
-                      >
-                        {deletingDate === ed.date ? 'Deleting...' : 'Delete'}
-                      </button>
+                      <div className="ld-adm-action-group">
+                        <button
+                          type="button"
+                          className="ld-adm-edit-btn"
+                          onClick={() => openEditModal(ed)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="ld-adm-del-btn"
+                          disabled={deletingDate === ed.date}
+                          onClick={() => handleDeleteEdition(ed.date)}
+                        >
+                          {deletingDate === ed.date ? 'Deleting...' : 'Delete'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -236,6 +295,82 @@ export default function AdminNewspaper({
           </div>
         )}
       </div>
+
+      {editingEdition && (
+        <div
+          className="ld-adm-modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeEditModal();
+          }}
+        >
+          <div className="ld-adm-modal" role="dialog" aria-modal="true" aria-labelledby="ld-adm-edit-title">
+            <div className="ld-adm-modal-head">
+              <div>
+                <h3 id="ld-adm-edit-title">Edit Newspaper Edition</h3>
+                <p className="ld-adm-card-sub">Edition Date: {editingEdition.date}</p>
+              </div>
+              <button
+                type="button"
+                className="ld-adm-modal-close"
+                aria-label="Close"
+                onClick={closeEditModal}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="ld-adm-edit-form">
+              <label className="ld-adm-field">
+                <span>Title</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Agartala Morning Edition"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+              </label>
+
+              <div className="ld-adm-field">
+                <span>Replace PDF File (Optional)</span>
+                <label className="ld-adm-file-picker">
+                  <input
+                    ref={editFileInputRef}
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(e) => setEditFile(e.target.files?.[0] || null)}
+                  />
+                  <span className="ld-adm-file-btn">Choose PDF</span>
+                  <span className="ld-adm-file-name">
+                    {editFile ? editFile.name : 'Keep existing PDF'}
+                  </span>
+                </label>
+              </div>
+
+              {editStatus.error && <p className="ld-adm-alert is-error">{editStatus.error}</p>}
+
+              <div className="ld-adm-modal-actions">
+                <button
+                  type="button"
+                  className="ld-adm-btn-secondary"
+                  onClick={closeEditModal}
+                  disabled={editStatus.loading}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="ld-adm-btn-primary"
+                  disabled={editStatus.loading}
+                >
+                  {editStatus.loading && <span className="ld-adm-spinner" aria-hidden="true" />}
+                  <span>{editStatus.loading ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
