@@ -82,11 +82,15 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleCredential,
       });
+      const containerWidth = googleBtnRef.current.parentElement?.clientWidth || 320;
+      const btnWidth = Math.max(220, Math.min(368, Math.floor(containerWidth)));
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: 'outline',
         size: 'large',
         text: 'continue_with',
-        width: 340,
+        shape: 'rectangular',
+        logo_alignment: 'left',
+        width: btnWidth,
       });
       return true;
     };

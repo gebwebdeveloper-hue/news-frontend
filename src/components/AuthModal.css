@@ -40,13 +40,19 @@
 }
 
 .ld-auth-google-wrap {
+  width: 100%;
   display: flex;
   justify-content: center;
   margin-top: 8px;
+  overflow: hidden;
 }
 
 .ld-auth-google-btn {
-  min-height: 40px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
 }
 
 .ld-auth-divider {
@@ -126,4 +132,10 @@
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .ld-auth-modal {
+    padding: 22px 18px;
+  }
 }
