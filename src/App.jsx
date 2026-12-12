@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import Hero from './components/hero';
 import ReadNewspaper from './components/readNewspaper';
 import DiscussionCenter from './components/discussionCenter';
-import PopularSections from './components/popularSections';
 import ActionCards from './components/actionCards';
 import AdvertiseSection from './components/advertiseSection';
 import GamesSection from './components/gamesSection';
@@ -141,7 +140,6 @@ function App() {
       ) : (
         <>
           <DiscussionCenter langCode={langCode} />
-          <PopularSections langCode={langCode} />
           <ActionCards langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
           <AdvertiseSection
             langCode={langCode}

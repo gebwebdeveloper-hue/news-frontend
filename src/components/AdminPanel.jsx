@@ -4,6 +4,7 @@ import AdminNewspaper from './admin/AdminNewspaper';
 import AdminReaders from './admin/AdminReaders';
 import AdminPurchases from './admin/AdminPurchases';
 import AdminManageHome from './admin/AdminManageHome';
+import AdminGames from './admin/AdminGames';
 import './AdminPanel.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', subtitle: 'Overview & recent activity' },
   { id: 'newspaper', label: 'Newspaper', subtitle: 'Upload & manage daily e-paper PDFs' },
   { id: 'manage-home', label: 'Manage Home', subtitle: 'Edit hero card background image & taglines' },
+  { id: 'games', label: 'Games', subtitle: 'Manage active games & quiz questions' },
   { id: 'readers', label: 'Readers', subtitle: 'Registered users & subscriptions' },
   { id: 'purchases', label: 'Purchases', subtitle: 'Paid orders & revenue' },
 ];
@@ -44,6 +46,17 @@ function NavIcon({ id }) {
         <path d="M3 10.5L12 3l9 7.5" />
         <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
         <path d="M9 21v-6h6v6" />
+      </svg>
+    );
+  }
+  if (id === 'games') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="2" y="6" width="20" height="12" rx="4" />
+        <line x1="6" y1="12" x2="10" y2="12" />
+        <line x1="8" y1="10" x2="8" y2="14" />
+        <circle cx="15.5" cy="11" r="1" fill="currentColor" />
+        <circle cx="17.5" cy="13" r="1" fill="currentColor" />
       </svg>
     );
   }
@@ -418,6 +431,8 @@ export default function AdminPanel({ onBackHome }) {
           )}
 
           {activeTab === 'manage-home' && <AdminManageHome adminToken={adminToken} />}
+
+          {activeTab === 'games' && <AdminGames adminToken={adminToken} />}
 
           {activeTab === 'readers' && (
             <AdminReaders

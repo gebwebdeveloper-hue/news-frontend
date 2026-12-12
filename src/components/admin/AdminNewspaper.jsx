@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './AdminNewspaper.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -29,6 +29,14 @@ export default function AdminNewspaper({
   const [editFile, setEditFile] = useState(null);
   const [editStatus, setEditStatus] = useState({ loading: false, error: '' });
   const editFileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!uploadStatus.message) return;
+    const timer = setTimeout(() => {
+      setUploadStatus((prev) => ({ ...prev, message: '' }));
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [uploadStatus.message]);
 
   const filteredEditions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

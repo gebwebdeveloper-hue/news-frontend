@@ -30,7 +30,6 @@ const CONTENT = {
     navItems: [
       { id: 'home', label: 'হোম', href: '#home', isHome: true },
       { id: 'read-newspaper', label: 'পত্রিকা পড়ুন', href: '#read-newspaper' },
-      { id: 'monthly-magazine', label: 'মাসিক পত্রিকা', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'লেখক পরিচিতি', href: '#know-writers' },
       { id: 'subscription', label: 'সাবস্ক্রিপশন', href: '#subscription' },
       { id: 'games', label: 'মগজাস্ত্র', href: '#games' },
@@ -99,7 +98,6 @@ const CONTENT = {
     navItems: [
       { id: 'home', label: 'Home', href: '#home', isHome: true },
       { id: 'read-newspaper', label: 'Read Newspaper', href: '#read-newspaper' },
-      { id: 'monthly-magazine', label: 'Monthly Magazine', href: '#monthly-magazine' },
       { id: 'know-writers', label: 'Know Writers', href: '#know-writers' },
       { id: 'subscription', label: 'Subscription', href: '#subscription' },
       { id: 'games', label: 'Games', href: '#games' },

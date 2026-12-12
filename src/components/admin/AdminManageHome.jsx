@@ -57,6 +57,14 @@ export default function AdminManageHome({ adminToken }) {
     };
   }, [bgFiles]);
 
+  useEffect(() => {
+    if (!status.message) return;
+    const timer = setTimeout(() => {
+      setStatus((prev) => ({ ...prev, message: '' }));
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [status.message]);
+
   const currentSlide = slides[activeSlideIdx];
   const currentFields = currentSlide?.[editLang] || {
     titleHighlight: '',

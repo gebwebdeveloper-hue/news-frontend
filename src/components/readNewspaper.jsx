@@ -135,6 +135,7 @@ export default function ReadNewspaper({
   const [paperState, setPaperState] = useState({ loading: false, data: null, notFound: false, error: '' });
   const [backendOffline, setBackendOffline] = useState(false);
   const [pendingPlan, setPendingPlan] = useState(null);
+  const [pendingReadAfterAuth, setPendingReadAfterAuth] = useState(false);
 
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -287,6 +288,17 @@ export default function ReadNewspaper({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [openDropdown]);
+
+  useEffect(() => {
+    if (token && pendingReadAfterAuth && !paperState.loading && paperState.data) {
+      setPendingReadAfterAuth(false);
+      if (paperState.data.unlocked) {
+        setShowPdfViewer(true);
+      } else {
+        setShowPaywall(true);
+      }
+    }
+  }, [token, pendingReadAfterAuth, paperState.loading, paperState.data]);
 
   const startRazorpayCheckout = async (plan, authToken = token) => {
     if (!authToken) {
@@ -666,6 +678,11 @@ export default function ReadNewspaper({
                       type="button"
                       className="ld-paper-cta-btn ld-paper-edition-read-btn"
                       onClick={() => {
+                        if (!token) {
+                          setPendingReadAfterAuth(true);
+                          onOpenAuth?.();
+                          return;
+                        }
                         if (paperState.data.unlocked) {
                           setShowPdfViewer(true);
                         } else {

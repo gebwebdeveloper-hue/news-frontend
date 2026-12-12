@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './gamesSection.css';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const CONTENT = {
   bn: {
@@ -615,7 +617,9 @@ function QuizGame({ labels }) {
         </span>
       </div>
 
-      {finished ? (
+      {questions.length === 0 ? (
+        <p className="ld-quiz-progress">No quiz questions available right now.</p>
+      ) : finished ? (
         <div className="ld-quiz-done">
           <h4>{labels.resultTitle}</h4>
           <p>
@@ -666,6 +670,55 @@ function QuizGame({ labels }) {
 export default function GamesSection({ langCode = 'bn', onBackHome }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [activeTab, setActiveTab] = useState('xo');
+  const [enabledGames, setEnabledGames] = useState(null);
+  const [remoteQuestions, setRemoteQuestions] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadGamesConfig = () => {
+      fetch(`${API_BASE}/api/games`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!cancelled && json) {
+            if (json.enabledGames) setEnabledGames(json.enabledGames);
+            if (Array.isArray(json.quizQuestions)) setRemoteQuestions(json.quizQuestions);
+          }
+        })
+        .catch(() => {
+          // Keep built-in defaults if backend is unavailable
+        });
+    };
+
+    loadGamesConfig();
+
+    const onFocus = () => loadGamesConfig();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') loadGamesConfig();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  const visibleTabs = enabledGames
+    ? t.tabs.filter((tab) => enabledGames[tab.id] !== false)
+    : t.tabs;
+
+  const currentTab = visibleTabs.some((tab) => tab.id === activeTab)
+    ? activeTab
+    : visibleTabs[0]?.id || 'xo';
+
+  const quizLabels =
+    remoteQuestions && remoteQuestions.length > 0
+      ? {
+          ...t.quiz,
+          questions: remoteQuestions.map((item) => item[langCode] || item.en || item.bn),
+        }
+      : t.quiz;
 
   return (
     <section id="games" className="ld-games-section" aria-label={t.sectionAria}>
@@ -690,13 +743,13 @@ export default function GamesSection({ langCode = 'bn', onBackHome }) {
 
           <div className="ld-games-body">
             <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
-              {t.tabs.map((tab) => (
+              {visibleTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === tab.id}
-                  className={`ld-games-tab ${activeTab === tab.id ? 'is-active' : ''}`}
+                  aria-selected={currentTab === tab.id}
+                  className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
                   onClick={() => setActiveTab(tab.id)}
                 >
                   {tab.label}
@@ -704,10 +757,10 @@ export default function GamesSection({ langCode = 'bn', onBackHome }) {
               ))}
             </div>
 
-            {activeTab === 'xo' && <XoGame labels={t.xo} />}
-            {activeTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
-            {activeTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
-            {activeTab === 'quiz' && <QuizGame labels={t.quiz} />}
+            {currentTab === 'xo' && <XoGame labels={t.xo} />}
+            {currentTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
+            {currentTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
+            {currentTab === 'quiz' && <QuizGame labels={quizLabels} />}
           </div>
         </div>
       </div>

@@ -1,0 +1,232 @@
+.ld-adm-games {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ld-adm-games-head {
+  flex-wrap: wrap;
+}
+
+.ld-adm-games-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-games-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ld-adm-game-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #e4d8c4;
+  background-color: #fbf5e8;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ld-adm-game-toggle-card.is-on {
+  border-color: #8b0c10;
+  background-color: #fffdf9;
+}
+
+.ld-adm-game-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ld-adm-game-toggle-info strong {
+  font-size: 14px;
+  color: #2b1d12;
+}
+
+.ld-adm-game-toggle-info span {
+  font-size: 12.5px;
+  color: #6b523b;
+}
+
+.ld-adm-game-toggle-card input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #8b0c10;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ld-adm-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ld-adm-quiz-item {
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid #e4d8c4;
+  background-color: #fbf5e8;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ld-adm-quiz-item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-quiz-num {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: #8b0c10;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ld-adm-quiz-q {
+  flex: 1;
+  min-width: 200px;
+  font-size: 14.5px;
+  color: #2b1d12;
+}
+
+.ld-adm-quiz-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ld-adm-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2d4bc;
+  background-color: #fffdf9;
+  font-size: 13px;
+  color: #4a3726;
+}
+
+.ld-adm-quiz-opt.is-correct {
+  border-color: #86efac;
+  background-color: #f0fdf4;
+  color: #166534;
+  font-weight: 700;
+}
+
+.ld-adm-quiz-opt-idx {
+  font-weight: 800;
+  color: #6b070a;
+}
+
+.ld-adm-quiz-opt.is-correct .ld-adm-quiz-opt-idx {
+  color: #15803d;
+}
+
+.ld-adm-quiz-correct-tag {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #15803d;
+}
+
+/* Modal */
+.ld-adm-quiz-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #d4c4aa;
+  background-color: #fffdf9;
+  box-shadow: 0 20px 50px rgba(20, 12, 6, 0.3);
+}
+
+.ld-adm-quiz-modal-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ld-adm-quiz-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ld-adm-quiz-form-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ld-adm-quiz-form-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ld-adm-quiz-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 92px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4a3726;
+  cursor: pointer;
+}
+
+.ld-adm-quiz-radio input[type='radio'] {
+  accent-color: #15803d;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.ld-adm-quiz-opt-input {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d4c4aa;
+  background-color: #ffffff;
+  font-size: 13.5px;
+  color: #2b1d12;
+}
+
+.ld-adm-quiz-opt-input:focus {
+  outline: 2px solid rgba(139, 12, 16, 0.2);
+  border-color: #8b0c10;
+}
+
+@media (max-width: 720px) {
+  .ld-adm-games-toggles,
+  .ld-adm-quiz-opts {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-adm-quiz-form-opt-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+}
