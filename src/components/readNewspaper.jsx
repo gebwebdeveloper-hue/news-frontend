@@ -29,6 +29,10 @@ const CONTENT = {
     openNewTab: 'নতুন ট্যাবে PDF খুলুন',
     subscriptionActive: 'মাসিক সাবস্ক্রিপশন সক্রিয়',
     singleUnlocked: 'এই দিনের পত্রিকা আনলক করা হয়েছে',
+    editionBadge: 'দৈনিক ই-পেপার',
+    editionReady: 'এই তারিখের পত্রিকা প্রস্তুত রয়েছে। পূর্ণাঙ্গ PDF পড়তে নিচের বোতামে ক্লিক করুন।',
+    readPaperBtn: 'পত্রিকা পড়ুন',
+    backToEdition: '← পত্রিকায় ফিরুন',
     lockedHeading: 'এই দিনের পূর্ণাঙ্গ PDF পড়তে একটি প্ল্যান বেছে নিন',
     lockedSub: 'পেমেন্ট সম্পন্ন হওয়ার সাথে সাথেই PDF স্বয়ংক্রিয়ভাবে খুলে যাবে।',
     monthlyTitle: 'মাসিক সাবস্ক্রিপশন',
@@ -74,6 +78,10 @@ const CONTENT = {
     openNewTab: 'Open PDF in New Tab',
     subscriptionActive: 'Monthly Subscription Active',
     singleUnlocked: 'Single-Day Edition Unlocked',
+    editionBadge: 'Daily E-Paper',
+    editionReady: 'This date’s newspaper edition is available. Click below to read the full e-paper PDF.',
+    readPaperBtn: 'Read Newspaper',
+    backToEdition: '← Back to Edition',
     lockedHeading: 'Choose a plan to read this newspaper PDF',
     lockedSub: 'Your PDF will open automatically right after payment.',
     monthlyTitle: 'Monthly Subscription',
@@ -137,6 +145,8 @@ export default function ReadNewspaper({
   });
   const [adminStatus, setAdminStatus] = useState({ loading: false, message: '', error: '' });
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [showPdfViewer, setShowPdfViewer] = useState(false);
 
   const fetchCalendar = useCallback(async () => {
     try {
@@ -186,6 +196,8 @@ export default function ReadNewspaper({
 
   useEffect(() => {
     if (selectedDate) {
+      setShowPaywall(false);
+      setShowPdfViewer(false);
       fetchEdition(selectedDate, token);
     }
   }, [selectedDate, token, fetchEdition]);
@@ -255,8 +267,18 @@ export default function ReadNewspaper({
     }
   };
 
+  useEffect(() => {
+    if (!showPaywall) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowPaywall(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPaywall]);
+
   const startRazorpayCheckout = async (plan, authToken = token) => {
     if (!authToken) {
+      setShowPaywall(false);
       setPendingPlan(plan);
       onOpenAuth?.();
       return;
@@ -309,6 +331,8 @@ export default function ReadNewspaper({
           });
           const verifyJson = await verifyRes.json();
           if (verifyRes.ok && verifyJson.verified) {
+            setShowPaywall(false);
+            setShowPdfViewer(true);
             await refreshUser?.();
             await fetchEdition(selectedDate, authToken);
           } else {
@@ -511,7 +535,6 @@ export default function ReadNewspaper({
                 {availableDays.map((d) => (
                   <option key={d.date} value={d.date}>
                     {String(d.day).padStart(2, '0')}
-                    {d.hasEdition ? ` — ✓ ${d.title}` : ''}
                   </option>
                 ))}
               </select>
@@ -549,7 +572,7 @@ export default function ReadNewspaper({
               <p className="ld-paper-msg-err">{paperState.error}</p>
             )}
 
-            {!paperState.loading && paperState.data?.unlocked && (
+            {!paperState.loading && paperState.data?.unlocked && showPdfViewer && (
               <div className="ld-paper-pdf-wrap">
                 <div className="ld-paper-pdf-toolbar">
                   <span className="ld-paper-access-tag">
@@ -559,26 +582,139 @@ export default function ReadNewspaper({
                     {' · '}
                     {paperState.data.date}
                   </span>
-                  <a
-                    href={paperState.data.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ld-paper-open-link"
-                  >
-                    {t.openNewTab} ↗
-                  </a>
+                  <div className="ld-paper-pdf-toolbar-actions">
+                    <button
+                      type="button"
+                      className="ld-paper-back-edition-btn ld-paper-close-pdf-btn"
+                      onClick={() => setShowPdfViewer(false)}
+                    >
+                      {t.backToEdition}
+                    </button>
+                    <a
+                      href={paperState.data.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ld-paper-open-link"
+                    >
+                      {t.openNewTab} ↗
+                    </a>
+                  </div>
                 </div>
                 <iframe
                   title={paperState.data.title}
-                  src={paperState.data.pdfUrl}
+                  src={
+                    paperState.data.pdfUrl.includes('#')
+                      ? paperState.data.pdfUrl
+                      : `${paperState.data.pdfUrl}#view=FitH&navpanes=0`
+                  }
                   className="ld-paper-iframe"
                 />
               </div>
             )}
 
-            {!paperState.loading && paperState.data && !paperState.data.unlocked && (
-              <div className="ld-paper-paywall">
-                <h2 className="ld-paper-paywall-title">{t.lockedHeading}</h2>
+            {!paperState.loading && paperState.data && (!paperState.data.unlocked || !showPdfViewer) && (
+              <div className="ld-paper-edition-preview">
+                <div className="ld-paper-edition-sheet">
+                  <div className="ld-paper-edition-mockup" aria-hidden="true">
+                    <div className="ld-paper-mockup-page">
+                      <div className="ld-paper-mockup-masthead">
+                        <img
+                          src="/Bengali Author Mirror Logo.png"
+                          alt=""
+                          className="ld-paper-mockup-logo"
+                        />
+                        <span>{paperState.data.date}</span>
+                      </div>
+                      <div className="ld-paper-mockup-headline" />
+                      <div className="ld-paper-mockup-cols">
+                        <div className="ld-paper-mockup-col">
+                          <div className="ld-paper-mockup-photo" />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                        <div className="ld-paper-mockup-col">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ld-paper-edition-info">
+                    <div className="ld-paper-edition-masthead">
+                      <span className="ld-paper-edition-badge">{t.editionBadge}</span>
+                      <span className="ld-paper-edition-date">
+                        {new Date(`${paperState.data.date}T00:00:00`).toLocaleDateString(
+                          langCode === 'bn' ? 'bn-IN' : 'en-IN',
+                          { day: 'numeric', month: 'long', year: 'numeric' }
+                        )}
+                      </span>
+                    </div>
+
+                    <h2 className="ld-paper-edition-title">{paperState.data.title}</h2>
+                    <div className="ld-paper-edition-rule" aria-hidden="true" />
+                    <p className="ld-paper-edition-desc">{t.editionReady}</p>
+
+                    <div className="ld-paper-edition-meta-tags">
+                      <span>PDF</span>
+                      <span>{paperState.data.date}</span>
+                      {paperState.data.unlocked && (
+                        <span className="ld-paper-edition-unlocked-chip">
+                          {paperState.data.accessReason === 'subscription'
+                            ? t.subscriptionActive
+                            : t.singleUnlocked}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="ld-paper-cta-btn ld-paper-edition-read-btn"
+                      onClick={() => {
+                        if (paperState.data.unlocked) {
+                          setShowPdfViewer(true);
+                        } else {
+                          setShowPaywall(true);
+                        }
+                      }}
+                    >
+                      {t.readPaperBtn} →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {!paperState.loading && paperState.data && !paperState.data.unlocked && showPaywall && (
+              <div
+                className="ld-paper-paywall-backdrop"
+                role="presentation"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setShowPaywall(false);
+                }}
+              >
+                <div
+                  className="ld-paper-paywall-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="ld-paywall-modal-title"
+                >
+                  <button
+                    type="button"
+                    className="ld-paper-paywall-close"
+                    aria-label="Close"
+                    onClick={() => setShowPaywall(false)}
+                  >
+                    ×
+                  </button>
+                  <h2 id="ld-paywall-modal-title" className="ld-paper-paywall-title">
+                    {t.lockedHeading}
+                  </h2>
                 <p className="ld-paper-paywall-sub">
                   {paperState.data.title} ({paperState.data.date}) — {t.lockedSub}
                 </p>
@@ -611,6 +747,7 @@ export default function ReadNewspaper({
                       {t.singleBtn}
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             )}

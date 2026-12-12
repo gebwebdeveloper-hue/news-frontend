@@ -1,0 +1,47 @@
+.ld-adm-readers {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ld-adm-readers-head {
+  flex-wrap: wrap;
+}
+
+.ld-adm-readers-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-filter-pills {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid #d4c4aa;
+  background-color: #f6efe2;
+  gap: 2px;
+}
+
+.ld-adm-filter-pill {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #5b4330;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ld-adm-filter-pill.is-selected {
+  background-color: #8b0c10;
+  color: #ffffff;
+}
+
+.ld-adm-reader-name {
+  font-weight: 700;
+  color: #2b1d12;
+}

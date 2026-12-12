@@ -1,0 +1,63 @@
+.ld-adm-purchases {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ld-adm-purchases-head {
+  flex-wrap: wrap;
+}
+
+.ld-adm-purchases-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-rev {
+  color: #15803d;
+}
+
+.ld-adm-pay-user {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ld-adm-pay-user strong {
+  font-size: 13.5px;
+  color: #2b1d12;
+}
+
+.ld-adm-pay-user span {
+  font-size: 12px;
+  color: #6b523b;
+}
+
+.ld-adm-plan-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: #f3e9d8;
+  color: #5c1614;
+}
+
+.ld-adm-plan-badge.is-monthly {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.ld-adm-amount {
+  font-weight: 800;
+  color: #2b1d12;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-adm-pay-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #5b4330;
+}

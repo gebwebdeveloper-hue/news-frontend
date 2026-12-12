@@ -7,6 +7,7 @@ import ActionCards from './components/actionCards';
 import AdvertiseSection from './components/advertiseSection';
 import GamesSection from './components/gamesSection';
 import KnowWriters from './components/knowWriters';
+import AdminPanel from './components/AdminPanel';
 import AuthModal from './components/AuthModal';
 import Footer from './components/footer';
 
@@ -14,6 +15,7 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const TOKEN_KEY = 'ld_auth_token';
 
 function getPageFromHash() {
+  if (window.location.pathname === '/admin' || window.location.hash === '#admin') return 'admin';
   if (window.location.hash === '#read-newspaper') return 'read-newspaper';
   if (window.location.hash === '#games') return 'games';
   if (window.location.hash === '#know-writers') return 'know-writers';
@@ -55,20 +57,35 @@ function App() {
   }, [token, fetchMe]);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const onRouteChange = () => {
       setCurrentPage(getPageFromHash());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
   }, []);
 
   const navigateTo = (page, hash) => {
     setCurrentPage(page);
-    if (page === 'read-newspaper' || page === 'games' || page === 'know-writers') {
-      window.location.hash = hash || `#${page}`;
+    if (page === 'admin') {
+      window.history.pushState({}, '', '/admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (page === 'read-newspaper' || page === 'games' || page === 'know-writers') {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', `/${hash || `#${page}`}`);
+      } else {
+        window.location.hash = hash || `#${page}`;
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      window.location.hash = hash || '#home';
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', `/${hash || '#home'}`);
+      } else {
+        window.location.hash = hash || '#home';
+      }
     }
   };
 
@@ -91,6 +108,10 @@ function App() {
     setToken('');
     setUser(null);
   };
+
+  if (currentPage === 'admin') {
+    return <AdminPanel onBackHome={() => navigateTo('home', '#home')} />;
+  }
 
   return (
     <main>
