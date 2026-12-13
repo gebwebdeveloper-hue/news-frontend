@@ -1,0 +1,139 @@
+.ld-ad-banner-section {
+  padding: 0 0 36px;
+  background-color: #f8f6f2;
+}
+
+.ld-ad-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ld-ad-banner-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.ld-ad-banner-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #dcc6a0;
+  border-top: 3px solid #8b0c10;
+  background-color: #fffdf9;
+  box-shadow: 0 4px 14px rgba(45, 28, 12, 0.08);
+  text-decoration: none;
+  color: inherit;
+}
+
+.ld-ad-banner-card.is-clickable {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ld-ad-banner-card.is-clickable:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(45, 28, 12, 0.14);
+}
+
+.ld-ad-banner-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: rgba(26, 18, 11, 0.78);
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ld-ad-banner-badge.is-inline {
+  position: static;
+  display: inline-block;
+  margin-bottom: 8px;
+  background-color: #8b0c10;
+}
+
+.ld-ad-banner-img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.ld-ad-banner-caption {
+  padding: 12px 16px;
+  background-color: #fffaf0;
+  border-top: 1px solid #eadbc2;
+}
+
+.ld-ad-banner-caption h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #2b1d12;
+}
+
+.ld-ad-banner-caption p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #5c4630;
+}
+
+.ld-ad-placeholder-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-radius: 10px;
+  border: 1px dashed #c7a977;
+  background: radial-gradient(circle at 50% 0%, #ffffff 0%, #fcf5e6 75%, #f6e7cb 100%);
+}
+
+.ld-ad-placeholder-text h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #8b0c10;
+}
+
+.ld-ad-placeholder-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #4a3726;
+}
+
+.ld-ad-placeholder-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  border: 2px solid #1a120b;
+  background-color: #b23612;
+  color: #fffaf0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-ad-placeholder-btn:hover {
+  background-color: #c73f17;
+}
+
+@media (max-width: 720px) {
+  .ld-ad-banner-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-ad-placeholder-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

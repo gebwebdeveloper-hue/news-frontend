@@ -430,33 +430,6 @@ export default function ReadNewspaper({
           <button type="button" className="ld-paper-back-btn" onClick={onBackHome}>
             ← {t.backHome}
           </button>
-
-          <div className="ld-paper-top-actions">
-            {user ? (
-              <div className="ld-paper-user-pill">
-                <span>
-                  {t.signedInAs} <strong>{user.name}</strong>
-                </span>
-                {user.hasActiveSubscription && (
-                  <span className="ld-paper-sub-badge">{t.subscriptionActive}</span>
-                )}
-                <button type="button" className="ld-paper-link-btn" onClick={onLogout}>
-                  {t.signOut}
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="ld-paper-auth-btn"
-                onClick={() => {
-                  setPendingPlan(null);
-                  onOpenAuth?.();
-                }}
-              >
-                {t.signIn}
-              </button>
-            )}
-          </div>
         </div>
 
         <div className="ld-paper-panel">

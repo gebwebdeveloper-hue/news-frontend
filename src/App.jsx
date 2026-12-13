@@ -3,6 +3,7 @@ import Hero from './components/hero';
 import ReadNewspaper from './components/readNewspaper';
 import DiscussionCenter from './components/discussionCenter';
 import ActionCards from './components/actionCards';
+import AdBannerSection from './components/adBannerSection';
 import AdvertiseSection from './components/advertiseSection';
 import GamesSection from './components/gamesSection';
 import KnowWriters from './components/knowWriters';
@@ -141,6 +142,7 @@ function App() {
         <>
           <DiscussionCenter langCode={langCode} />
           <ActionCards langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
+          <AdBannerSection langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
           <AdvertiseSection
             langCode={langCode}
             isOpen={advertiseOpen}
