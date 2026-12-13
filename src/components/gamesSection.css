@@ -601,3 +601,232 @@
     font-size: 12px;
   }
 }
+
+/* Mode Hub & Game Lists */
+.ld-mode-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ld-mode-select-panel {
+  background-color: rgba(255, 252, 245, 0.94);
+  border: 1px solid #d4be9b;
+  border-radius: 12px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ld-mode-select-head {
+  text-align: center;
+}
+
+.ld-mode-select-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #8b0c10;
+}
+
+.ld-mode-select-head p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #4a3726;
+}
+
+.ld-mode-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.ld-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 20px;
+  border: 2px solid #1a120b;
+  border-radius: 0;
+  background-color: #fffaf0;
+  color: #1a120b;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 #1a120b;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.ld-mode-card:hover {
+  background-color: #ffffff;
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #1a120b;
+}
+
+.ld-mode-card:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #1a120b;
+}
+
+.ld-mode-card-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #8b0c10;
+}
+
+.ld-mode-card-desc {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #4a3726;
+}
+
+.ld-mode-card-cta {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 7px 14px;
+  background-color: #b23612;
+  color: #fffaf0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1.5px solid #1a120b;
+}
+
+.ld-mode-card.is-duo .ld-mode-card-cta {
+  background-color: #5c1614;
+}
+
+.ld-special-game-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 2px solid #8b0c10;
+  background: linear-gradient(135deg, #fff5dc 0%, #f9e4b7 100%);
+  box-shadow: 0 4px 14px rgba(139, 12, 16, 0.12);
+}
+
+.ld-special-game-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 560px;
+}
+
+.ld-special-game-info h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #6b070a;
+}
+
+.ld-special-game-info p {
+  margin: 0;
+  font-size: 14px;
+  color: #4a3726;
+}
+
+.ld-special-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: #8b0c10;
+  color: #fffaf0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ld-games-subnav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ld-game-list-grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ld-game-list-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  flex: 1 1 240px;
+  max-width: 320px;
+  width: 100%;
+  padding: 18px;
+  border: 1.5px solid #1a120b;
+  border-radius: 0;
+  background-color: #fffaf0;
+  color: #1a120b;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #1a120b;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.ld-game-list-card:hover {
+  background-color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #1a120b;
+}
+
+.ld-game-list-card:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1a120b;
+}
+
+.ld-game-list-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #8b0c10;
+}
+
+.ld-game-list-desc {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #4a3726;
+}
+
+.ld-game-list-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #b23612;
+}
+
+@media (max-width: 640px) {
+  .ld-mode-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-game-list-card {
+    max-width: 100%;
+  }
+
+  .ld-special-game-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -19,6 +19,43 @@ const CONTENT = {
       { id: 'sudoku', label: 'সুডোকু' },
       { id: 'quiz', label: 'সাহিত্য কুইজ' },
     ],
+    modeSelect: {
+      title: 'খেলার ধরন বেছে নিন',
+      subtitle: 'এককভাবে খেলতে সিঙ্গেল প্লে অথবা দুইজনে খেলতে ডুও প্লে বেছে নিন।',
+      singleTitle: 'সিঙ্গেল প্লে',
+      singleDesc: 'কম্পিউটার বা এককভাবে খেলার গেমগুলো দেখুন',
+      singleBtn: 'সিঙ্গেল গেমস দেখুন →',
+      duoTitle: 'ডুও প্লে',
+      duoDesc: 'দুইজন মিলে খেলার গেমগুলো দেখুন (লোকাল ও অনলাইন)',
+      duoBtn: 'ডুও গেমস দেখুন →',
+      specialBadge: '★ আমাদের বিশেষ খেলা',
+      specialTitle: 'সাহিত্য কুইজ',
+      specialDesc: 'বাংলা ও ত্রিপুরার সাহিত্য নিয়ে ৫ ধাপের বিশেষ কুইজ খেলুন।',
+      specialBtn: 'সাহিত্য কুইজ খেলুন →',
+      backToModes: '← ধরন পরিবর্তন',
+      backToGameList: '← গেম তালিকায় ফিরুন',
+      singleListTitle: 'সিঙ্গেল প্লে গেমস',
+      singleListSub: 'এককভাবে খেলার জন্য নিচের যেকোনো একটি গেমে ক্লিক করুন',
+      duoListTitle: 'ডুও প্লে গেমস',
+      duoListSub: 'দুইজনে খেলার জন্য নিচের যেকোনো একটি গেমে ক্লিক করুন',
+      playNow: 'খেলুন →',
+      noGames: 'এই বিভাগে বর্তমানে কোনো গেম চালু নেই।',
+      gameCards: {
+        xo: {
+          title: 'X ও O (টিক-ট্যাক-টো)',
+          singleDesc: 'কম্পিউটারের বিরুদ্ধে খেলুন',
+          duoDesc: 'একই ডিভাইসে বা অনলাইনে ২ জন খেলুন',
+        },
+        crossword: {
+          title: 'বাংলা শব্দছক',
+          singleDesc: 'সংকেত দেখে বাংলা অক্ষরে শব্দছক পূরণ করুন',
+        },
+        sudoku: {
+          title: 'সুডোকু (৯×৯)',
+          singleDesc: '১ থেকে ৯ সংখ্যা দিয়ে ৯×৯ গ্রিড সমাধান করুন',
+        },
+      },
+    },
     xo: {
       title: 'X ও O খেলা',
       chooseModeTitle: 'খেলার ধরন বেছে নিন',
@@ -128,6 +165,43 @@ const CONTENT = {
       { id: 'sudoku', label: 'Sudoku' },
       { id: 'quiz', label: 'Literature Quiz' },
     ],
+    modeSelect: {
+      title: 'Choose How You Want to Play',
+      subtitle: 'Pick Single Play to browse solo games or Duo Play to play with a friend.',
+      singleTitle: 'Single Play',
+      singleDesc: 'See all games available to play solo',
+      singleBtn: 'Browse Single Games →',
+      duoTitle: 'Duo Play',
+      duoDesc: 'See games for 2 players (Same Device & Online)',
+      duoBtn: 'Browse Duo Games →',
+      specialBadge: '★ Our Special Game',
+      specialTitle: 'Literature Quiz',
+      specialDesc: 'Test your knowledge of Bengali & Tripura literature across 5 stages.',
+      specialBtn: 'Play Literature Quiz →',
+      backToModes: '← Change Mode',
+      backToGameList: '← Back to Games List',
+      singleListTitle: 'Single Play Games',
+      singleListSub: 'Click on a game below to start playing solo',
+      duoListTitle: 'Duo Play Games',
+      duoListSub: 'Click on a game below to play with 2 players',
+      playNow: 'Play →',
+      noGames: 'No games are currently enabled in this mode.',
+      gameCards: {
+        xo: {
+          title: 'X & O (Tic-Tac-Toe)',
+          singleDesc: 'Play solo against the computer',
+          duoDesc: 'Play on the same device or online with 2 users',
+        },
+        crossword: {
+          title: 'Bengali Crossword',
+          singleDesc: 'Fill the grid with Bengali letters using clues',
+        },
+        sudoku: {
+          title: 'Sudoku (9×9)',
+          singleDesc: 'Solve the classic 9×9 number puzzle',
+        },
+      },
+    },
     xo: {
       title: 'X & O Game',
       chooseModeTitle: 'Choose How You Want to Play',
@@ -678,7 +752,8 @@ export default function GamesSection({
   onOpenAuth,
 }) {
   const t = CONTENT[langCode] || CONTENT.bn;
-  const [activeTab, setActiveTab] = useState('xo');
+  const [playMode, setPlayMode] = useState(null); // null | 'single' | 'duo' | 'special'
+  const [selectedGame, setSelectedGame] = useState(null); // null | 'xo' | 'crossword' | 'sudoku'
   const [enabledGames, setEnabledGames] = useState(null);
   const [remoteQuestions, setRemoteQuestions] = useState(null);
 
@@ -713,13 +788,14 @@ export default function GamesSection({
     };
   }, []);
 
-  const visibleTabs = enabledGames
-    ? t.tabs.filter((tab) => enabledGames[tab.id] !== false)
-    : t.tabs;
+  const isGameEnabled = (id) => !enabledGames || enabledGames[id] !== false;
+  const singleGames = ['xo', 'crossword', 'sudoku'].filter(isGameEnabled);
+  const duoGames = ['xo'].filter(isGameEnabled);
+  const quizEnabled = isGameEnabled('quiz');
 
-  const currentTab = visibleTabs.some((tab) => tab.id === activeTab)
-    ? activeTab
-    : visibleTabs[0]?.id || 'xo';
+  const activeModeGames = playMode === 'single' ? singleGames : playMode === 'duo' ? duoGames : [];
+  const activeSelectedGame =
+    selectedGame && activeModeGames.includes(selectedGame) ? selectedGame : null;
 
   const quizLabels =
     remoteQuestions && remoteQuestions.length > 0
@@ -762,33 +838,171 @@ export default function GamesSection({
                   {t.authBtn}
                 </button>
               </div>
-            ) : (
-              <>
-                <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
-                  {visibleTabs.map((tab, idx) => {
-                    const num =
-                      langCode === 'bn'
-                        ? String(idx + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
-                        : String(idx + 1);
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={currentTab === tab.id}
-                        className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
-                        onClick={() => setActiveTab(tab.id)}
-                      >
-                        {`${num}. ${tab.label}`}
-                      </button>
-                    );
-                  })}
+            ) : !playMode ? (
+              <div className="ld-mode-hub">
+                <div className="ld-mode-select-panel">
+                  <div className="ld-mode-select-head">
+                    <h3>{t.modeSelect.title}</h3>
+                    <p>{t.modeSelect.subtitle}</p>
+                  </div>
+                  <div className="ld-mode-cards">
+                    <button
+                      type="button"
+                      className="ld-mode-card"
+                      onClick={() => {
+                        setPlayMode('single');
+                        setSelectedGame(null);
+                      }}
+                    >
+                      <span className="ld-mode-card-title">{t.modeSelect.singleTitle}</span>
+                      <span className="ld-mode-card-desc">{t.modeSelect.singleDesc}</span>
+                      <span className="ld-mode-card-cta">{t.modeSelect.singleBtn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="ld-mode-card is-duo"
+                      onClick={() => {
+                        setPlayMode('duo');
+                        setSelectedGame(null);
+                      }}
+                    >
+                      <span className="ld-mode-card-title">{t.modeSelect.duoTitle}</span>
+                      <span className="ld-mode-card-desc">{t.modeSelect.duoDesc}</span>
+                      <span className="ld-mode-card-cta">{t.modeSelect.duoBtn}</span>
+                    </button>
+                  </div>
                 </div>
 
-                {currentTab === 'xo' && <XoGame labels={t.xo} user={user} token={token} />}
-                {currentTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
-                {currentTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
-                {currentTab === 'quiz' && <QuizGame labels={quizLabels} user={user} token={token} />}
+                {quizEnabled && (
+                  <div className="ld-special-game-card">
+                    <div className="ld-special-game-info">
+                      <span className="ld-special-badge">{t.modeSelect.specialBadge}</span>
+                      <h3>{t.modeSelect.specialTitle}</h3>
+                      <p>{t.modeSelect.specialDesc}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="ld-game-btn"
+                      onClick={() => {
+                        setPlayMode('special');
+                        setSelectedGame(null);
+                      }}
+                    >
+                      {t.modeSelect.specialBtn}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : playMode === 'special' ? (
+              <>
+                <div className="ld-games-subnav">
+                  <button
+                    type="button"
+                    className="ld-game-pill"
+                    onClick={() => {
+                      setPlayMode(null);
+                      setSelectedGame(null);
+                    }}
+                  >
+                    {t.modeSelect.backToModes}
+                  </button>
+                  <span className="ld-special-badge">{t.modeSelect.specialBadge}</span>
+                </div>
+                {quizEnabled && <QuizGame labels={quizLabels} user={user} token={token} />}
+              </>
+            ) : !activeSelectedGame ? (
+              <div className="ld-game-panel">
+                <div className="ld-games-subnav">
+                  <button
+                    type="button"
+                    className="ld-game-pill"
+                    onClick={() => {
+                      setPlayMode(null);
+                      setSelectedGame(null);
+                    }}
+                  >
+                    {t.modeSelect.backToModes}
+                  </button>
+                </div>
+
+                <div className="ld-mode-select-head">
+                  <h3>
+                    {playMode === 'single'
+                      ? t.modeSelect.singleListTitle
+                      : t.modeSelect.duoListTitle}
+                  </h3>
+                  <p>
+                    {playMode === 'single'
+                      ? t.modeSelect.singleListSub
+                      : t.modeSelect.duoListSub}
+                  </p>
+                </div>
+
+                {activeModeGames.length === 0 ? (
+                  <p className="ld-game-sub">{t.modeSelect.noGames}</p>
+                ) : (
+                  <div className="ld-game-list-grid">
+                    {activeModeGames.map((gameId, idx) => {
+                      const info = t.modeSelect.gameCards[gameId];
+                      const num =
+                        langCode === 'bn'
+                          ? String(idx + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+                          : String(idx + 1);
+                      const desc =
+                        playMode === 'duo'
+                          ? info.duoDesc || info.singleDesc
+                          : info.singleDesc;
+                      return (
+                        <button
+                          key={gameId}
+                          type="button"
+                          className="ld-game-list-card"
+                          onClick={() => setSelectedGame(gameId)}
+                        >
+                          <span className="ld-game-list-title">{`${num}. ${info.title}`}</span>
+                          <span className="ld-game-list-desc">{desc}</span>
+                          <span className="ld-game-list-cta">{t.modeSelect.playNow}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="ld-games-subnav">
+                  <button
+                    type="button"
+                    className="ld-game-pill"
+                    onClick={() => setSelectedGame(null)}
+                  >
+                    {t.modeSelect.backToGameList}
+                  </button>
+                  <button
+                    type="button"
+                    className="ld-game-pill"
+                    onClick={() => {
+                      setPlayMode(null);
+                      setSelectedGame(null);
+                    }}
+                  >
+                    {t.modeSelect.backToModes}
+                  </button>
+                </div>
+
+                {activeSelectedGame === 'xo' && (
+                  <XoGame
+                    key={playMode}
+                    labels={t.xo}
+                    user={user}
+                    token={token}
+                    initialMode={playMode === 'single' ? 'cpu' : null}
+                    allowedModes={playMode === 'single' ? ['cpu'] : ['local', 'online']}
+                  />
+                )}
+                {activeSelectedGame === 'crossword' && <CrosswordGame labels={t.crossword} />}
+                {activeSelectedGame === 'sudoku' && <SudokuGame labels={t.sudoku} />}
               </>
             )}
           </div>

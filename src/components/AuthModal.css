@@ -27,6 +27,38 @@
   font-weight: 800;
 }
 
+.ld-auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ld-auth-mode-tab {
+  padding: 9px 12px;
+  border: 1.5px solid #1a120b;
+  background-color: #ffffff;
+  color: #1a120b;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #1a120b;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ld-auth-mode-tab.is-active {
+  background-color: #8b0c10;
+  color: #ffffff;
+}
+
+.ld-auth-verify-hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #4a3726;
+}
+
 .ld-auth-modal-close {
   position: absolute;
   top: 12px;

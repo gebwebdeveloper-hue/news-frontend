@@ -8,43 +8,57 @@ const GOOGLE_CLIENT_ID =
 
 const LABELS = {
   bn: {
+    tabLogin: 'লগইন',
+    tabSignIn: 'সাইন ইন',
     authTitleLogin: 'পাঠক লগইন',
-    authTitleRegister: 'নতুন অ্যাকাউন্ট তৈরি করুন',
+    authTitleRegister: 'নতুন পাঠক সাইন ইন',
+    authTitleVerify: 'ইমেইল যাচাই করুন',
     authTitleForgot: 'পাসওয়ার্ড পুনরুদ্ধার',
     authTitleReset: 'নতুন পাসওয়ার্ড সেট করুন',
     nameLabel: 'পূর্ণ নাম',
     emailLabel: 'ইমেইল',
     passwordLabel: 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
+    otpLabel: '৬-অঙ্কের ইমেইল OTP',
+    verifyHint: 'আপনার ইমেইলে পাঠানো ৬-অঙ্কের OTP দিন:',
     resetCodeLabel: '৬-অঙ্কের ভেরিফিকেশন কোড',
     newPasswordLabel: 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
     loginSubmit: 'লগইন করুন',
-    registerSubmit: 'নিবন্ধন করুন',
+    registerSubmit: 'সাইন ইন করুন',
+    verifySubmit: 'OTP যাচাই করুন',
+    resendOtp: 'আবার OTP পাঠান',
     forgotSubmit: 'রিসেট কোড পাঠান',
     resetSubmit: 'পাসওয়ার্ড পরিবর্তন করুন',
     forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
     backToLogin: 'লগইনে ফিরে যান',
-    switchToRegister: 'নতুন পাঠক? নিবন্ধন করুন',
+    switchToRegister: 'নতুন পাঠক? সাইন ইন করুন',
     switchToLogin: 'আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন',
     or: 'অথবা',
   },
   en: {
-    authTitleLogin: 'Reader Sign In',
-    authTitleRegister: 'Create Account',
+    tabLogin: 'Login',
+    tabSignIn: 'Sign In',
+    authTitleLogin: 'Reader Login',
+    authTitleRegister: 'New Reader Sign In',
+    authTitleVerify: 'Verify Your Email',
     authTitleForgot: 'Forgot Password',
     authTitleReset: 'Set New Password',
     nameLabel: 'Full Name',
     emailLabel: 'Email',
     passwordLabel: 'Password (min 6 characters)',
+    otpLabel: '6-Digit Email OTP',
+    verifyHint: 'Enter the 6-digit OTP sent to',
     resetCodeLabel: '6-Digit Verification Code',
     newPasswordLabel: 'New Password (min 6 characters)',
-    loginSubmit: 'Sign In',
-    registerSubmit: 'Register',
+    loginSubmit: 'Login',
+    registerSubmit: 'Sign In',
+    verifySubmit: 'Verify OTP',
+    resendOtp: 'Resend OTP',
     forgotSubmit: 'Send Reset Code',
     resetSubmit: 'Reset Password',
     forgotLink: 'Forgot password?',
-    backToLogin: 'Back to Sign In',
-    switchToRegister: 'New reader? Create an account',
-    switchToLogin: 'Already have an account? Sign In',
+    backToLogin: 'Back to Login',
+    switchToRegister: 'New user? Sign In',
+    switchToLogin: 'Already signed in before? Login',
     or: 'or',
   },
 };
@@ -79,21 +93,22 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
   const handleGoogleCredential = useCallback(
     async (response) => {
       setAuthError('');
+      setAuthSuccess('');
       try {
         const res = await fetch(`${API_BASE}/api/auth/google`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential: response.credential }),
+          body: JSON.stringify({ credential: response.credential, mode: authMode }),
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Google authentication failed');
-        setAuthForm({ name: '', email: '', password: '' });
+        setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
         onAuthSuccess?.(json);
       } catch (err) {
         setAuthError(formatAuthError(err));
       }
     },
-    [onAuthSuccess, formatAuthError]
+    [authMode, onAuthSuccess, formatAuthError]
   );
 
   useEffect(() => {
@@ -125,7 +140,7 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
       }, 200);
       return () => clearInterval(timer);
     }
-  }, [isOpen, handleGoogleCredential]);
+  }, [isOpen, authMode, handleGoogleCredential]);
 
   if (!isOpen) return null;
 
@@ -166,6 +181,23 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         return;
       }
 
+      if (authMode === 'verify') {
+        const res = await fetch(`${API_BASE}/api/auth/verify-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authForm.email,
+            code: authForm.code,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'OTP verification failed');
+        setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
+        setAuthMode('login');
+        onAuthSuccess?.(json);
+        return;
+      }
+
       const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
       const payload =
         authMode === 'login'
@@ -178,6 +210,22 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         body: JSON.stringify(payload),
       });
       const json = await res.json();
+
+      if (json.requiresVerification) {
+        setAuthForm((prev) => ({
+          ...prev,
+          email: json.email || prev.email,
+          code: '',
+        }));
+        setAuthMode('verify');
+        if (res.ok) {
+          setAuthSuccess(json.message);
+        } else {
+          setAuthError(json.error || 'Please verify your email via OTP');
+        }
+        return;
+      }
+
       if (!res.ok) throw new Error(json.error || 'Authentication failed');
       setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
       onAuthSuccess?.(json);
@@ -188,9 +236,30 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
     }
   };
 
+  const handleResendOtp = async () => {
+    setAuthError('');
+    setAuthSuccess('');
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/resend-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: authForm.email }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to resend OTP');
+      setAuthSuccess(json.message);
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const titleByMode = {
     login: t.authTitleLogin,
     register: t.authTitleRegister,
+    verify: t.authTitleVerify,
     forgot: t.authTitleForgot,
     reset: t.authTitleReset,
   };
@@ -198,6 +267,7 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
   const submitLabelByMode = {
     login: t.loginSubmit,
     register: t.registerSubmit,
+    verify: t.verifySubmit,
     forgot: t.forgotSubmit,
     reset: t.resetSubmit,
   };
@@ -217,6 +287,35 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
 
         {(authMode === 'login' || authMode === 'register') && (
           <>
+            <div className="ld-auth-mode-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'login'}
+                className={`ld-auth-mode-tab ${authMode === 'login' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setAuthError('');
+                  setAuthSuccess('');
+                  setAuthMode('login');
+                }}
+              >
+                {t.tabLogin}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'register'}
+                className={`ld-auth-mode-tab ${authMode === 'register' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setAuthError('');
+                  setAuthSuccess('');
+                  setAuthMode('register');
+                }}
+              >
+                {t.tabSignIn}
+              </button>
+            </div>
+
             <div className="ld-auth-google-wrap">
               <div ref={googleBtnRef} className="ld-auth-google-btn" />
             </div>
@@ -239,15 +338,43 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
               />
             </label>
           )}
-          <label>
-            <span>{t.emailLabel}</span>
-            <input
-              type="email"
-              required
-              value={authForm.email}
-              onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-            />
-          </label>
+          {authMode !== 'verify' && (
+            <label>
+              <span>{t.emailLabel}</span>
+              <input
+                type="email"
+                required
+                value={authForm.email}
+                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+              />
+            </label>
+          )}
+          {authMode === 'verify' && (
+            <>
+              <p className="ld-auth-verify-hint">
+                {t.verifyHint} <strong>{authForm.email}</strong>
+              </p>
+              <label>
+                <span>{t.otpLabel}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={authForm.code}
+                  onChange={(e) => setAuthForm({ ...authForm, code: e.target.value })}
+                />
+              </label>
+              <button
+                type="button"
+                className="ld-auth-forgot-link"
+                onClick={handleResendOtp}
+                disabled={submitting}
+              >
+                {t.resendOtp}
+              </button>
+            </>
+          )}
           {(authMode === 'login' || authMode === 'register') && (
             <label>
               <span>{t.passwordLabel}</span>
