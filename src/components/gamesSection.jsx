@@ -16,7 +16,7 @@ const CONTENT = {
     tabs: [
       { id: 'xo', label: 'X ও O (টিক-ট্যাক-টো)' },
       { id: 'crossword', label: 'বাংলা শব্দছক' },
-      { id: 'sudoku', label: 'সুডোকু (Sudoku)' },
+      { id: 'sudoku', label: 'সুডোকু' },
       { id: 'quiz', label: 'সাহিত্য কুইজ' },
     ],
     xo: {
@@ -74,9 +74,15 @@ const CONTENT = {
       title: 'সাহিত্য কুইজ',
       scoreLabel: 'স্কোর:',
       questionLabel: 'প্রশ্ন',
+      stageLabel: 'ধাপ',
       next: 'পরবর্তী প্রশ্ন',
       finish: 'ফলাফল দেখুন',
-      restart: 'আবার খেলুন',
+      restart: 'আবার চেষ্টা করুন',
+      nextStage: 'পরবর্তী ধাপ',
+      passedMsg: 'অভিনন্দন! ৫০% বা তার বেশি সঠিক উত্তর দিয়েছেন — পরবর্তী ধাপ আনলক হয়েছে।',
+      allClearedMsg: 'দারুণ! আপনি সব ৫টি ধাপ সফলভাবে সম্পন্ন করেছেন!',
+      failedMsg: 'পরবর্তী ধাপে যেতে কমপক্ষে ৫০% সঠিক উত্তর প্রয়োজন। আবার চেষ্টা করুন!',
+      noStageQuestions: 'এই ধাপের জন্য এখনো কোনো প্রশ্ন যোগ করা হয়নি।',
       resultTitle: 'কুইজ সম্পন্ন!',
       questions: [
         {
@@ -112,9 +118,9 @@ const CONTENT = {
     authBtn: 'Sign In / Register',
     tabs: [
       { id: 'xo', label: 'X & O (Tic-Tac-Toe)' },
-      { id: 'crossword', label: 'বাংলা শব্দছক (Crossword)' },
+      { id: 'crossword', label: 'Bengali Crossword' },
       { id: 'sudoku', label: 'Sudoku' },
-      { id: 'quiz', label: 'সাহিত্য কুইজ (Quiz)' },
+      { id: 'quiz', label: 'Literature Quiz' },
     ],
     xo: {
       title: 'X & O Game',
@@ -140,7 +146,7 @@ const CONTENT = {
       leaveRoom: 'Leave Room',
     },
     crossword: {
-      title: 'Bengali Crossword (বাংলা শব্দছক)',
+      title: 'Bengali Crossword',
       subtitle: 'Select a cell and pick a Bengali letter below or type directly',
       acrossTitle: 'Across',
       downTitle: 'Down',
@@ -168,13 +174,19 @@ const CONTENT = {
       errorMsg: 'Highlighted cells contain a conflict.',
     },
     quiz: {
-      title: 'Literature Quiz (সাহিত্য কুইজ)',
+      title: 'Literature Quiz',
       scoreLabel: 'Score:',
       questionLabel: 'Question',
+      stageLabel: 'Stage',
       next: 'Next Question',
       finish: 'See Results',
-      restart: 'Play Again',
-      resultTitle: 'Quiz Complete!',
+      restart: 'Retry Stage',
+      nextStage: 'Next Stage',
+      passedMsg: 'Stage Passed! You scored 50%+ and unlocked the next stage.',
+      allClearedMsg: 'Congratulations! You have completed all 5 stages!',
+      failedMsg: 'You need at least 50% correct answers to unlock the next stage. Try again!',
+      noStageQuestions: 'No questions added for this stage yet.',
+      resultTitle: 'Stage Complete!',
       questions: [
         {
           q: 'Which historic chronicle records the royal dynasty of Tripura?',
@@ -469,14 +481,39 @@ function SudokuGame({ labels }) {
   );
 }
 
-function QuizGame({ labels }) {
+function QuizGame({ labels, user = null, token = '' }) {
+  const [currentStage, setCurrentStage] = useState(1);
+  const [unlockedStage, setUnlockedStage] = useState(() => Number(user?.quizUnlockedStage) || 1);
   const [index, setIndex] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState(null);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const questions = labels.questions;
-  const current = questions[index];
+  useEffect(() => {
+    const serverStage = Number(user?.quizUnlockedStage) || 1;
+    setUnlockedStage((prev) => Math.max(prev, serverStage));
+  }, [user?.quizUnlockedStage]);
+
+  const stageQuestions = labels.questions.filter(
+    (q) => (Number(q.stage) || 1) === currentStage
+  );
+  const current = stageQuestions[index];
+  const total = stageQuestions.length;
+  const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+  const passed = total > 0 && score / total >= 0.5;
+
+  function resetStageState() {
+    setIndex(0);
+    setSelectedOpt(null);
+    setScore(0);
+    setFinished(false);
+  }
+
+  function handleSelectStage(stageNum) {
+    if (stageNum > unlockedStage) return;
+    setCurrentStage(stageNum);
+    resetStageState();
+  }
 
   function handleSelect(optIndex) {
     if (selectedOpt !== null) return;
@@ -486,20 +523,41 @@ function QuizGame({ labels }) {
     }
   }
 
-  function handleNext() {
-    if (index + 1 < questions.length) {
+  async function handleNext() {
+    if (index + 1 < stageQuestions.length) {
       setIndex((i) => i + 1);
       setSelectedOpt(null);
-    } else {
-      setFinished(true);
+      return;
+    }
+
+    setFinished(true);
+    const stagePassed = total > 0 && score / total >= 0.5;
+    if (stagePassed && currentStage >= unlockedStage && unlockedStage < 5) {
+      setUnlockedStage(Math.min(5, currentStage + 1));
+    }
+
+    if (token && total > 0) {
+      try {
+        const res = await fetch(`${API_BASE}/api/games/quiz/complete-stage`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ stage: currentStage, score, total }),
+        });
+        const json = await res.json();
+        if (res.ok && json.quizUnlockedStage) {
+          setUnlockedStage((prev) => Math.max(prev, Number(json.quizUnlockedStage) || 1));
+        }
+      } catch {
+        // Keep local unlocked state if offline
+      }
     }
   }
 
   function handleRestart() {
-    setIndex(0);
-    setSelectedOpt(null);
-    setScore(0);
-    setFinished(false);
+    resetStageState();
   }
 
   return (
@@ -507,26 +565,65 @@ function QuizGame({ labels }) {
       <div className="ld-game-top">
         <h3 className="ld-game-title">{labels.title}</h3>
         <span className="ld-quiz-score">
-          {labels.scoreLabel} {score}/{questions.length}
+          {labels.scoreLabel} {score}/{total}
         </span>
       </div>
 
-      {questions.length === 0 ? (
-        <p className="ld-quiz-progress">No quiz questions available right now.</p>
+      <div className="ld-quiz-stages" role="tablist" aria-label="Quiz stages">
+        {[1, 2, 3, 4, 5].map((st) => {
+          const isLocked = st > unlockedStage;
+          const isActive = st === currentStage;
+          return (
+            <button
+              key={st}
+              type="button"
+              disabled={isLocked}
+              className={`ld-game-pill ${isActive ? 'is-active' : ''} ${
+                isLocked ? 'is-locked' : ''
+              }`}
+              onClick={() => handleSelectStage(st)}
+            >
+              {isLocked ? '🔒 ' : ''}
+              {labels.stageLabel} {st}
+            </button>
+          );
+        })}
+      </div>
+
+      {total === 0 ? (
+        <p className="ld-quiz-progress">{labels.noStageQuestions}</p>
       ) : finished ? (
         <div className="ld-quiz-done">
           <h4>{labels.resultTitle}</h4>
           <p>
-            {labels.scoreLabel} <strong>{score}</strong> / {questions.length}
+            {labels.scoreLabel} <strong>{score}</strong> / {total} ({percentage}%)
           </p>
-          <button type="button" className="ld-game-btn" onClick={handleRestart}>
-            {labels.restart}
-          </button>
+          <p className={`ld-game-msg ${passed ? 'is-ok' : 'is-err'}`}>
+            {passed
+              ? currentStage === 5
+                ? labels.allClearedMsg
+                : labels.passedMsg
+              : labels.failedMsg}
+          </p>
+          <div className="ld-quiz-done-actions">
+            <button type="button" className="ld-game-btn is-secondary" onClick={handleRestart}>
+              {labels.restart}
+            </button>
+            {passed && currentStage < 5 && (
+              <button
+                type="button"
+                className="ld-game-btn"
+                onClick={() => handleSelectStage(currentStage + 1)}
+              >
+                {labels.nextStage} ({labels.stageLabel} {currentStage + 1}) →
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="ld-quiz-body">
           <p className="ld-quiz-progress">
-            {labels.questionLabel} {index + 1} / {questions.length}
+            {labels.stageLabel} {currentStage} · {labels.questionLabel} {index + 1} / {total}
           </p>
           <h4 className="ld-quiz-q">{current.q}</h4>
 
@@ -552,7 +649,7 @@ function QuizGame({ labels }) {
 
           {selectedOpt !== null && (
             <button type="button" className="ld-game-btn" onClick={handleNext}>
-              {index + 1 < questions.length ? labels.next : labels.finish}
+              {index + 1 < total ? labels.next : labels.finish}
             </button>
           )}
         </div>
@@ -616,7 +713,10 @@ export default function GamesSection({
     remoteQuestions && remoteQuestions.length > 0
       ? {
           ...t.quiz,
-          questions: remoteQuestions.map((item) => item[langCode] || item.en || item.bn),
+          questions: remoteQuestions.map((item) => ({
+            ...(item[langCode] || item.en || item.bn),
+            stage: Number(item.stage) || 1,
+          })),
         }
       : t.quiz;
 
@@ -676,7 +776,7 @@ export default function GamesSection({
                 {currentTab === 'xo' && <XoGame labels={t.xo} user={user} token={token} />}
                 {currentTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
                 {currentTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
-                {currentTab === 'quiz' && <QuizGame labels={quizLabels} />}
+                {currentTab === 'quiz' && <QuizGame labels={quizLabels} user={user} token={token} />}
               </>
             )}
           </div>

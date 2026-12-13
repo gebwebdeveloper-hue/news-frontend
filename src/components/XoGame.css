@@ -46,6 +46,7 @@
 .ld-xo-room-bar {
   width: 100%;
   max-width: 520px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -57,6 +58,7 @@
 }
 
 .ld-xo-lobby-actions {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,10 +70,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
 }
 
 .ld-xo-input {
-  padding: 8px 12px;
+  box-sizing: border-box;
+  padding: 9px 12px;
   border-radius: 7px;
   border: 1.5px solid #cdb692;
   background-color: #ffffff;
@@ -81,9 +85,15 @@
 }
 
 .ld-xo-code-input {
-  width: 145px;
+  width: 160px;
+  min-width: 0;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+}
+
+.ld-xo-join-form .ld-game-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ld-xo-room-meta {
@@ -128,4 +138,45 @@
   justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .ld-xo-board {
+    grid-template-columns: repeat(3, minmax(64px, 78px));
+  }
+
+  .ld-xo-cell {
+    width: 100%;
+    height: 70px;
+    font-size: 26px;
+  }
+
+  .ld-xo-online-lobby,
+  .ld-xo-room-bar {
+    padding: 12px;
+  }
+
+  .ld-xo-lobby-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ld-xo-lobby-actions > .ld-game-btn {
+    width: 100%;
+  }
+
+  .ld-xo-join-form {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .ld-xo-code-input {
+    width: 100%;
+    text-align: center;
+  }
+
+  .ld-xo-join-form .ld-game-btn {
+    width: 100%;
+  }
 }

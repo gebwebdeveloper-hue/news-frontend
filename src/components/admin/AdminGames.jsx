@@ -13,6 +13,7 @@ const GAME_META = [
 function createEmptyQuestion() {
   return {
     id: `q_${Date.now()}`,
+    stage: 1,
     en: { q: '', options: ['', '', '', ''], answer: 0 },
     bn: { q: '', options: ['', '', '', ''], answer: 0 },
   };
@@ -120,6 +121,7 @@ export default function AdminGames({ adminToken }) {
     setEditingIndex(idx);
     setDraft({
       id: item.id || `q_${idx}`,
+      stage: Number(item.stage) || 1,
       en: {
         q: item.en?.q || '',
         options: [0, 1, 2, 3].map((i) => item.en?.options?.[i] || ''),
@@ -171,6 +173,7 @@ export default function AdminGames({ adminToken }) {
 
     const normalized = {
       ...draft,
+      stage: Number(draft.stage) || 1,
       en: enValid
         ? draft.en
         : {
@@ -308,6 +311,7 @@ export default function AdminGames({ adminToken }) {
                 <div key={item.id || idx} className="ld-adm-quiz-item">
                   <div className="ld-adm-quiz-item-head">
                     <span className="ld-adm-quiz-num">Q{idx + 1}</span>
+                    <span className="ld-adm-quiz-num">Stage {Number(item.stage) || 1}</span>
                     <strong className="ld-adm-quiz-q">{loc.q || 'Untitled question'}</strong>
                     <div className="ld-adm-action-group">
                       <button
@@ -408,6 +412,28 @@ export default function AdminGames({ adminToken }) {
             </div>
 
             <form onSubmit={handleSaveQuestion} className="ld-adm-quiz-form">
+              <div className="ld-adm-field">
+                <span>Stage (1 – 5)</span>
+                <div
+                  className="ld-adm-filter-pills ld-adm-stage-pills"
+                  role="radiogroup"
+                  aria-label="Question stage"
+                >
+                  {[1, 2, 3, 4, 5].map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      className={`ld-adm-filter-pill ${
+                        (draft.stage || 1) === st ? 'is-selected' : ''
+                      }`}
+                      onClick={() => setDraft((prev) => ({ ...prev, stage: st }))}
+                    >
+                      Stage {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <label className="ld-adm-field">
                 <span>Question ({modalLang === 'en' ? 'English' : 'বাংলা'})</span>
                 <input

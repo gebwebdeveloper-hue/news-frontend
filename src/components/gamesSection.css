@@ -187,7 +187,8 @@
 
 .ld-game-mode-group {
   display: inline-flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .ld-game-pill {
@@ -199,6 +200,7 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #1a120b;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 2px 2px 0 #1a120b;
   transition: transform 0.14s, box-shadow 0.14s, background-color 0.15s;
@@ -213,6 +215,26 @@
   background-color: #b23612;
   border-color: #1a120b;
   color: #fffaf0;
+}
+
+.ld-game-pill.is-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ld-quiz-stages {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ld-quiz-done-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .ld-game-btn {

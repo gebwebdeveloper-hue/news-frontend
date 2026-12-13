@@ -230,3 +230,9 @@
     gap: 5px;
   }
 }
+
+.ld-adm-stage-pills {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
