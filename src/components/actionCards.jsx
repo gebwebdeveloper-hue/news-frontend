@@ -18,13 +18,6 @@ const CONTENT = {
         cta: 'সদস্য হোন',
         href: '#subscription',
       },
-      {
-        id: 'advertise',
-        title: 'বিজ্ঞাপন দিন',
-        description: 'আপনার প্রতিষ্ঠানের বিজ্ঞাপন দিন',
-        cta: 'বিজ্ঞাপন করুন',
-        href: '#advertise',
-      },
     ],
   },
   en: {
@@ -43,13 +36,6 @@ const CONTENT = {
         description: 'Get an annual journal subscription',
         cta: 'Join Now',
         href: '#subscription',
-      },
-      {
-        id: 'advertise',
-        title: 'Advertise',
-        description: 'Promote your organization with us',
-        cta: 'Advertise Now',
-        href: '#advertise',
       },
     ],
   },
@@ -89,7 +75,7 @@ function ActionIcon({ id }) {
   );
 }
 
-export default function ActionCards({ langCode = 'bn', onOpenAdvertise }) {
+export default function ActionCards({ langCode = 'bn' }) {
   const t = CONTENT[langCode] || CONTENT.bn;
 
   return (
@@ -102,14 +88,6 @@ export default function ActionCards({ langCode = 'bn', onOpenAdvertise }) {
               key={card.id}
               href={card.href}
               className="ld-action-card"
-              onClick={
-                card.id === 'advertise' && onOpenAdvertise
-                  ? (e) => {
-                      e.preventDefault();
-                      onOpenAdvertise();
-                    }
-                  : undefined
-              }
             >
               <div className="ld-action-card-content">
                 <div className="ld-action-card-header">

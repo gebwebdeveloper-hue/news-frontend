@@ -12,32 +12,29 @@ const FOOTER_CONTENT = {
       'লেখক দর্পণ একটি বাংলা মাসিক সাহিত্য পত্রিকা। বাংলা ভাষা, সাহিত্য, সংস্কৃতি ও সৃজনশীল চিন্তাধারার প্রসারে আমরা প্রতিশ্রুতিবদ্ধ। নতুন ও প্রতিষ্ঠিত লেখকদের সাহিত্যকর্ম প্রকাশ, অজানা গল্পের সন্ধান এবং সাহিত্যের বিভিন্ন ধারাকে পাঠকের কাছে পৌঁছে দেওয়াই আমাদের মূল উদ্দেশ্য।\nগল্প, কবিতা, উপন্যাস, প্রবন্ধ, ভ্রমণকাহিনি, স্মৃতিকথা ও মননশীল সাহিত্যচর্চার এক সম্মিলিত মঞ্চ—লেখক দর্পণ।\nআমাদের লক্ষ্য: নতুন লেখকের প্রতিভাকে পরিচিতি দেওয়া এবং বাংলা সাহিত্যকে আরও সমৃদ্ধ করে তোলা।',
     quickLinksTitle: 'দ্রুত লিঙ্ক',
     quickLinks: [
-      { label: 'হোম', href: '#home' },
-      { label: 'সর্বশেষ সংবাদ', href: '#latest-news' },
-      { label: 'বিশেষ প্রতিবেদন', href: '#special-reports' },
-      { label: 'মতামত ও সম্পাদকীয়', href: '#opinion-editorial' },
-      { label: 'ছবি ও ভিডিও', href: '#media' },
+      { label: 'হোম', href: '#home', page: 'home' },
+      { label: 'পত্রিকা পড়ুন', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'লেখকদের জানুন', href: '#know-writers', page: 'know-writers' },
+      { label: 'সাবস্ক্রিপশন', href: '#subscription', page: 'home' },
+      { label: 'খেলা ও কুইজ', href: '#games', page: 'games' },
       { label: 'নিউজলেটার', href: '#newsletter' },
     ],
-    categoriesTitle: 'বিষয়ভিত্তিক সংবাদ',
+    categoriesTitle: 'সাহিত্য বিভাগ',
     categories: [
-      { label: 'জাতীয় সংবাদ', icon: 'building', href: '#national' },
-      { label: 'রাজনীতি', icon: 'chart', href: '#politics' },
-      { label: 'শিক্ষা', icon: 'graduation', href: '#education' },
-      { label: 'প্রযুক্তি', icon: 'laptop', href: '#tech' },
-      { label: 'অর্থনীতি', icon: 'trend', href: '#economy' },
-      { label: 'পরিবেশ', icon: 'leaf', href: '#environment' },
-      { label: 'খেলা', icon: 'ball', href: '#sports' },
-      { label: 'বিনোদন', icon: 'masks', href: '#entertainment' },
+      { label: 'গল্প', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'কবিতা', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'উপন্যাস', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'প্রবন্ধ', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'ভ্রমণকাহিনি', icon: 'leaf', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'স্মৃতিকথা', icon: 'info', href: '#read-newspaper', page: 'read-newspaper' },
     ],
-    aboutLinksTitle: 'আমাদের সম্পর্কে',
+    aboutLinksTitle: 'আরও জানুন',
     aboutLinks: [
-      { label: 'আমাদের পরিচয়', icon: 'info', href: '#about' },
-      { label: 'সম্পাদকীয় দল', icon: 'users', href: '#editorial-team' },
-      { label: 'নীতিমালা ও শর্তাবলি', icon: 'doc', href: '#terms' },
-      { label: 'গোপনীয়তা নীতি', icon: 'shield', href: '#privacy' },
-      { label: 'যোগাযোগ করুন', icon: 'mail', href: '#contact' },
-      { label: 'বিজ্ঞাপন দিন', icon: 'megaphone', href: '#advertise' },
+      { label: 'আমাদের পরিচয়', icon: 'info', href: '#footer-about' },
+      { label: 'আলোচনা কেন্দ্র', icon: 'users', href: '#discussion-center', page: 'home' },
+      { label: 'লেখা পাঠান', icon: 'doc', href: '#submit-writing', page: 'home' },
+      { label: 'বিজ্ঞাপন দিন', icon: 'megaphone', href: '#advertise', action: 'advertise' },
+      { label: 'যোগাযোগ করুন', icon: 'mail', href: '#footer-contact' },
     ],
     contactTitle: 'যোগাযোগ',
     addressLine1: 'ত্রিপুরা, ভারত',
@@ -50,10 +47,10 @@ const FOOTER_CONTENT = {
     newsletterSuccess: 'নিউজলেটার সাবস্ক্রিপশন সম্পন্ন হয়েছে!',
     copyright: '© ২০২৬ লেখক দর্পণ. সর্বস্বত্ব সংরক্ষিত.',
     bottomLinks: [
-      { label: 'ব্যবহারের শর্ত', href: '#terms' },
-      { label: 'গোপনীয়তা নীতি', href: '#privacy' },
-      { label: 'বিজ্ঞাপন', href: '#advertise' },
-      { label: 'সাইট ম্যাপ', href: '#sitemap' },
+      { label: 'হোম', href: '#home', page: 'home' },
+      { label: 'পত্রিকা পড়ুন', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'বিজ্ঞাপন', href: '#advertise', action: 'advertise' },
+      { label: 'যোগাযোগ', href: '#footer-contact' },
     ],
   },
   en: {
@@ -64,32 +61,29 @@ const FOOTER_CONTENT = {
       'লেখক দর্পণ একটি বাংলা মাসিক সাহিত্য পত্রিকা। বাংলা ভাষা, সাহিত্য, সংস্কৃতি ও সৃজনশীল চিন্তাধারার প্রসারে আমরা প্রতিশ্রুতিবদ্ধ। নতুন ও প্রতিষ্ঠিত লেখকদের সাহিত্যকর্ম প্রকাশ, অজানা গল্পের সন্ধান এবং সাহিত্যের বিভিন্ন ধারাকে পাঠকের কাছে পৌঁছে দেওয়াই আমাদের মূল উদ্দেশ্য।\nগল্প, কবিতা, উপন্যাস, প্রবন্ধ, ভ্রমণকাহিনি, স্মৃতিকথা ও মননশীল সাহিত্যচর্চার এক সম্মিলিত মঞ্চ—লেখক দর্পণ।\nআমাদের লক্ষ্য: নতুন লেখকের প্রতিভাকে পরিচিতি দেওয়া এবং বাংলা সাহিত্যকে আরও সমৃদ্ধ করে তোলা।',
     quickLinksTitle: 'Quick Links',
     quickLinks: [
-      { label: 'Home', href: '#home' },
-      { label: 'Latest News', href: '#latest-news' },
-      { label: 'Special Reports', href: '#special-reports' },
-      { label: 'Opinion & Editorial', href: '#opinion-editorial' },
-      { label: 'Photos & Videos', href: '#media' },
+      { label: 'Home', href: '#home', page: 'home' },
+      { label: 'Read Magazine', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Know Writers', href: '#know-writers', page: 'know-writers' },
+      { label: 'Subscription', href: '#subscription', page: 'home' },
+      { label: 'Games & Quiz', href: '#games', page: 'games' },
       { label: 'Newsletter', href: '#newsletter' },
     ],
-    categoriesTitle: 'News Categories',
+    categoriesTitle: 'Literary Genres',
     categories: [
-      { label: 'National News', icon: 'building', href: '#national' },
-      { label: 'Politics', icon: 'chart', href: '#politics' },
-      { label: 'Education', icon: 'graduation', href: '#education' },
-      { label: 'Technology', icon: 'laptop', href: '#tech' },
-      { label: 'Economy', icon: 'trend', href: '#economy' },
-      { label: 'Environment', icon: 'leaf', href: '#environment' },
-      { label: 'Sports', icon: 'ball', href: '#sports' },
-      { label: 'Entertainment', icon: 'masks', href: '#entertainment' },
+      { label: 'Stories', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Poems', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Novels', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Essays', icon: 'doc', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Travelogues', icon: 'leaf', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Memoirs', icon: 'info', href: '#read-newspaper', page: 'read-newspaper' },
     ],
-    aboutLinksTitle: 'About Us',
+    aboutLinksTitle: 'Explore More',
     aboutLinks: [
-      { label: 'Who We Are', icon: 'info', href: '#about' },
-      { label: 'Editorial Team', icon: 'users', href: '#editorial-team' },
-      { label: 'Terms & Policies', icon: 'doc', href: '#terms' },
-      { label: 'Privacy Policy', icon: 'shield', href: '#privacy' },
-      { label: 'Contact Us', icon: 'mail', href: '#contact' },
-      { label: 'Advertise With Us', icon: 'megaphone', href: '#advertise' },
+      { label: 'Who We Are', icon: 'info', href: '#footer-about' },
+      { label: 'Discussion Center', icon: 'users', href: '#discussion-center', page: 'home' },
+      { label: 'Submit Writing', icon: 'doc', href: '#submit-writing', page: 'home' },
+      { label: 'Advertise With Us', icon: 'megaphone', href: '#advertise', action: 'advertise' },
+      { label: 'Contact Us', icon: 'mail', href: '#footer-contact' },
     ],
     contactTitle: 'Contact',
     addressLine1: 'Tripura, India',
@@ -102,10 +96,10 @@ const FOOTER_CONTENT = {
     newsletterSuccess: 'Subscribed to newsletter!',
     copyright: '© 2026 Lekhak Darpan. All rights reserved.',
     bottomLinks: [
-      { label: 'Terms of Use', href: '#terms' },
-      { label: 'Privacy Policy', href: '#privacy' },
-      { label: 'Advertise', href: '#advertise' },
-      { label: 'Site Map', href: '#sitemap' },
+      { label: 'Home', href: '#home', page: 'home' },
+      { label: 'Read Magazine', href: '#read-newspaper', page: 'read-newspaper' },
+      { label: 'Advertise', href: '#advertise', action: 'advertise' },
+      { label: 'Contact', href: '#footer-contact' },
     ],
   },
 };
@@ -254,11 +248,30 @@ function FooterItemIcon({ type }) {
   }
 }
 
-export default function Footer({ langCode = 'bn' }) {
+export default function Footer({ langCode = 'bn', onNavigate, onOpenAdvertise }) {
   const t = FOOTER_CONTENT[langCode] || FOOTER_CONTENT.bn;
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', text: '' });
   const [newsletterLoading, setNewsletterLoading] = useState(false);
+
+  const handleLinkClick = (e, item) => {
+    if (item.action === 'advertise' && onOpenAdvertise) {
+      e.preventDefault();
+      onNavigate?.('home', '#advertise');
+      onOpenAdvertise();
+      return;
+    }
+    if (item.page && onNavigate) {
+      e.preventDefault();
+      onNavigate(item.page, item.href);
+      if (item.page === 'home' && item.href) {
+        const targetId = item.href.replace('#', '');
+        setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      }
+    }
+  };
 
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
@@ -286,7 +299,7 @@ export default function Footer({ langCode = 'bn' }) {
       <div className="ld-footer-container">
         <div className="ld-footer-grid">
           {/* Column 1: Brand, About & Social */}
-          <div className="ld-footer-col ld-footer-brand-col">
+          <div id="footer-about" className="ld-footer-col ld-footer-brand-col">
             <a href="#home" className="ld-footer-logo-wrap" aria-label="লেখক দর্পণ">
               <img
                 src="/Bengali Author Mirror Logo.png"
@@ -324,7 +337,11 @@ export default function Footer({ langCode = 'bn' }) {
             <ul className="ld-footer-list">
               {t.quickLinks.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="ld-footer-link">
+                  <a
+                    href={link.href}
+                    className="ld-footer-link"
+                    onClick={(e) => handleLinkClick(e, link)}
+                  >
                     <span className="ld-footer-chevron" aria-hidden="true">›</span>
                     <span>{link.label}</span>
                   </a>
@@ -339,7 +356,11 @@ export default function Footer({ langCode = 'bn' }) {
             <ul className="ld-footer-list">
               {t.categories.map((cat) => (
                 <li key={cat.label}>
-                  <a href={cat.href} className="ld-footer-link">
+                  <a
+                    href={cat.href}
+                    className="ld-footer-link"
+                    onClick={(e) => handleLinkClick(e, cat)}
+                  >
                     <span className="ld-footer-item-icon">
                       <FooterItemIcon type={cat.icon} />
                     </span>
@@ -356,7 +377,11 @@ export default function Footer({ langCode = 'bn' }) {
             <ul className="ld-footer-list">
               {t.aboutLinks.map((item) => (
                 <li key={item.label}>
-                  <a href={item.href} className="ld-footer-link">
+                  <a
+                    href={item.href}
+                    className="ld-footer-link"
+                    onClick={(e) => handleLinkClick(e, item)}
+                  >
                     <span className="ld-footer-item-icon">
                       <FooterItemIcon type={item.icon} />
                     </span>
@@ -368,7 +393,7 @@ export default function Footer({ langCode = 'bn' }) {
           </div>
 
           {/* Column 5: Contact */}
-          <div className="ld-footer-col">
+          <div id="footer-contact" className="ld-footer-col">
             <h3 className="ld-footer-heading">{t.contactTitle}</h3>
             <ul className="ld-footer-contact-list">
               <li className="ld-footer-contact-item">
@@ -453,7 +478,9 @@ export default function Footer({ langCode = 'bn' }) {
           <ul className="ld-footer-bottom-links">
             {t.bottomLinks.map((item) => (
               <li key={item.label}>
-                <a href={item.href}>{item.label}</a>
+                <a href={item.href} onClick={(e) => handleLinkClick(e, item)}>
+                  {item.label}
+                </a>
               </li>
             ))}
           </ul>

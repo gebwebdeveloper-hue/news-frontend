@@ -11,9 +11,9 @@ const CONTENT = {
     headerTag: 'বুদ্ধি ও সাহিত্যের খেলা',
     tabs: [
       { id: 'xo', label: 'X ও O (টিক-ট্যাক-টো)' },
-      { id: 'crossword', label: '১. বাংলা শব্দছক' },
-      { id: 'sudoku', label: '২. সুডোকু (Sudoku)' },
-      { id: 'quiz', label: '৩. সাহিত্য কুইজ' },
+      { id: 'crossword', label: 'বাংলা শব্দছক' },
+      { id: 'sudoku', label: 'সুডোকু (Sudoku)' },
+      { id: 'quiz', label: 'সাহিত্য কুইজ' },
     ],
     xo: {
       title: 'X ও O খেলা',
@@ -91,9 +91,9 @@ const CONTENT = {
     headerTag: 'Mind & Literary Puzzles',
     tabs: [
       { id: 'xo', label: 'X & O (Tic-Tac-Toe)' },
-      { id: 'crossword', label: '1. বাংলা শব্দছক (Crossword)' },
-      { id: 'sudoku', label: '2. Sudoku' },
-      { id: 'quiz', label: '3. সাহিত্য কুইজ (Quiz)' },
+      { id: 'crossword', label: 'বাংলা শব্দছক (Crossword)' },
+      { id: 'sudoku', label: 'Sudoku' },
+      { id: 'quiz', label: 'সাহিত্য কুইজ (Quiz)' },
     ],
     xo: {
       title: 'X & O Game',
@@ -743,18 +743,24 @@ export default function GamesSection({ langCode = 'bn', onBackHome }) {
 
           <div className="ld-games-body">
             <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
-              {visibleTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={currentTab === tab.id}
-                  className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              {visibleTabs.map((tab, idx) => {
+                const num =
+                  langCode === 'bn'
+                    ? String(idx + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+                    : String(idx + 1);
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={currentTab === tab.id}
+                    className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    {`${num}. ${tab.label}`}
+                  </button>
+                );
+              })}
             </div>
 
             {currentTab === 'xo' && <XoGame labels={t.xo} />}

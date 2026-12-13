@@ -5,8 +5,8 @@
 
 .ld-actions-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
 .ld-action-card {
@@ -131,16 +131,10 @@
   transform: translateX(3px);
 }
 
-@media (max-width: 1180px) {
-  .ld-actions-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-}
-
 @media (max-width: 640px) {
   .ld-actions-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .ld-action-card {

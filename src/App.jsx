@@ -148,7 +148,11 @@ function App() {
           />
         </>
       )}
-      <Footer langCode={langCode} />
+      <Footer
+        langCode={langCode}
+        onNavigate={navigateTo}
+        onOpenAdvertise={handleOpenAdvertise}
+      />
       <AuthModal
         isOpen={authModalOpen}
         langCode={langCode}
