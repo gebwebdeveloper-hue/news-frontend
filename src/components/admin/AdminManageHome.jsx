@@ -14,7 +14,10 @@ export default function AdminManageHome({ adminToken }) {
   const [bgFiles, setBgFiles] = useState({});
   const [bgPreviews, setBgPreviews] = useState({});
   const [resetBgMap, setResetBgMap] = useState({});
-  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [mobileBgFiles, setMobileBgFiles] = useState({});
+  const [mobileBgPreviews, setMobileBgPreviews] = useState({});
+  const [resetMobileBgMap, setResetMobileBgMap] = useState({});
+  const [cropTarget, setCropTarget] = useState(null); // null | 'desktop' | 'mobile'
 
   const [slides, setSlides] = useState([]);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -56,6 +59,17 @@ export default function AdminManageHome({ adminToken }) {
       Object.values(urls).forEach((u) => URL.revokeObjectURL(u));
     };
   }, [bgFiles]);
+
+  useEffect(() => {
+    const urls = {};
+    Object.entries(mobileBgFiles).forEach(([idx, file]) => {
+      if (file) urls[idx] = URL.createObjectURL(file);
+    });
+    setMobileBgPreviews(urls);
+    return () => {
+      Object.values(urls).forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [mobileBgFiles]);
 
   useEffect(() => {
     if (!status.message) return;
@@ -111,6 +125,19 @@ export default function AdminManageHome({ adminToken }) {
         }
       });
 
+      const resetMobileIndices = Object.entries(resetMobileBgMap)
+        .filter(([, shouldReset]) => shouldReset)
+        .map(([idx]) => Number(idx));
+      if (resetMobileIndices.length > 0) {
+        formData.append('resetMobileBgIndices', JSON.stringify(resetMobileIndices));
+      }
+
+      Object.entries(mobileBgFiles).forEach(([idx, file]) => {
+        if (file) {
+          formData.append(`mobileBgImage_${idx}`, file);
+        }
+      });
+
       const res = await fetch(`${API_BASE}/api/home/admin`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${adminToken}` },
@@ -123,6 +150,8 @@ export default function AdminManageHome({ adminToken }) {
       setSlides(json.slides || slides);
       setBgFiles({});
       setResetBgMap({});
+      setMobileBgFiles({});
+      setResetMobileBgMap({});
       setStatus({ message: json.message || 'Home page updated successfully.', error: '' });
     } catch (err) {
       setStatus({ message: '', error: err.message });
@@ -137,6 +166,14 @@ export default function AdminManageHome({ adminToken }) {
     ? DEFAULT_BG_URL
     : bgPreviews[activeSlideIdx] || currentSlide?.bgImageUrl || fallbackBgUrl;
 
+  const activeMobileBgFile = mobileBgFiles[activeSlideIdx] || null;
+  const activeResetMobileBg = Boolean(resetMobileBgMap[activeSlideIdx]);
+  const hasCustomMobileBg =
+    !activeResetMobileBg && Boolean(mobileBgPreviews[activeSlideIdx] || currentSlide?.mobileBgImageUrl);
+  const activeMobilePreviewBg = activeResetMobileBg
+    ? activePreviewBg
+    : mobileBgPreviews[activeSlideIdx] || currentSlide?.mobileBgImageUrl || activePreviewBg;
+
   if (loading) {
     return (
       <div className="ld-adm-card">
@@ -147,12 +184,13 @@ export default function AdminManageHome({ adminToken }) {
 
   return (
     <form onSubmit={handleSave} className="ld-adm-home">
+      {/* Desktop Background Card */}
       <div className="ld-adm-card">
         <div className="ld-adm-card-head ld-adm-home-head">
           <div>
-            <h3>Slide {activeSlideIdx + 1} Background Image</h3>
+            <h3>Slide {activeSlideIdx + 1} Desktop Background (1200 × 460)</h3>
             <p className="ld-adm-card-sub">
-              Each slide has its own background image. Select a slide below to upload or edit its image.
+              Each slide has its own desktop banner image. Select a slide to upload or edit.
             </p>
           </div>
 
@@ -175,11 +213,10 @@ export default function AdminManageHome({ adminToken }) {
             <button
               type="button"
               className="ld-adm-btn-secondary"
-              onClick={() => setCropModalOpen(true)}
+              onClick={() => setCropTarget('desktop')}
             >
-              {activeBgFile ? 'Change / Crop Image' : 'Upload New Image'}
+              {activeBgFile ? 'Change / Crop Desktop' : 'Upload Desktop'}
             </button>
-
             <button
               type="button"
               className="ld-adm-btn-secondary"
@@ -211,13 +248,78 @@ export default function AdminManageHome({ adminToken }) {
 
         {activeBgFile && (
           <p className="ld-adm-home-file-note">
-            Slide {activeSlideIdx + 1} image selected: <strong>{activeBgFile.name}</strong> (click
-            Save Home Page below to publish)
+            Desktop image ready: <strong>{activeBgFile.name}</strong> (save below to publish)
           </p>
         )}
         {activeResetBg && (
           <p className="ld-adm-home-file-note">
-            Slide {activeSlideIdx + 1} background will reset to default when you save.
+            Desktop background will reset to default when you save.
+          </p>
+        )}
+      </div>
+
+      {/* Mobile Background Card */}
+      <div className="ld-adm-card">
+        <div className="ld-adm-card-head ld-adm-home-head">
+          <div>
+            <h3>Slide {activeSlideIdx + 1} Mobile Background (640 × 720)</h3>
+            <p className="ld-adm-card-sub">
+              Optional portrait image for mobile screens. Falls back to the desktop image if not set.
+            </p>
+          </div>
+
+          <div className="ld-adm-home-bg-actions">
+            <button
+              type="button"
+              className="ld-adm-btn-secondary"
+              onClick={() => setCropTarget('mobile')}
+            >
+              {activeMobileBgFile || hasCustomMobileBg ? 'Change / Crop Mobile' : 'Upload Mobile'}
+            </button>
+            <button
+              type="button"
+              className="ld-adm-btn-secondary"
+              onClick={() => {
+                setMobileBgFiles((prev) => ({ ...prev, [activeSlideIdx]: null }));
+                setResetMobileBgMap((prev) => ({ ...prev, [activeSlideIdx]: true }));
+              }}
+            >
+              Reset Default
+            </button>
+          </div>
+        </div>
+
+        <div className="ld-adm-home-mobile-frame">
+          <div
+            className="ld-adm-home-preview is-mobile-preview"
+            style={{ backgroundImage: `url('${activeMobilePreviewBg}')` }}
+          >
+            <div className="ld-adm-home-preview-overlay">
+              <h4>
+                <span className="is-red">{currentFields.titleHighlight}</span>{' '}
+                <span>{currentFields.titleMain}</span>
+              </h4>
+              <p>
+                {currentFields.subtitleLine1} {currentFields.subtitleLine2}
+              </p>
+              <span className="ld-adm-home-preview-cta">{currentFields.cta || 'Read More'} →</span>
+            </div>
+          </div>
+        </div>
+
+        {!hasCustomMobileBg && !activeResetMobileBg && (
+          <p className="ld-adm-home-file-note">
+            Using desktop image on mobile. Upload a mobile image for portrait framing.
+          </p>
+        )}
+        {activeMobileBgFile && (
+          <p className="ld-adm-home-file-note">
+            Mobile image ready: <strong>{activeMobileBgFile.name}</strong> (save below to publish)
+          </p>
+        )}
+        {activeResetMobileBg && (
+          <p className="ld-adm-home-file-note">
+            Mobile image will fall back to desktop image when you save.
           </p>
         )}
       </div>
@@ -336,12 +438,18 @@ export default function AdminManageHome({ adminToken }) {
       </div>
 
       <HeroImageCropModal
-        isOpen={cropModalOpen}
-        onClose={() => setCropModalOpen(false)}
+        isOpen={Boolean(cropTarget)}
+        variant={cropTarget || 'desktop'}
+        onClose={() => setCropTarget(null)}
         previewSlide={currentFields}
         onApply={(croppedFile) => {
-          setBgFiles((prev) => ({ ...prev, [activeSlideIdx]: croppedFile }));
-          setResetBgMap((prev) => ({ ...prev, [activeSlideIdx]: false }));
+          if (cropTarget === 'mobile') {
+            setMobileBgFiles((prev) => ({ ...prev, [activeSlideIdx]: croppedFile }));
+            setResetMobileBgMap((prev) => ({ ...prev, [activeSlideIdx]: false }));
+          } else {
+            setBgFiles((prev) => ({ ...prev, [activeSlideIdx]: croppedFile }));
+            setResetBgMap((prev) => ({ ...prev, [activeSlideIdx]: false }));
+          }
         }}
       />
     </form>

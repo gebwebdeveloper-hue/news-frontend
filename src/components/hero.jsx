@@ -263,6 +263,7 @@ export default function Hero({
       ? homeConfig.slides.map((s, idx) => ({
           id: s.id || idx + 1,
           bgImageUrl: s.bgImageUrl || homeConfig.bgImageUrl || '',
+          mobileBgImageUrl: s.mobileBgImageUrl || '',
           ...(s[langCode] || s.en || s.bn || {}),
         }))
       : t.featuredSlides;
@@ -562,11 +563,19 @@ export default function Hero({
         <div className="ld-container">
           <div
             className="ld-hero-frame"
-            style={
-              currentSlide.bgImageUrl || homeConfig.bgImageUrl
-                ? { backgroundImage: `url('${currentSlide.bgImageUrl || homeConfig.bgImageUrl}')` }
-                : undefined
-            }
+            style={{
+              '--hero-bg-desktop': `url('${
+                currentSlide.bgImageUrl ||
+                homeConfig.bgImageUrl ||
+                '/Vintage Library Bookshelf Background.png'
+              }')`,
+              '--hero-bg-mobile': `url('${
+                currentSlide.mobileBgImageUrl ||
+                currentSlide.bgImageUrl ||
+                homeConfig.bgImageUrl ||
+                '/Vintage Library Bookshelf Background.png'
+              }')`,
+            }}
           >
             <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
               <h1 className="ld-hero-title">

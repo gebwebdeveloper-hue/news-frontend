@@ -1,10 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 
-const TARGET_WIDTH = 1200;
-const TARGET_HEIGHT = 460;
+const PRESETS = {
+  desktop: {
+    width: 1200,
+    height: 460,
+    label: '1200 × 460 px',
+    ratioLabel: '2.6:1 landscape',
+    title: 'Upload & Crop Desktop Hero Background',
+  },
+  mobile: {
+    width: 640,
+    height: 720,
+    label: '640 × 720 px',
+    ratioLabel: '8:9 portrait (mobile)',
+    title: 'Upload & Crop Mobile Hero Background',
+  },
+};
 const MAX_BYTES = 5 * 1024 * 1024;
 
-export default function HeroImageCropModal({ isOpen, onClose, onApply, previewSlide }) {
+export default function HeroImageCropModal({
+  isOpen,
+  variant = 'desktop',
+  onClose,
+  onApply,
+  previewSlide,
+}) {
+  const preset = PRESETS[variant] || PRESETS.desktop;
+  const TARGET_WIDTH = preset.width;
+  const TARGET_HEIGHT = preset.height;
   const fileInputRef = useRef(null);
   const frameRef = useRef(null);
   const imgRef = useRef(null);
@@ -138,7 +161,11 @@ export default function HeroImageCropModal({ isOpen, onClose, onApply, previewSl
         throw new Error('Cropped image is still over 5 MB. Please choose a smaller image.');
       }
 
-      const croppedFile = new File([blob], 'hero-bg-cropped.jpg', { type: 'image/jpeg' });
+      const croppedFile = new File(
+        [blob],
+        variant === 'mobile' ? 'hero-mobile-cropped.jpg' : 'hero-bg-cropped.jpg',
+        { type: 'image/jpeg' }
+      );
       onApply(croppedFile);
       onClose();
     } catch (err) {
@@ -178,9 +205,9 @@ export default function HeroImageCropModal({ isOpen, onClose, onApply, previewSl
       >
         <div className="ld-adm-modal-head">
           <div>
-            <h3 id="ld-crop-modal-title">Upload &amp; Crop Hero Background</h3>
+            <h3 id="ld-crop-modal-title">{preset.title}</h3>
             <p className="ld-adm-card-sub">
-              Recommended: <strong>1200 × 460 px</strong> (2.6:1 landscape) &middot; Max size:{' '}
+              Recommended: <strong>{preset.label}</strong> ({preset.ratioLabel}) &middot; Max size:{' '}
               <strong>Under 5 MB</strong>
             </p>
           </div>
@@ -208,14 +235,14 @@ export default function HeroImageCropModal({ isOpen, onClose, onApply, previewSl
           {sourceFile && (
             <span className="ld-adm-crop-file-meta">
               Original: {(sourceFile.size / (1024 * 1024)).toFixed(2)} MB &rarr; Output:{' '}
-              <strong>1200 × 460 px (&lt; 5 MB)</strong>
+              <strong>{preset.label} (&lt; 5 MB)</strong>
             </span>
           )}
         </div>
 
         {!sourceUrl ? (
           <div
-            className="ld-adm-crop-empty"
+            className={`ld-adm-crop-empty ${variant === 'mobile' ? 'is-mobile' : ''}`}
             onClick={() => fileInputRef.current?.click()}
             role="button"
             tabIndex={0}
@@ -224,13 +251,13 @@ export default function HeroImageCropModal({ isOpen, onClose, onApply, previewSl
             }}
           >
             <strong>Click to select an image</strong>
-            <span>Supports JPG, PNG, WebP &middot; Will be cropped to 1200 × 460 px under 5 MB</span>
+            <span>Supports JPG, PNG, WebP &middot; Will be cropped to {preset.label} under 5 MB</span>
           </div>
         ) : (
           <>
             <div
               ref={frameRef}
-              className="ld-adm-crop-stage"
+              className={`ld-adm-crop-stage ${variant === 'mobile' ? 'is-mobile' : ''}`}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}

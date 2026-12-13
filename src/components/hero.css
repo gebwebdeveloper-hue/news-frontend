@@ -612,7 +612,7 @@
   justify-content: flex-start;
   padding: 40px 56px;
   background-color: #f3e2c1;
-  background-image: url('/Vintage Library Bookshelf Background.png');
+  background-image: var(--hero-bg-desktop, url('/Vintage Library Bookshelf Background.png'));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -903,7 +903,11 @@
   .ld-hero-frame {
     min-height: 360px;
     padding: 24px 20px;
-    background-position: left center;
+    background-image: var(
+      --hero-bg-mobile,
+      var(--hero-bg-desktop, url('/Vintage Library Bookshelf Background.png'))
+    );
+    background-position: center;
   }
 
   .ld-hero-card {
