@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import './discussionCenter.css';
 
 const CONTENT = {
@@ -11,7 +12,7 @@ const CONTENT = {
     cta: 'বিস্তারিত পড়ুন',
     imageAlt: 'উজ্জয়ন্ত প্রাসাদ, আগরতলা',
     issueAria: 'মাসিক পত্রিকা — সাম্প্রতিক সংখ্যা',
-    issueHeaderTitle: 'সাম্প্রতিক সংখ্যা',
+    issueHeaderTitle: 'বই প্রকাশনা',
     issueLogoAlt: 'লেখক দর্পণ',
     issueTagline: 'লেখক ত্রিপুরা পাবলিশার্স নিবেদিত',
     issueMonth: 'নভেম্বর ২০২৫',
@@ -29,7 +30,7 @@ const CONTENT = {
     cta: 'Read Details',
     imageAlt: 'Ujjayanta Palace in bloom, Agartala',
     issueAria: 'Monthly Magazine — Recent Issue',
-    issueHeaderTitle: 'Recent Issue',
+    issueHeaderTitle: 'Book Publishing',
     issueLogoAlt: 'Lekhak Darpan',
     issueTagline: 'Lekhok Tripura Publishers Presents',
     issueMonth: 'November 2025',
@@ -110,6 +111,23 @@ function RiverBoatIllustration() {
 
 export default function DiscussionCenter({ langCode = 'bn' }) {
   const t = CONTENT[langCode] || CONTENT.bn;
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const locale = langCode === 'bn' ? 'bn-IN' : 'en-IN';
+  const currentMonth = now.toLocaleDateString(locale, {
+    month: 'long',
+    year: 'numeric',
+  });
+  const currentTime = now.toLocaleTimeString(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
 
   return (
     <section className="ld-discussion-section" aria-label={t.sectionAria}>
@@ -187,12 +205,16 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
                 </div>
 
                 <div className="ld-issue-cover-art">
-                  <RiverBoatIllustration />
+                  <img
+                    src="/Web.jpeg"
+                    alt="Lekhok Tripura Publishers"
+                    className="ld-issue-cover-art-img"
+                  />
                 </div>
 
                 <div className="ld-issue-cover-meta">
-                  <span>{t.issueMonth}</span>
-                  <span>{t.issueNumber}</span>
+                  <span>{currentMonth}</span>
+                  <span>{currentTime}</span>
                 </div>
               </a>
 

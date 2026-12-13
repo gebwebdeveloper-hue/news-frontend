@@ -28,13 +28,22 @@ const CONTENT = {
     loading: 'পত্রিকা লোড হচ্ছে...',
     openNewTab: 'নতুন ট্যাবে PDF খুলুন',
     subscriptionActive: 'সাবস্ক্রিপশন সক্রিয়',
-    singleUnlocked: 'এই সংখ্যাটি আনলক করা হয়েছে',
+    singleUnlocked: 'প্রথম পৃষ্ঠা প্রিভিউ আনলকড',
     editionBadge: 'মাসিক ই-পত্রিকা',
     editionReady: 'এই সংখ্যার পত্রিকা প্রস্তুত রয়েছে। পূর্ণাঙ্গ PDF পড়তে নিচের বোতামে ক্লিক করুন।',
     readPaperBtn: 'পত্রিকা পড়ুন',
     backToEdition: '← পত্রিকায় ফিরুন',
     lockedHeading: 'এই সংখ্যার পূর্ণাঙ্গ PDF পড়তে একটি প্ল্যান বেছে নিন',
     lockedSub: 'পেমেন্ট সম্পন্ন হওয়ার সাথে সাথেই PDF স্বয়ংক্রিয়ভাবে খুলে যাবে।',
+    previewBannerTitle: 'প্রথম পৃষ্ঠা প্রিভিউ সমাপ্ত',
+    previewBannerSub: '₹২.৫০-এ শুধুমাত্র প্রথম পৃষ্ঠা পড়া যাবে। সম্পূর্ণ পত্রিকা পড়তে সাবস্ক্রিপশন নিন।',
+    subscribeFullBtn: 'পূর্ণাঙ্গ PDF পড়তে সাবস্ক্রাইব করুন →',
+    singlePreview: {
+      price: '₹২.৫০',
+      title: 'শুধুমাত্র প্রথম পৃষ্ঠা প্রিভিউ',
+      desc: 'এই সংখ্যার শুধুমাত্র প্রথম পৃষ্ঠা পড়ুন। সম্পূর্ণ পত্রিকা পড়তে সাবস্ক্রিপশন নিন।',
+      btn: '₹২.৫০ দিয়ে প্রথম পৃষ্ঠা পড়ুন',
+    },
     plans: [
       {
         id: 'monthly',
@@ -93,13 +102,22 @@ const CONTENT = {
     loading: 'Loading newspaper...',
     openNewTab: 'Open PDF in New Tab',
     subscriptionActive: 'Subscription Active',
-    singleUnlocked: 'Edition Unlocked',
+    singleUnlocked: 'First Page Preview Unlocked',
     editionBadge: 'Monthly E-Magazine',
     editionReady: 'This edition is available. Click below to read the full PDF.',
     readPaperBtn: 'Read Magazine',
     backToEdition: '← Back to Edition',
     lockedHeading: 'Choose a plan to read this magazine PDF',
     lockedSub: 'Your PDF will open automatically right after payment.',
+    previewBannerTitle: 'End of Page 1 Preview',
+    previewBannerSub: 'With ₹2.50, you can read only the first page. Subscribe to unlock the full magazine PDF.',
+    subscribeFullBtn: 'Subscribe to Read Full PDF →',
+    singlePreview: {
+      price: '₹2.50',
+      title: 'First Page Preview Only',
+      desc: 'Read only the first page of this edition. To read the full PDF, please take a subscription.',
+      btn: 'Read 1st Page for ₹2.50',
+    },
     plans: [
       {
         id: 'monthly',
@@ -146,6 +164,292 @@ const CONTENT = {
     uploading: 'Uploading...',
   },
 };
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-pdfjs="1"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.pdfjsLib));
+      existing.addEventListener('error', reject);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.dataset.pdfjs = '1';
+    script.onload = () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      } else {
+        reject(new Error('PDF viewer failed to initialize'));
+      }
+    };
+    script.onerror = () => reject(new Error('Failed to load PDF viewer'));
+    document.head.appendChild(script);
+  });
+}
+
+function ProtectedPdfViewer({ date, token, firstPageOnly, user, t, onOpenSubscribe }) {
+  const readerRef = useRef(null);
+  const boxRef = useRef(null);
+  const canvasRef = useRef(null);
+  const pdfDocRef = useRef(null);
+  const [pageNum, setPageNum] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [status, setStatus] = useState({ loading: true, error: '' });
+  const [isProtectedBlur, setIsProtectedBlur] = useState(false);
+
+  const renderPage = useCallback(async (doc, num, zoomLevel = 1) => {
+    const page = await doc.getPage(num);
+    const canvas = canvasRef.current;
+    const box = boxRef.current;
+    if (!canvas || !box) return;
+
+    const availableWidth = Math.max(280, box.clientWidth - 32);
+    const targetWidth = Math.min(920, availableWidth) * zoomLevel;
+    const unscaled = page.getViewport({ scale: 1 });
+    const cssScale = Math.max(0.5, targetWidth / unscaled.width);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const viewport = page.getViewport({ scale: cssScale * dpr });
+
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    canvas.style.width = `${Math.floor(unscaled.width * cssScale)}px`;
+    canvas.style.height = `${Math.floor(unscaled.height * cssScale)}px`;
+    const ctx = canvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPageNum(1);
+    async function loadPdf() {
+      setStatus({ loading: true, error: '' });
+      try {
+        const [pdfjsLib, fileRes] = await Promise.all([
+          loadPdfJs(),
+          fetch(`${API_BASE}/api/newspapers/${encodeURIComponent(date)}/file`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+        if (!fileRes.ok) {
+          const errJson = await fileRes.json().catch(() => ({}));
+          throw new Error(errJson.error || 'Could not load PDF');
+        }
+        const buffer = await fileRes.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: buffer }).promise;
+        if (cancelled) return;
+
+        pdfDocRef.current = doc;
+        setTotalPages(firstPageOnly ? 1 : doc.numPages);
+        await renderPage(doc, 1, zoom);
+        if (!cancelled) setStatus({ loading: false, error: '' });
+      } catch (err) {
+        if (!cancelled) setStatus({ loading: false, error: err.message });
+      }
+    }
+    loadPdf();
+    return () => {
+      cancelled = true;
+    };
+  }, [date, token, firstPageOnly, renderPage]);
+
+  useEffect(() => {
+    if (!pdfDocRef.current) return;
+    renderPage(pdfDocRef.current, pageNum, zoom).catch(() => {});
+  }, [pageNum, zoom, renderPage]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (pdfDocRef.current) {
+        renderPage(pdfDocRef.current, pageNum, zoom).catch(() => {});
+      }
+    };
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+      setTimeout(handleResize, 60);
+    };
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [pageNum, zoom, renderPage]);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      } else if (readerRef.current?.requestFullscreen) {
+        await readerRef.current.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        setIsFullscreen((prev) => !prev);
+      }
+    } catch {
+      setIsFullscreen((prev) => !prev);
+    }
+    setTimeout(() => {
+      if (pdfDocRef.current) {
+        renderPage(pdfDocRef.current, pageNum, zoom).catch(() => {});
+      }
+    }, 60);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const key = e.key?.toLowerCase();
+      if (
+        e.key === 'PrintScreen' ||
+        ((e.ctrlKey || e.metaKey) && ['c', 'p', 's', 'u', 'x'].includes(key)) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && ['s', '3', '4', '5'].includes(key))
+      ) {
+        e.preventDefault();
+        setIsProtectedBlur(true);
+      }
+    };
+    const handleKeyUp = (e) => {
+      if (e.key === 'PrintScreen') {
+        setIsProtectedBlur(true);
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText('').catch(() => {});
+        }
+      }
+    };
+    const handleBlur = () => setIsProtectedBlur(true);
+    const handleFocus = () => setIsProtectedBlur(false);
+    const handleVisibility = () => setIsProtectedBlur(document.hidden);
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('keyup', handleKeyUp, true);
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('keyup', handleKeyUp, true);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  const watermarkText = user?.email ? `${user.email} · Lekhak Darpan` : 'Lekhak Darpan';
+
+  return (
+    <div
+      ref={readerRef}
+      className={`ld-paper-firstpage-wrap ld-paper-protected-reader ${
+        isFullscreen ? 'is-fullscreen' : ''
+      }`}
+      onContextMenu={(e) => e.preventDefault()}
+      onCopy={(e) => e.preventDefault()}
+      onCut={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      <div className="ld-paper-page-nav">
+        {!firstPageOnly && totalPages > 1 && (
+          <div className="ld-paper-nav-group">
+            <button
+              type="button"
+              className="ld-paper-nav-btn"
+              disabled={pageNum <= 1 || status.loading}
+              onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+            >
+              ← Prev
+            </button>
+            <span className="ld-paper-page-indicator">
+              Page {pageNum} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className="ld-paper-nav-btn"
+              disabled={pageNum >= totalPages || status.loading}
+              onClick={() => setPageNum((p) => Math.min(totalPages, p + 1))}
+            >
+              Next →
+            </button>
+          </div>
+        )}
+        <div className="ld-paper-nav-group">
+          <button
+            type="button"
+            className="ld-paper-nav-btn"
+            disabled={zoom <= 0.75 || status.loading}
+            onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))}
+            aria-label="Zoom out"
+          >
+            −
+          </button>
+          <span className="ld-paper-page-indicator">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            className="ld-paper-nav-btn"
+            disabled={zoom >= 1.75 || status.loading}
+            onClick={() => setZoom((z) => Math.min(1.75, +(z + 0.15).toFixed(2)))}
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+        </div>
+        <button
+          type="button"
+          className="ld-paper-nav-btn ld-paper-fullscreen-btn"
+          onClick={toggleFullscreen}
+        >
+          {isFullscreen ? '✕ Exit Full Screen' : '⛶ Full Screen'}
+        </button>
+      </div>
+
+      {status.loading && <p className="ld-paper-empty">{t.loading}</p>}
+      {status.error && <p className="ld-paper-msg-err">{status.error}</p>}
+
+      <div
+        ref={boxRef}
+        className={`ld-paper-firstpage-canvas-box ${isProtectedBlur ? 'is-blurred' : ''}`}
+      >
+        <div className="ld-paper-canvas-stage">
+          <canvas ref={canvasRef} className="ld-paper-firstpage-canvas" />
+          <div className="ld-paper-watermark" aria-hidden="true">
+            <span>{watermarkText}</span>
+            <span>{watermarkText}</span>
+            <span>{watermarkText}</span>
+          </div>
+        </div>
+        {isProtectedBlur && (
+          <div className="ld-paper-blur-shield">
+            <p>Protected View — Copying, downloading, printing & screenshots are disabled.</p>
+            <button
+              type="button"
+              className="ld-paper-nav-btn"
+              onClick={() => setIsProtectedBlur(false)}
+            >
+              Resume Reading
+            </button>
+          </div>
+        )}
+      </div>
+
+      {firstPageOnly && (
+        <div className="ld-paper-preview-upsell">
+          <div>
+            <h3>{t.previewBannerTitle}</h3>
+            <p>{t.previewBannerSub}</p>
+          </div>
+          <button type="button" className="ld-paper-cta-btn" onClick={onOpenSubscribe}>
+            {t.subscribeFullBtn}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ReadNewspaper({
   langCode = 'bn',
@@ -356,7 +660,10 @@ export default function ReadNewspaper({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${authToken}`,
         },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({
+          plan,
+          newspaperDate: plan === 'single' ? selectedDate : undefined,
+        }),
       });
       const orderJson = await orderRes.json();
       if (!orderRes.ok) throw new Error(orderJson.error || 'Could not start payment');
@@ -370,6 +677,7 @@ export default function ReadNewspaper({
         monthly: `Monthly Subscription (₹${livePricing.monthlyInr}/month)`,
         quarterly: `Quarterly Subscription (₹${livePricing.quarterlyInr}/3 months)`,
         yearly: `Yearly Subscription (₹${livePricing.yearlyInr}/year)`,
+        single: `First Page Preview (${selectedDate}) — ₹2.50`,
       };
 
       const options = {
@@ -602,24 +910,15 @@ export default function ReadNewspaper({
                     >
                       {t.backToEdition}
                     </button>
-                    <a
-                      href={paperState.data.pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ld-paper-open-link"
-                    >
-                      {t.openNewTab} ↗
-                    </a>
                   </div>
                 </div>
-                <iframe
-                  title={paperState.data.title}
-                  src={
-                    paperState.data.pdfUrl.includes('#')
-                      ? paperState.data.pdfUrl
-                      : `${paperState.data.pdfUrl}#view=FitH&navpanes=0`
-                  }
-                  className="ld-paper-iframe"
+                <ProtectedPdfViewer
+                  date={paperState.data.date}
+                  token={token}
+                  firstPageOnly={Boolean(paperState.data.firstPageOnly)}
+                  user={user}
+                  t={t}
+                  onOpenSubscribe={() => setShowPaywall(true)}
                 />
               </div>
             )}
@@ -707,7 +1006,10 @@ export default function ReadNewspaper({
               </div>
             )}
 
-            {!paperState.loading && paperState.data && !paperState.data.unlocked && showPaywall && (
+            {!paperState.loading &&
+              paperState.data &&
+              (!paperState.data.unlocked || paperState.data.firstPageOnly) &&
+              showPaywall && (
               <div
                 className="ld-paper-paywall-backdrop"
                 role="presentation"
@@ -787,6 +1089,26 @@ export default function ReadNewspaper({
                     );
                   })}
                 </div>
+
+                {!paperState.data.unlocked && (
+                  <div className="ld-paper-preview-plan-bar">
+                    <div className="ld-paper-preview-plan-info">
+                      <span className="ld-paper-plan-price">{t.singlePreview.price}</span>
+                      <div>
+                        <h4>{t.singlePreview.title}</h4>
+                        <p>{t.singlePreview.desc}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="ld-paper-cta-btn is-secondary"
+                      disabled={paymentLoading}
+                      onClick={() => startRazorpayCheckout('single')}
+                    >
+                      {t.singlePreview.btn}
+                    </button>
+                  </div>
+                )}
                 </div>
               </div>
             )}
