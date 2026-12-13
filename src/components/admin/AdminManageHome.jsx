@@ -165,6 +165,13 @@ export default function AdminManageHome({ adminToken }) {
   const activePreviewBg = activeResetBg
     ? DEFAULT_BG_URL
     : bgPreviews[activeSlideIdx] || currentSlide?.bgImageUrl || fallbackBgUrl;
+  const activeDesktopMediaType = activeResetBg
+    ? 'image'
+    : activeBgFile
+    ? activeBgFile.type.startsWith('video/')
+      ? 'video'
+      : 'image'
+    : currentSlide?.bgMediaType || 'image';
 
   const activeMobileBgFile = mobileBgFiles[activeSlideIdx] || null;
   const activeResetMobileBg = Boolean(resetMobileBgMap[activeSlideIdx]);
@@ -173,6 +180,15 @@ export default function AdminManageHome({ adminToken }) {
   const activeMobilePreviewBg = activeResetMobileBg
     ? activePreviewBg
     : mobileBgPreviews[activeSlideIdx] || currentSlide?.mobileBgImageUrl || activePreviewBg;
+  const activeMobileMediaType = activeResetMobileBg
+    ? activeDesktopMediaType
+    : activeMobileBgFile
+    ? activeMobileBgFile.type.startsWith('video/')
+      ? 'video'
+      : 'image'
+    : currentSlide?.mobileBgImageUrl
+    ? currentSlide?.mobileBgMediaType || 'image'
+    : activeDesktopMediaType;
 
   if (loading) {
     return (
@@ -232,8 +248,22 @@ export default function AdminManageHome({ adminToken }) {
 
         <div
           className="ld-adm-home-preview"
-          style={{ backgroundImage: `url('${activePreviewBg}')` }}
+          style={
+            activeDesktopMediaType === 'image'
+              ? { backgroundImage: `url('${activePreviewBg}')` }
+              : undefined
+          }
         >
+          {activeDesktopMediaType === 'video' && (
+            <video
+              src={activePreviewBg}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="ld-adm-home-preview-video"
+            />
+          )}
           <div className="ld-adm-home-preview-overlay">
             <h4>
               <span className="is-red">{currentFields.titleHighlight}</span>{' '}
@@ -292,8 +322,22 @@ export default function AdminManageHome({ adminToken }) {
         <div className="ld-adm-home-mobile-frame">
           <div
             className="ld-adm-home-preview is-mobile-preview"
-            style={{ backgroundImage: `url('${activeMobilePreviewBg}')` }}
+            style={
+              activeMobileMediaType === 'image'
+                ? { backgroundImage: `url('${activeMobilePreviewBg}')` }
+                : undefined
+            }
           >
+            {activeMobileMediaType === 'video' && (
+              <video
+                src={activeMobilePreviewBg}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="ld-adm-home-preview-video"
+              />
+            )}
             <div className="ld-adm-home-preview-overlay">
               <h4>
                 <span className="is-red">{currentFields.titleHighlight}</span>{' '}

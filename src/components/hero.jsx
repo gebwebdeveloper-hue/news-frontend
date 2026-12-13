@@ -263,7 +263,9 @@ export default function Hero({
       ? homeConfig.slides.map((s, idx) => ({
           id: s.id || idx + 1,
           bgImageUrl: s.bgImageUrl || homeConfig.bgImageUrl || '',
+          bgMediaType: s.bgMediaType || 'image',
           mobileBgImageUrl: s.mobileBgImageUrl || '',
+          mobileBgMediaType: s.mobileBgMediaType || 'image',
           ...(s[langCode] || s.en || s.bn || {}),
         }))
       : t.featuredSlides;
@@ -558,25 +560,48 @@ export default function Hero({
       </nav>
 
       {/* Hero Section */}
-      {currentPage === 'home' && (
+      {currentPage === 'home' && (() => {
+        const desktopUrl =
+          currentSlide.bgImageUrl ||
+          homeConfig.bgImageUrl ||
+          '/Vintage Library Bookshelf Background.png';
+        const desktopIsVideo = currentSlide.bgMediaType === 'video';
+        const hasMobileCustom = Boolean(currentSlide.mobileBgImageUrl);
+        const mobileUrl = hasMobileCustom ? currentSlide.mobileBgImageUrl : desktopUrl;
+        const mobileIsVideo = hasMobileCustom
+          ? currentSlide.mobileBgMediaType === 'video'
+          : desktopIsVideo;
+
+        return (
         <section className="ld-hero-section" aria-label={t.heroAria}>
         <div className="ld-container">
           <div
             className="ld-hero-frame"
             style={{
-              '--hero-bg-desktop': `url('${
-                currentSlide.bgImageUrl ||
-                homeConfig.bgImageUrl ||
-                '/Vintage Library Bookshelf Background.png'
-              }')`,
-              '--hero-bg-mobile': `url('${
-                currentSlide.mobileBgImageUrl ||
-                currentSlide.bgImageUrl ||
-                homeConfig.bgImageUrl ||
-                '/Vintage Library Bookshelf Background.png'
-              }')`,
+              '--hero-bg-desktop': desktopIsVideo ? 'none' : `url('${desktopUrl}')`,
+              '--hero-bg-mobile': mobileIsVideo ? 'none' : `url('${mobileUrl}')`,
             }}
           >
+            {desktopIsVideo && (
+              <video
+                src={desktopUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="ld-hero-bg-video is-desktop"
+              />
+            )}
+            {mobileIsVideo && (
+              <video
+                src={mobileUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="ld-hero-bg-video is-mobile"
+              />
+            )}
             <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
               <h1 className="ld-hero-title">
                 <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>{' '}
@@ -642,7 +667,8 @@ export default function Hero({
           </div>
         </div>
       </section>
-      )}
+        );
+      })()}
     </div>
   );
 }

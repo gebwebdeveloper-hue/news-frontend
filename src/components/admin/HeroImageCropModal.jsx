@@ -17,6 +17,7 @@ const PRESETS = {
   },
 };
 const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 
 export default function HeroImageCropModal({
   isOpen,
@@ -35,6 +36,7 @@ export default function HeroImageCropModal({
 
   const [sourceUrl, setSourceUrl] = useState('');
   const [sourceFile, setSourceFile] = useState(null);
+  const [mediaType, setMediaType] = useState('image');
   const [naturalSize, setNaturalSize] = useState({ w: 0, h: 0 });
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -63,13 +65,20 @@ export default function HeroImageCropModal({
     const file = e.target.files?.[0];
     if (!file) return;
     setError('');
-    if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image file (JPG, PNG, or WebP).');
+    const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/');
+    if (!isImage && !isVideo) {
+      setError('Please select a valid image (JPG, PNG, WebP) or video (MP4, WebM) file.');
+      return;
+    }
+    if (isVideo && file.size > MAX_VIDEO_BYTES) {
+      setError('Video file exceeds the 100 MB Cloudinary limit. Please choose a smaller video.');
       return;
     }
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     const nextUrl = URL.createObjectURL(file);
     setSourceFile(file);
+    setMediaType(isVideo ? 'video' : 'image');
     setSourceUrl(nextUrl);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
@@ -119,6 +128,15 @@ export default function HeroImageCropModal({
   };
 
   const handleApplyCrop = async () => {
+    if (mediaType === 'video') {
+      if (!sourceFile) {
+        setError('Please choose a video first.');
+        return;
+      }
+      onApply(sourceFile, 'video');
+      onClose();
+      return;
+    }
     if (!imgRef.current || !frameRef.current || !naturalSize.w) {
       setError('Please choose an image first.');
       return;
@@ -166,7 +184,7 @@ export default function HeroImageCropModal({
         variant === 'mobile' ? 'hero-mobile-cropped.jpg' : 'hero-bg-cropped.jpg',
         { type: 'image/jpeg' }
       );
-      onApply(croppedFile);
+      onApply(croppedFile, 'image');
       onClose();
     } catch (err) {
       setError(err.message || 'Failed to crop image');
@@ -207,8 +225,8 @@ export default function HeroImageCropModal({
           <div>
             <h3 id="ld-crop-modal-title">{preset.title}</h3>
             <p className="ld-adm-card-sub">
-              Recommended: <strong>{preset.label}</strong> ({preset.ratioLabel}) &middot; Max size:{' '}
-              <strong>Under 5 MB</strong>
+              Recommended: <strong>{preset.label}</strong> ({preset.ratioLabel}) &middot; Max:{' '}
+              <strong>5 MB (Image)</strong> / <strong>100 MB (Video)</strong>
             </p>
           </div>
           <button
@@ -226,16 +244,20 @@ export default function HeroImageCropModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/*,video/*"
               onChange={handleFileChange}
             />
-            <span>{sourceFile ? 'Choose Different Image' : 'Select Image File'}</span>
+            <span>{sourceFile ? 'Choose Different Media' : 'Select Image or Video'}</span>
           </label>
 
           {sourceFile && (
             <span className="ld-adm-crop-file-meta">
-              Original: {(sourceFile.size / (1024 * 1024)).toFixed(2)} MB &rarr; Output:{' '}
-              <strong>{preset.label} (&lt; 5 MB)</strong>
+              Original: {(sourceFile.size / (1024 * 1024)).toFixed(2)} MB &rarr;{' '}
+              {mediaType === 'video' ? (
+                <strong>Video (&lt; 100 MB)</strong>
+              ) : (
+                <strong>{preset.label} (&lt; 5 MB)</strong>
+              )}
             </span>
           )}
         </div>
@@ -250,33 +272,46 @@ export default function HeroImageCropModal({
               if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
             }}
           >
-            <strong>Click to select an image</strong>
-            <span>Supports JPG, PNG, WebP &middot; Will be cropped to {preset.label} under 5 MB</span>
+            <strong>Click to select an image or video</strong>
+            <span>
+              Images (JPG, PNG, WebP) crop to {preset.label} (&lt; 5 MB) &middot; Videos (MP4, WebM) up to 100 MB
+            </span>
           </div>
         ) : (
           <>
             <div
               ref={frameRef}
               className={`ld-adm-crop-stage ${variant === 'mobile' ? 'is-mobile' : ''}`}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
+              onPointerDown={mediaType === 'image' ? handlePointerDown : undefined}
+              onPointerMove={mediaType === 'image' ? handlePointerMove : undefined}
+              onPointerUp={mediaType === 'image' ? handlePointerUp : undefined}
+              onPointerCancel={mediaType === 'image' ? handlePointerUp : undefined}
             >
-              <img
-                ref={imgRef}
-                src={sourceUrl}
-                alt="Crop preview"
-                className="ld-adm-crop-img"
-                style={getPreviewImgStyle()}
-                draggable={false}
-                onLoad={(e) => {
-                  setNaturalSize({
-                    w: e.currentTarget.naturalWidth,
-                    h: e.currentTarget.naturalHeight,
-                  });
-                }}
-              />
+              {mediaType === 'video' ? (
+                <video
+                  src={sourceUrl}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="ld-adm-crop-video"
+                />
+              ) : (
+                <img
+                  ref={imgRef}
+                  src={sourceUrl}
+                  alt="Crop preview"
+                  className="ld-adm-crop-img"
+                  style={getPreviewImgStyle()}
+                  draggable={false}
+                  onLoad={(e) => {
+                    setNaturalSize({
+                      w: e.currentTarget.naturalWidth,
+                      h: e.currentTarget.naturalHeight,
+                    });
+                  }}
+                />
+              )}
 
               {showOverlay && previewSlide && (
                 <div className="ld-adm-crop-home-overlay" aria-hidden="true">
@@ -291,21 +326,25 @@ export default function HeroImageCropModal({
                 </div>
               )}
 
-              <span className="ld-adm-crop-drag-hint">Drag image to reposition</span>
+              {mediaType === 'image' && (
+                <span className="ld-adm-crop-drag-hint">Drag image to reposition</span>
+              )}
             </div>
 
             <div className="ld-adm-crop-controls">
-              <label className="ld-adm-crop-zoom">
-                <span>Zoom ({zoom.toFixed(2)}x)</span>
-                <input
-                  type="range"
-                  min="1"
-                  max="3"
-                  step="0.05"
-                  value={zoom}
-                  onChange={(e) => handleZoomChange(Number(e.target.value))}
-                />
-              </label>
+              {mediaType === 'image' && (
+                <label className="ld-adm-crop-zoom">
+                  <span>Zoom ({zoom.toFixed(2)}x)</span>
+                  <input
+                    type="range"
+                    min="1"
+                    max="3"
+                    step="0.05"
+                    value={zoom}
+                    onChange={(e) => handleZoomChange(Number(e.target.value))}
+                  />
+                </label>
+              )}
 
               <label className="ld-adm-crop-toggle">
                 <input
@@ -336,7 +375,11 @@ export default function HeroImageCropModal({
             onClick={handleApplyCrop}
             disabled={!sourceUrl || applying}
           >
-            {applying ? 'Cropping...' : 'Use Cropped Image'}
+            {applying
+              ? 'Cropping...'
+              : mediaType === 'video'
+              ? 'Use Video'
+              : 'Use Cropped Image'}
           </button>
         </div>
       </div>
