@@ -10,11 +10,19 @@ const LABELS = {
   bn: {
     authTitleLogin: 'পাঠক লগইন',
     authTitleRegister: 'নতুন অ্যাকাউন্ট তৈরি করুন',
+    authTitleForgot: 'পাসওয়ার্ড পুনরুদ্ধার',
+    authTitleReset: 'নতুন পাসওয়ার্ড সেট করুন',
     nameLabel: 'পূর্ণ নাম',
     emailLabel: 'ইমেইল',
     passwordLabel: 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
+    resetCodeLabel: '৬-অঙ্কের ভেরিফিকেশন কোড',
+    newPasswordLabel: 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
     loginSubmit: 'লগইন করুন',
     registerSubmit: 'নিবন্ধন করুন',
+    forgotSubmit: 'রিসেট কোড পাঠান',
+    resetSubmit: 'পাসওয়ার্ড পরিবর্তন করুন',
+    forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
+    backToLogin: 'লগইনে ফিরে যান',
     switchToRegister: 'নতুন পাঠক? নিবন্ধন করুন',
     switchToLogin: 'আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন',
     or: 'অথবা',
@@ -22,11 +30,19 @@ const LABELS = {
   en: {
     authTitleLogin: 'Reader Sign In',
     authTitleRegister: 'Create Account',
+    authTitleForgot: 'Forgot Password',
+    authTitleReset: 'Set New Password',
     nameLabel: 'Full Name',
     emailLabel: 'Email',
     passwordLabel: 'Password (min 6 characters)',
+    resetCodeLabel: '6-Digit Verification Code',
+    newPasswordLabel: 'New Password (min 6 characters)',
     loginSubmit: 'Sign In',
     registerSubmit: 'Register',
+    forgotSubmit: 'Send Reset Code',
+    resetSubmit: 'Reset Password',
+    forgotLink: 'Forgot password?',
+    backToLogin: 'Back to Sign In',
     switchToRegister: 'New reader? Create an account',
     switchToLogin: 'Already have an account? Sign In',
     or: 'or',
@@ -36,8 +52,16 @@ const LABELS = {
 export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSuccess }) {
   const t = LABELS[langCode] || LABELS.bn;
   const [authMode, setAuthMode] = useState('login');
-  const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    code: '',
+    newPassword: '',
+  });
   const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const googleBtnRef = useRef(null);
 
   const formatAuthError = useCallback(
@@ -108,12 +132,45 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
+    setAuthSuccess('');
+    setSubmitting(true);
     try {
+      if (authMode === 'forgot') {
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: authForm.email }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to send reset code');
+        setAuthSuccess(json.message);
+        setAuthMode('reset');
+        return;
+      }
+
+      if (authMode === 'reset') {
+        const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authForm.email,
+            code: authForm.code,
+            newPassword: authForm.newPassword,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to reset password');
+        setAuthForm((prev) => ({ ...prev, password: '', code: '', newPassword: '' }));
+        setAuthSuccess(json.message);
+        setAuthMode('login');
+        return;
+      }
+
       const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
       const payload =
         authMode === 'login'
           ? { email: authForm.email, password: authForm.password }
-          : authForm;
+          : { name: authForm.name, email: authForm.email, password: authForm.password };
 
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method: 'POST',
@@ -122,11 +179,27 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Authentication failed');
-      setAuthForm({ name: '', email: '', password: '' });
+      setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
       onAuthSuccess?.(json);
     } catch (err) {
       setAuthError(formatAuthError(err));
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const titleByMode = {
+    login: t.authTitleLogin,
+    register: t.authTitleRegister,
+    forgot: t.authTitleForgot,
+    reset: t.authTitleReset,
+  };
+
+  const submitLabelByMode = {
+    login: t.loginSubmit,
+    register: t.registerSubmit,
+    forgot: t.forgotSubmit,
+    reset: t.resetSubmit,
   };
 
   return (
@@ -140,15 +213,19 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         >
           ×
         </button>
-        <h2>{authMode === 'login' ? t.authTitleLogin : t.authTitleRegister}</h2>
+        <h2>{titleByMode[authMode] || t.authTitleLogin}</h2>
 
-        <div className="ld-auth-google-wrap">
-          <div ref={googleBtnRef} className="ld-auth-google-btn" />
-        </div>
+        {(authMode === 'login' || authMode === 'register') && (
+          <>
+            <div className="ld-auth-google-wrap">
+              <div ref={googleBtnRef} className="ld-auth-google-btn" />
+            </div>
 
-        <div className="ld-auth-divider">
-          <span>{t.or}</span>
-        </div>
+            <div className="ld-auth-divider">
+              <span>{t.or}</span>
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleAuthSubmit} className="ld-auth-form">
           {authMode === 'register' && (
@@ -171,19 +248,59 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
               onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
             />
           </label>
-          <label>
-            <span>{t.passwordLabel}</span>
-            <input
-              type="password"
-              minLength={6}
-              required
-              value={authForm.password}
-              onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-            />
-          </label>
+          {(authMode === 'login' || authMode === 'register') && (
+            <label>
+              <span>{t.passwordLabel}</span>
+              <input
+                type="password"
+                minLength={6}
+                required
+                value={authForm.password}
+                onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+              />
+            </label>
+          )}
+          {authMode === 'reset' && (
+            <>
+              <label>
+                <span>{t.resetCodeLabel}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  value={authForm.code}
+                  onChange={(e) => setAuthForm({ ...authForm, code: e.target.value })}
+                />
+              </label>
+              <label>
+                <span>{t.newPasswordLabel}</span>
+                <input
+                  type="password"
+                  minLength={6}
+                  required
+                  value={authForm.newPassword}
+                  onChange={(e) => setAuthForm({ ...authForm, newPassword: e.target.value })}
+                />
+              </label>
+            </>
+          )}
+          {authMode === 'login' && (
+            <button
+              type="button"
+              className="ld-auth-forgot-link"
+              onClick={() => {
+                setAuthError('');
+                setAuthSuccess('');
+                setAuthMode('forgot');
+              }}
+            >
+              {t.forgotLink}
+            </button>
+          )}
           {authError && <p className="ld-auth-msg-err">{authError}</p>}
-          <button type="submit" className="ld-auth-submit-btn">
-            {authMode === 'login' ? t.loginSubmit : t.registerSubmit}
+          {authSuccess && <p className="ld-auth-msg-ok">{authSuccess}</p>}
+          <button type="submit" className="ld-auth-submit-btn" disabled={submitting}>
+            {submitting ? '...' : submitLabelByMode[authMode]}
           </button>
         </form>
 
@@ -192,10 +309,15 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
           className="ld-auth-switch-btn"
           onClick={() => {
             setAuthError('');
+            setAuthSuccess('');
             setAuthMode((prev) => (prev === 'login' ? 'register' : 'login'));
           }}
         >
-          {authMode === 'login' ? t.switchToRegister : t.switchToLogin}
+          {authMode === 'login'
+            ? t.switchToRegister
+            : authMode === 'register'
+            ? t.switchToLogin
+            : t.backToLogin}
         </button>
       </div>
     </div>

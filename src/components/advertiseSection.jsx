@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './advertiseSection.css';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const CONTENT = {
   bn: {
     sectionAria: 'বিজ্ঞাপন দিন',
@@ -156,21 +158,38 @@ export default function AdvertiseSection({ langCode = 'bn', isOpen = false, onCl
     setSubmitted(false);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (!name.trim() || !contact.trim()) {
       setError(t.errorRequired);
       return;
     }
     setError('');
-    setSubmitted(true);
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
+    try {
+      const res = await fetch(`${API_BASE}/api/contact/inquiry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'Advertise Inquiry',
+          name: name.trim(),
+          contact: contact.trim(),
+          placement: selectedPlacement,
+          message: message.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to send inquiry');
+      setSubmitted(true);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+      }
+      closeTimerRef.current = setTimeout(() => {
+        handleReset();
+        onClose?.();
+      }, 1500);
+    } catch (err) {
+      setError(err.message || 'Failed to send inquiry');
     }
-    closeTimerRef.current = setTimeout(() => {
-      handleReset();
-      onClose?.();
-    }, 1500);
   }
 
   if (!isOpen) {

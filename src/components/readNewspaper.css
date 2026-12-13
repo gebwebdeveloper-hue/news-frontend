@@ -409,7 +409,7 @@
 .ld-paper-paywall-modal {
   position: relative;
   width: 100%;
-  max-width: 780px;
+  max-width: 980px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 32px 28px 28px;
@@ -461,7 +461,7 @@
 
 .ld-paper-plans-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
@@ -502,6 +502,13 @@
   line-height: 1.5;
   color: #4a3726;
   flex: 1;
+}
+
+.ld-paper-plan-card .ld-paper-cta-btn {
+  width: 100%;
+  padding: 11px 16px;
+  white-space: nowrap;
+  text-align: center;
 }
 
 .ld-paper-cta-btn {

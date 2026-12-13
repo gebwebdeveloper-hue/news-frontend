@@ -5,6 +5,7 @@ import AdminReaders from './admin/AdminReaders';
 import AdminPurchases from './admin/AdminPurchases';
 import AdminManageHome from './admin/AdminManageHome';
 import AdminGames from './admin/AdminGames';
+import AdminAdvertise from './admin/AdminAdvertise';
 import './AdminPanel.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { id: 'games', label: 'Games', subtitle: 'Manage active games & quiz questions' },
   { id: 'readers', label: 'Readers', subtitle: 'Registered users & subscriptions' },
   { id: 'purchases', label: 'Purchases', subtitle: 'Paid orders & revenue' },
+  { id: 'advertise', label: 'Advertise', subtitle: 'Advertising inquiries & status' },
 ];
 
 function NavIcon({ id }) {
@@ -70,6 +72,14 @@ function NavIcon({ id }) {
       </svg>
     );
   }
+  if (id === 'advertise') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z" />
+        <path d="M16 8.5a5 5 0 0 1 0 7" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -100,6 +110,8 @@ export default function AdminPanel({ onBackHome }) {
     editions: [],
     users: [],
     purchases: [],
+    pricing: { monthlyInr: 59, quarterlyInr: 159, yearlyInr: 599 },
+    inquiries: [],
   });
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState('');
@@ -444,7 +456,18 @@ export default function AdminPanel({ onBackHome }) {
 
           {activeTab === 'purchases' && (
             <AdminPurchases
+              adminToken={adminToken}
+              pricing={overview.pricing}
               purchases={overview.purchases}
+              loading={overviewLoading}
+              onRefresh={() => loadOverview(adminToken)}
+            />
+          )}
+
+          {activeTab === 'advertise' && (
+            <AdminAdvertise
+              adminToken={adminToken}
+              inquiries={overview.inquiries}
               loading={overviewLoading}
               onRefresh={() => loadOverview(adminToken)}
             />

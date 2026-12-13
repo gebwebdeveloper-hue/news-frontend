@@ -74,6 +74,7 @@
   font-size: 13.5px;
   line-height: 1.65;
   color: #c4bdb5;
+  white-space: pre-line;
 }
 
 .ld-footer-socials {
@@ -186,6 +187,67 @@
 .ld-footer-contact-item a:hover {
   color: #ffffff;
   text-decoration: underline;
+}
+
+.ld-footer-newsletter {
+  margin-top: 18px;
+}
+
+.ld-footer-newsletter-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.ld-footer-newsletter-form {
+  display: flex;
+  gap: 6px;
+}
+
+.ld-footer-newsletter-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.ld-footer-newsletter-form input::placeholder {
+  color: #b5ada4;
+}
+
+.ld-footer-newsletter-form button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #c21116;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ld-footer-newsletter-form button:hover:not(:disabled) {
+  background-color: #a10d11;
+}
+
+.ld-footer-newsletter-msg {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ld-footer-newsletter-msg.is-success {
+  color: #86efac;
+}
+
+.ld-footer-newsletter-msg.is-error {
+  color: #fca5a5;
 }
 
 .ld-contact-icon {

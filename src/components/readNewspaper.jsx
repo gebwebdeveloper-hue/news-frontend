@@ -27,22 +27,38 @@ const CONTENT = {
     backendOffline: 'ব্যাকএন্ড সার্ভার (localhost:5000) চালু নেই। টার্মিনালে "cd backend && npm install && npm run dev" চালান।',
     loading: 'পত্রিকা লোড হচ্ছে...',
     openNewTab: 'নতুন ট্যাবে PDF খুলুন',
-    subscriptionActive: 'মাসিক সাবস্ক্রিপশন সক্রিয়',
-    singleUnlocked: 'এই দিনের পত্রিকা আনলক করা হয়েছে',
-    editionBadge: 'দৈনিক ই-পেপার',
-    editionReady: 'এই তারিখের পত্রিকা প্রস্তুত রয়েছে। পূর্ণাঙ্গ PDF পড়তে নিচের বোতামে ক্লিক করুন।',
+    subscriptionActive: 'সাবস্ক্রিপশন সক্রিয়',
+    singleUnlocked: 'এই সংখ্যাটি আনলক করা হয়েছে',
+    editionBadge: 'মাসিক ই-পত্রিকা',
+    editionReady: 'এই সংখ্যার পত্রিকা প্রস্তুত রয়েছে। পূর্ণাঙ্গ PDF পড়তে নিচের বোতামে ক্লিক করুন।',
     readPaperBtn: 'পত্রিকা পড়ুন',
     backToEdition: '← পত্রিকায় ফিরুন',
-    lockedHeading: 'এই দিনের পূর্ণাঙ্গ PDF পড়তে একটি প্ল্যান বেছে নিন',
+    lockedHeading: 'এই সংখ্যার পূর্ণাঙ্গ PDF পড়তে একটি প্ল্যান বেছে নিন',
     lockedSub: 'পেমেন্ট সম্পন্ন হওয়ার সাথে সাথেই PDF স্বয়ংক্রিয়ভাবে খুলে যাবে।',
-    monthlyTitle: 'মাসিক সাবস্ক্রিপশন',
-    monthlyPrice: '₹৫৯ / মাস',
-    monthlyDesc: '৩০ দিনের জন্য সব তারিখ ও আর্কাইভের দৈনিক পত্রিকা PDF আনলিমিটেড পড়ুন।',
-    monthlyBtn: '₹৫৯ দিয়ে সাবস্ক্রাইব করুন',
-    singleTitle: 'একদিনের পত্রিকা PDF',
-    singlePrice: '₹২.৫০ / দিন',
-    singleDesc: 'শুধুমাত্র নির্বাচিত তারিখের দৈনিক পত্রিকা PDF আনলক করে পড়ুন।',
-    singleBtn: '₹২.৫০ দিয়ে এই দিনের PDF পড়ুন',
+    plans: [
+      {
+        id: 'monthly',
+        price: '₹৫৯ / মাস',
+        title: 'মাসিক সাবস্ক্রিপশন',
+        desc: '৩০ দিনের জন্য সব মাসিক সংখ্যা ও আর্কাইভ PDF আনলিমিটেড পড়ুন।',
+        btn: '₹৫৯ দিয়ে সাবস্ক্রাইব করুন',
+      },
+      {
+        id: 'quarterly',
+        price: '₹১৫৯ / ৩ মাস',
+        title: 'ত্রৈমাসিক সাবস্ক্রিপশন',
+        desc: '৯০ দিনের জন্য সব মাসিক সংখ্যা ও আর্কাইভ PDF আনলিমিটেড পড়ুন।',
+        btn: '₹১৫৯ দিয়ে সাবস্ক্রাইব করুন',
+        featured: true,
+      },
+      {
+        id: 'yearly',
+        price: '₹৫৯৯ / বছর',
+        title: 'বার্ষিক সাবস্ক্রিপশন',
+        desc: '৩৬৫ দিনের জন্য সব মাসিক সংখ্যা ও আর্কাইভ PDF আনলিমিটেড পড়ুন।',
+        btn: '₹৫৯৯ দিয়ে সাবস্ক্রাইব করুন',
+      },
+    ],
     signIn: 'লগইন / নিবন্ধন',
     signOut: 'লগআউট',
     signedInAs: 'লগইন:',
@@ -76,22 +92,38 @@ const CONTENT = {
     backendOffline: 'Backend server (localhost:5000) is not running. Run "cd backend && npm install && npm run dev" in a terminal.',
     loading: 'Loading newspaper...',
     openNewTab: 'Open PDF in New Tab',
-    subscriptionActive: 'Monthly Subscription Active',
-    singleUnlocked: 'Single-Day Edition Unlocked',
-    editionBadge: 'Daily E-Paper',
-    editionReady: 'This date’s newspaper edition is available. Click below to read the full e-paper PDF.',
-    readPaperBtn: 'Read Newspaper',
+    subscriptionActive: 'Subscription Active',
+    singleUnlocked: 'Edition Unlocked',
+    editionBadge: 'Monthly E-Magazine',
+    editionReady: 'This edition is available. Click below to read the full PDF.',
+    readPaperBtn: 'Read Magazine',
     backToEdition: '← Back to Edition',
-    lockedHeading: 'Choose a plan to read this newspaper PDF',
+    lockedHeading: 'Choose a plan to read this magazine PDF',
     lockedSub: 'Your PDF will open automatically right after payment.',
-    monthlyTitle: 'Monthly Subscription',
-    monthlyPrice: '₹59 / month',
-    monthlyDesc: 'Unlimited access to all daily newspaper PDFs and archives for 30 days.',
-    monthlyBtn: 'Subscribe for ₹59/month',
-    singleTitle: 'Single Daily PDF',
-    singlePrice: '₹2.50 / day',
-    singleDesc: 'Unlock and read only the selected date’s newspaper PDF.',
-    singleBtn: 'Buy This Day for ₹2.50',
+    plans: [
+      {
+        id: 'monthly',
+        price: '₹59 / month',
+        title: 'Monthly Subscription',
+        desc: 'Unlimited access to all monthly magazine PDFs and archives for 30 days.',
+        btn: 'Subscribe for ₹59/month',
+      },
+      {
+        id: 'quarterly',
+        price: '₹159 / 3 months',
+        title: 'Quarterly Subscription',
+        desc: 'Unlimited access to all monthly magazine PDFs and archives for 90 days.',
+        btn: 'Subscribe for ₹159/quarter',
+        featured: true,
+      },
+      {
+        id: 'yearly',
+        price: '₹599 / year',
+        title: 'Yearly Subscription',
+        desc: 'Unlimited access to all monthly magazine PDFs and archives for 365 days.',
+        btn: 'Subscribe for ₹599/year',
+      },
+    ],
     signIn: 'Sign In / Register',
     signOut: 'Sign Out',
     signedInAs: 'Signed in:',
@@ -324,23 +356,28 @@ export default function ReadNewspaper({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${authToken}`,
         },
-        body: JSON.stringify({
-          plan,
-          newspaperDate: plan === 'single' ? selectedDate : undefined,
-        }),
+        body: JSON.stringify({ plan }),
       });
       const orderJson = await orderRes.json();
       if (!orderRes.ok) throw new Error(orderJson.error || 'Could not start payment');
+
+      const livePricing = paperState.data?.pricing || {
+        monthlyInr: 59,
+        quarterlyInr: 159,
+        yearlyInr: 599,
+      };
+      const planDescriptions = {
+        monthly: `Monthly Subscription (₹${livePricing.monthlyInr}/month)`,
+        quarterly: `Quarterly Subscription (₹${livePricing.quarterlyInr}/3 months)`,
+        yearly: `Yearly Subscription (₹${livePricing.yearlyInr}/year)`,
+      };
 
       const options = {
         key: orderJson.keyId,
         amount: orderJson.amount,
         currency: orderJson.currency,
         name: 'লেখক দর্পণ | Lekhak Darpan',
-        description:
-          plan === 'monthly'
-            ? 'Monthly E-Paper Subscription (₹59/month)'
-            : `Daily Newspaper PDF (${selectedDate})`,
+        description: planDescriptions[plan] || 'Lekhak Darpan Subscription',
         order_id: orderJson.orderId,
         prefill: user ? { name: user.name, email: user.email } : undefined,
         theme: { color: '#8b0c10' },
@@ -727,33 +764,55 @@ export default function ReadNewspaper({
                 </p>
 
                 <div className="ld-paper-plans-grid">
-                  <div className="ld-paper-plan-card is-featured">
-                    <span className="ld-paper-plan-price">{t.monthlyPrice}</span>
-                    <h3>{t.monthlyTitle}</h3>
-                    <p>{t.monthlyDesc}</p>
-                    <button
-                      type="button"
-                      className="ld-paper-cta-btn"
-                      disabled={paymentLoading}
-                      onClick={() => startRazorpayCheckout('monthly')}
-                    >
-                      {t.monthlyBtn}
-                    </button>
-                  </div>
+                  {t.plans.map((planItem) => {
+                    const livePricing = paperState.data?.pricing || {
+                      monthlyInr: 59,
+                      quarterlyInr: 159,
+                      yearlyInr: 599,
+                    };
+                    const rawAmount =
+                      planItem.id === 'monthly'
+                        ? livePricing.monthlyInr
+                        : planItem.id === 'quarterly'
+                        ? livePricing.quarterlyInr
+                        : livePricing.yearlyInr;
+                    const displayAmount =
+                      langCode === 'bn'
+                        ? String(rawAmount).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+                        : String(rawAmount);
+                    const unitMap =
+                      langCode === 'bn'
+                        ? { monthly: 'মাস', quarterly: '৩ মাস', yearly: 'বছর' }
+                        : { monthly: 'month', quarterly: '3 months', yearly: 'year' };
+                    const btnUnitMap =
+                      langCode === 'bn'
+                        ? { monthly: 'মাস', quarterly: '৩ মাস', yearly: 'বছর' }
+                        : { monthly: 'month', quarterly: 'quarter', yearly: 'year' };
+                    const dynamicPrice = `₹${displayAmount} / ${unitMap[planItem.id]}`;
+                    const dynamicBtn =
+                      langCode === 'bn'
+                        ? `₹${displayAmount} দিয়ে সাবস্ক্রাইব করুন`
+                        : `Subscribe for ₹${displayAmount}/${btnUnitMap[planItem.id]}`;
 
-                  <div className="ld-paper-plan-card">
-                    <span className="ld-paper-plan-price">{t.singlePrice}</span>
-                    <h3>{t.singleTitle}</h3>
-                    <p>{t.singleDesc}</p>
-                    <button
-                      type="button"
-                      className="ld-paper-cta-btn is-secondary"
-                      disabled={paymentLoading}
-                      onClick={() => startRazorpayCheckout('single')}
-                    >
-                      {t.singleBtn}
-                    </button>
-                  </div>
+                    return (
+                      <div
+                        key={planItem.id}
+                        className={`ld-paper-plan-card ${planItem.featured ? 'is-featured' : ''}`}
+                      >
+                        <span className="ld-paper-plan-price">{dynamicPrice}</span>
+                        <h3>{planItem.title}</h3>
+                        <p>{planItem.desc}</p>
+                        <button
+                          type="button"
+                          className="ld-paper-cta-btn"
+                          disabled={paymentLoading}
+                          onClick={() => startRazorpayCheckout(planItem.id)}
+                        >
+                          {dynamicBtn}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
                 </div>
               </div>

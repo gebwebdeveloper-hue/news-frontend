@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import './footer.css';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const FOOTER_CONTENT = {
   bn: {
     ariaLabel: 'ফুটার',
-    tagline: 'সময়ের সংবাদ, সমাজের দর্পণ',
+    aboutHeading: 'আমাদের সম্পর্কে',
+    tagline: 'সাহিত্যের আলোয়, সৃষ্টির আয়নায়',
     aboutText:
-      'লেখক দর্পণ একটি স্বাধীন ও নিরপেক্ষ অনলাইন সংবাদমাধ্যম। জাতীয়, আঞ্চলিক ও আন্তর্জাতিক গুরুত্বপূর্ণ ঘটনা, বিশ্লেষণ, মতামত এবং বিশেষ প্রতিবেদন নিয়ে আমরা কাজ করি।',
+      'লেখক দর্পণ একটি বাংলা মাসিক সাহিত্য পত্রিকা। বাংলা ভাষা, সাহিত্য, সংস্কৃতি ও সৃজনশীল চিন্তাধারার প্রসারে আমরা প্রতিশ্রুতিবদ্ধ। নতুন ও প্রতিষ্ঠিত লেখকদের সাহিত্যকর্ম প্রকাশ, অজানা গল্পের সন্ধান এবং সাহিত্যের বিভিন্ন ধারাকে পাঠকের কাছে পৌঁছে দেওয়াই আমাদের মূল উদ্দেশ্য।\nগল্প, কবিতা, উপন্যাস, প্রবন্ধ, ভ্রমণকাহিনি, স্মৃতিকথা ও মননশীল সাহিত্যচর্চার এক সম্মিলিত মঞ্চ—লেখক দর্পণ।\nআমাদের লক্ষ্য: নতুন লেখকের প্রতিভাকে পরিচিতি দেওয়া এবং বাংলা সাহিত্যকে আরও সমৃদ্ধ করে তোলা।',
     quickLinksTitle: 'দ্রুত লিঙ্ক',
     quickLinks: [
       { label: 'হোম', href: '#home' },
@@ -40,6 +44,10 @@ const FOOTER_CONTENT = {
     addressLine2: 'পিন – 799203',
     phone: '+91 93660 00000',
     email: 'info@lekhakdarpan.in',
+    newsletterTitle: 'নিউজলেটার',
+    newsletterPlaceholder: 'আপনার ইমেইল লিখুন',
+    newsletterBtn: 'সাবস্ক্রাইব',
+    newsletterSuccess: 'নিউজলেটার সাবস্ক্রিপশন সম্পন্ন হয়েছে!',
     copyright: '© ২০২৬ লেখক দর্পণ. সর্বস্বত্ব সংরক্ষিত.',
     bottomLinks: [
       { label: 'ব্যবহারের শর্ত', href: '#terms' },
@@ -50,9 +58,10 @@ const FOOTER_CONTENT = {
   },
   en: {
     ariaLabel: 'Footer',
-    tagline: 'News of the Times, Mirror of Society',
+    aboutHeading: 'About Us',
+    tagline: 'সাহিত্যের আলোয়, সৃষ্টির আয়নায়',
     aboutText:
-      'Lekhak Darpan is an independent and impartial digital news platform covering national, regional, and international events, analysis, opinions, and special reports.',
+      'লেখক দর্পণ একটি বাংলা মাসিক সাহিত্য পত্রিকা। বাংলা ভাষা, সাহিত্য, সংস্কৃতি ও সৃজনশীল চিন্তাধারার প্রসারে আমরা প্রতিশ্রুতিবদ্ধ। নতুন ও প্রতিষ্ঠিত লেখকদের সাহিত্যকর্ম প্রকাশ, অজানা গল্পের সন্ধান এবং সাহিত্যের বিভিন্ন ধারাকে পাঠকের কাছে পৌঁছে দেওয়াই আমাদের মূল উদ্দেশ্য।\nগল্প, কবিতা, উপন্যাস, প্রবন্ধ, ভ্রমণকাহিনি, স্মৃতিকথা ও মননশীল সাহিত্যচর্চার এক সম্মিলিত মঞ্চ—লেখক দর্পণ।\nআমাদের লক্ষ্য: নতুন লেখকের প্রতিভাকে পরিচিতি দেওয়া এবং বাংলা সাহিত্যকে আরও সমৃদ্ধ করে তোলা।',
     quickLinksTitle: 'Quick Links',
     quickLinks: [
       { label: 'Home', href: '#home' },
@@ -87,6 +96,10 @@ const FOOTER_CONTENT = {
     addressLine2: 'PIN – 799203',
     phone: '+91 93660 00000',
     email: 'info@lekhakdarpan.in',
+    newsletterTitle: 'Newsletter',
+    newsletterPlaceholder: 'Enter your email',
+    newsletterBtn: 'Subscribe',
+    newsletterSuccess: 'Subscribed to newsletter!',
     copyright: '© 2026 Lekhak Darpan. All rights reserved.',
     bottomLinks: [
       { label: 'Terms of Use', href: '#terms' },
@@ -243,6 +256,30 @@ function FooterItemIcon({ type }) {
 
 export default function Footer({ langCode = 'bn' }) {
   const t = FOOTER_CONTENT[langCode] || FOOTER_CONTENT.bn;
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState({ type: '', text: '' });
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+
+  const handleNewsletterSubmit = async (e) => {
+    e.preventDefault();
+    setNewsletterStatus({ type: '', text: '' });
+    setNewsletterLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/contact/newsletter`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Subscription failed');
+      setNewsletterEmail('');
+      setNewsletterStatus({ type: 'success', text: t.newsletterSuccess });
+    } catch (err) {
+      setNewsletterStatus({ type: 'error', text: err.message });
+    } finally {
+      setNewsletterLoading(false);
+    }
+  };
 
   return (
     <footer className="ld-footer" aria-label={t.ariaLabel}>
@@ -257,6 +294,8 @@ export default function Footer({ langCode = 'bn' }) {
                 className="ld-footer-logo"
               />
             </a>
+
+            <h3 className="ld-footer-heading">{t.aboutHeading}</h3>
 
             <div className="ld-footer-tagline">
               <span className="ld-footer-tagline-bar" aria-hidden="true" />
@@ -360,6 +399,31 @@ export default function Footer({ langCode = 'bn' }) {
                 <a href={`mailto:${t.email}`}>{t.email}</a>
               </li>
             </ul>
+
+            <div id="newsletter" className="ld-footer-newsletter">
+              <div className="ld-footer-newsletter-title">{t.newsletterTitle}</div>
+              <form className="ld-footer-newsletter-form" onSubmit={handleNewsletterSubmit}>
+                <input
+                  type="email"
+                  required
+                  placeholder={t.newsletterPlaceholder}
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                />
+                <button type="submit" disabled={newsletterLoading}>
+                  {newsletterLoading ? '...' : t.newsletterBtn}
+                </button>
+              </form>
+              {newsletterStatus.text && (
+                <p
+                  className={`ld-footer-newsletter-msg ${
+                    newsletterStatus.type === 'error' ? 'is-error' : 'is-success'
+                  }`}
+                >
+                  {newsletterStatus.text}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

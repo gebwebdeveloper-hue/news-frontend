@@ -45,9 +45,97 @@
   color: #5c1614;
 }
 
-.ld-adm-plan-badge.is-monthly {
+.ld-adm-plan-badge.is-monthly,
+.ld-adm-plan-badge.is-quarterly,
+.ld-adm-plan-badge.is-yearly {
   background-color: #dcfce7;
   color: #166534;
+}
+
+.ld-adm-pricing-card {
+  padding: 16px 20px;
+}
+
+.ld-adm-pricing-head {
+  margin-bottom: 0;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-pricing-form {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ld-adm-pricing-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-adm-pricing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ld-adm-pricing-field > span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6b523b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ld-adm-pricing-input-wrap {
+  display: flex;
+  align-items: center;
+  width: 104px;
+  border-radius: 7px;
+  border: 1px solid #d9c9b2;
+  background-color: #fffdf9;
+  overflow: hidden;
+}
+
+.ld-adm-pricing-input-wrap:focus-within {
+  border-color: #8b0c10;
+  box-shadow: 0 0 0 2px rgba(139, 12, 16, 0.12);
+}
+
+.ld-adm-currency {
+  padding: 0 4px 0 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6b523b;
+  user-select: none;
+}
+
+.ld-adm-pricing-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 7px 8px 7px 2px;
+  color: #2b1d12;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-adm-pricing-input-wrap input:focus {
+  outline: none;
+}
+
+.ld-adm-pricing-save {
+  height: 35px;
+  padding: 0 18px;
+}
+
+.ld-adm-pricing-card .ld-adm-alert {
+  margin-top: 12px;
+  margin-bottom: 0;
 }
 
 .ld-adm-amount {
