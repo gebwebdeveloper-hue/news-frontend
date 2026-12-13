@@ -1,0 +1,131 @@
+/* X & O (Tic-Tac-Toe) */
+.ld-xo-status {
+  font-size: 15px;
+  color: #24190f;
+}
+
+.ld-xo-board {
+  display: grid;
+  grid-template-columns: repeat(3, 78px);
+  gap: 8px;
+}
+
+.ld-xo-cell {
+  width: 78px;
+  height: 78px;
+  border-radius: 10px;
+  border: 1.5px solid #cdb692;
+  background-color: #fffdf8;
+  font-size: 30px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, transform 0.12s;
+}
+
+.ld-xo-cell:hover {
+  background-color: #f7ebd3;
+}
+
+.ld-xo-cell.is-x {
+  color: #8b0c10;
+}
+
+.ld-xo-cell.is-o {
+  color: #1d4ed8;
+}
+
+.ld-xo-cell.is-win {
+  background-color: #fde8e8;
+  border-color: #8b0c10;
+}
+
+.ld-xo-online-lobby,
+.ld-xo-room-bar {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #e4d4b9;
+  background-color: #fbf5e8;
+}
+
+.ld-xo-lobby-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ld-xo-join-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-xo-input {
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1.5px solid #cdb692;
+  background-color: #ffffff;
+  color: #24190f;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ld-xo-code-input {
+  width: 145px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ld-xo-room-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+.ld-xo-code-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #8b0c10;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+}
+
+.ld-xo-players-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #4a3726;
+}
+
+.ld-xo-your-turn {
+  color: #166534;
+}
+
+.ld-xo-err {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.ld-xo-bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

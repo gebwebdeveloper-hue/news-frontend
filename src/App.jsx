@@ -135,7 +135,13 @@ function App() {
           refreshUser={() => fetchMe(token)}
         />
       ) : currentPage === 'games' ? (
-        <GamesSection langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
+        <GamesSection
+          langCode={langCode}
+          onBackHome={() => navigateTo('home', '#home')}
+          user={user}
+          token={token}
+          onOpenAuth={() => setAuthModalOpen(true)}
+        />
       ) : currentPage === 'know-writers' ? (
         <KnowWriters langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
       ) : (

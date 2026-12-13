@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import XoGame from './XoGame';
 import './gamesSection.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -9,6 +10,9 @@ const CONTENT = {
     sectionAria: 'খেলার আসর',
     headerTitle: 'খেলার আসর',
     headerTag: 'বুদ্ধি ও সাহিত্যের খেলা',
+    authTitle: 'খেলার জন্য লগইন প্রয়োজন',
+    authDesc: 'এই গেমগুলো খেলতে আপনার অ্যাকাউন্টে লগইন বা নিবন্ধন করুন।',
+    authBtn: 'লগইন / নিবন্ধন করুন',
     tabs: [
       { id: 'xo', label: 'X ও O (টিক-ট্যাক-টো)' },
       { id: 'crossword', label: 'বাংলা শব্দছক' },
@@ -18,11 +22,25 @@ const CONTENT = {
     xo: {
       title: 'X ও O খেলা',
       vsCpu: 'কম্পিউটারের সাথে',
-      twoPlayer: '২ জন খেলোয়াড়',
+      twoPlayer: '২ জন (একই ডিভাইসে)',
+      online: 'অনলাইন (২ জন)',
       turn: 'চাল:',
       winner: 'বিজয়ী:',
       draw: 'খেলা ড্র হয়েছে!',
       reset: 'নতুন খেলা',
+      yourName: 'আপনার নাম (ঐচ্ছিক)',
+      createRoom: 'নতুন রুম তৈরি করুন',
+      joinCodePlaceholder: 'রুম কোড লিখুন',
+      joinRoom: 'যোগ দিন',
+      roomCodeLabel: 'রুম কোড:',
+      copyCode: 'কোড কপি করুন',
+      copied: 'কপি হয়েছে!',
+      waitingOpponent: 'দ্বিতীয় খেলোয়াড়ের জন্য অপেক্ষা করা হচ্ছে...',
+      yourTurn: 'আপনার চাল',
+      opponentTurn: 'প্রতিপক্ষের চাল...',
+      youAre: 'আপনি:',
+      rematch: 'আবার খেলুন',
+      leaveRoom: 'রুম ছাড়ুন',
     },
     crossword: {
       title: 'বাংলা শব্দছক',
@@ -89,6 +107,9 @@ const CONTENT = {
     sectionAria: 'Play Games',
     headerTitle: 'Play Games',
     headerTag: 'Mind & Literary Puzzles',
+    authTitle: 'Sign In Required to Play',
+    authDesc: 'Please sign in or create an account to play games on Lekhak Darpan.',
+    authBtn: 'Sign In / Register',
     tabs: [
       { id: 'xo', label: 'X & O (Tic-Tac-Toe)' },
       { id: 'crossword', label: 'বাংলা শব্দছক (Crossword)' },
@@ -98,11 +119,25 @@ const CONTENT = {
     xo: {
       title: 'X & O Game',
       vsCpu: 'Vs Computer',
-      twoPlayer: '2 Players',
+      twoPlayer: '2 Players (Local)',
+      online: 'Online (2 Users)',
       turn: 'Turn:',
       winner: 'Winner:',
       draw: "It's a Draw!",
       reset: 'New Game',
+      yourName: 'Your Name (optional)',
+      createRoom: 'Create Room',
+      joinCodePlaceholder: 'Enter Room Code',
+      joinRoom: 'Join Room',
+      roomCodeLabel: 'Room Code:',
+      copyCode: 'Copy Code',
+      copied: 'Copied!',
+      waitingOpponent: 'Waiting for 2nd player to join...',
+      yourTurn: 'Your Turn',
+      opponentTurn: "Opponent's Turn...",
+      youAre: 'You are:',
+      rematch: 'Rematch',
+      leaveRoom: 'Leave Room',
     },
     crossword: {
       title: 'Bengali Crossword (বাংলা শব্দছক)',
@@ -166,26 +201,6 @@ const CONTENT = {
   },
 };
 
-const XO_WIN_LINES = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
-];
-
-function getXoWinner(board) {
-  for (const [a, b, c] of XO_WIN_LINES) {
-    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-      return { winner: board[a], line: [a, b, c] };
-    }
-  }
-  return null;
-}
-
 const CROSSWORD_SOLUTION = [
   ['ক', 'ল', 'ম'],
   ['থ', null, 'গ'],
@@ -233,127 +248,6 @@ function GamepadIcon() {
       <circle cx="15.5" cy="11" r="0.8" fill="currentColor" />
       <circle cx="17.5" cy="13" r="0.8" fill="currentColor" />
     </svg>
-  );
-}
-
-function XoGame({ labels }) {
-  const [board, setBoard] = useState(Array(9).fill(null));
-  const [xIsNext, setXIsNext] = useState(true);
-  const [vsCpu, setVsCpu] = useState(true);
-
-  const winInfo = getXoWinner(board);
-  const isDraw = !winInfo && board.every(Boolean);
-
-  function pickCpuMove(nextBoard) {
-    const empty = nextBoard
-      .map((v, i) => (v === null ? i : -1))
-      .filter((i) => i !== -1);
-    if (empty.length === 0) return null;
-    for (const idx of empty) {
-      const test = [...nextBoard];
-      test[idx] = 'O';
-      if (getXoWinner(test)) return idx;
-    }
-    for (const idx of empty) {
-      const test = [...nextBoard];
-      test[idx] = 'X';
-      if (getXoWinner(test)) return idx;
-    }
-    if (nextBoard[4] === null) return 4;
-    return empty[Math.floor(Math.random() * empty.length)];
-  }
-
-  function handleCellClick(index) {
-    if (board[index] || winInfo || isDraw) return;
-    const next = [...board];
-    next[index] = xIsNext ? 'X' : 'O';
-
-    if (vsCpu && xIsNext) {
-      const afterPlayerWin = getXoWinner(next);
-      if (!afterPlayerWin && next.some((c) => c === null)) {
-        const cpuIdx = pickCpuMove(next);
-        if (cpuIdx !== null) {
-          next[cpuIdx] = 'O';
-        }
-        setBoard(next);
-        setXIsNext(true);
-        return;
-      }
-    }
-
-    setBoard(next);
-    setXIsNext(!xIsNext);
-  }
-
-  function resetGame() {
-    setBoard(Array(9).fill(null));
-    setXIsNext(true);
-  }
-
-  return (
-    <div className="ld-game-panel">
-      <div className="ld-game-top">
-        <h3 className="ld-game-title">{labels.title}</h3>
-        <div className="ld-game-mode-group">
-          <button
-            type="button"
-            className={`ld-game-pill ${vsCpu ? 'is-active' : ''}`}
-            onClick={() => {
-              setVsCpu(true);
-              resetGame();
-            }}
-          >
-            {labels.vsCpu}
-          </button>
-          <button
-            type="button"
-            className={`ld-game-pill ${!vsCpu ? 'is-active' : ''}`}
-            onClick={() => {
-              setVsCpu(false);
-              resetGame();
-            }}
-          >
-            {labels.twoPlayer}
-          </button>
-        </div>
-      </div>
-
-      <div className="ld-xo-status">
-        {winInfo ? (
-          <span>
-            {labels.winner} <strong>{winInfo.winner}</strong>
-          </span>
-        ) : isDraw ? (
-          <strong>{labels.draw}</strong>
-        ) : (
-          <span>
-            {labels.turn} <strong>{xIsNext ? 'X' : 'O'}</strong>
-          </span>
-        )}
-      </div>
-
-      <div className="ld-xo-board" role="grid" aria-label={labels.title}>
-        {board.map((cell, idx) => {
-          const isWinCell = winInfo?.line.includes(idx);
-          return (
-            <button
-              key={idx}
-              type="button"
-              className={`ld-xo-cell ${cell === 'X' ? 'is-x' : cell === 'O' ? 'is-o' : ''} ${
-                isWinCell ? 'is-win' : ''
-              }`}
-              onClick={() => handleCellClick(idx)}
-            >
-              {cell}
-            </button>
-          );
-        })}
-      </div>
-
-      <button type="button" className="ld-game-btn" onClick={resetGame}>
-        {labels.reset}
-      </button>
-    </div>
   );
 }
 
@@ -667,7 +561,13 @@ function QuizGame({ labels }) {
   );
 }
 
-export default function GamesSection({ langCode = 'bn', onBackHome }) {
+export default function GamesSection({
+  langCode = 'bn',
+  onBackHome,
+  user = null,
+  token = '',
+  onOpenAuth,
+}) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [activeTab, setActiveTab] = useState('xo');
   const [enabledGames, setEnabledGames] = useState(null);
@@ -742,31 +642,43 @@ export default function GamesSection({ langCode = 'bn', onBackHome }) {
           </header>
 
           <div className="ld-games-body">
-            <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
-              {visibleTabs.map((tab, idx) => {
-                const num =
-                  langCode === 'bn'
-                    ? String(idx + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
-                    : String(idx + 1);
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={currentTab === tab.id}
-                    className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
-                    onClick={() => setActiveTab(tab.id)}
-                  >
-                    {`${num}. ${tab.label}`}
-                  </button>
-                );
-              })}
-            </div>
+            {!user ? (
+              <div className="ld-games-auth-gate">
+                <h3>{t.authTitle}</h3>
+                <p>{t.authDesc}</p>
+                <button type="button" className="ld-game-btn" onClick={onOpenAuth}>
+                  {t.authBtn}
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="ld-games-tabs" role="tablist" aria-label={t.headerTitle}>
+                  {visibleTabs.map((tab, idx) => {
+                    const num =
+                      langCode === 'bn'
+                        ? String(idx + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+                        : String(idx + 1);
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={currentTab === tab.id}
+                        className={`ld-games-tab ${currentTab === tab.id ? 'is-active' : ''}`}
+                        onClick={() => setActiveTab(tab.id)}
+                      >
+                        {`${num}. ${tab.label}`}
+                      </button>
+                    );
+                  })}
+                </div>
 
-            {currentTab === 'xo' && <XoGame labels={t.xo} />}
-            {currentTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
-            {currentTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
-            {currentTab === 'quiz' && <QuizGame labels={quizLabels} />}
+                {currentTab === 'xo' && <XoGame labels={t.xo} user={user} token={token} />}
+                {currentTab === 'crossword' && <CrosswordGame labels={t.crossword} />}
+                {currentTab === 'sudoku' && <SudokuGame labels={t.sudoku} />}
+                {currentTab === 'quiz' && <QuizGame labels={quizLabels} />}
+              </>
+            )}
           </div>
         </div>
       </div>

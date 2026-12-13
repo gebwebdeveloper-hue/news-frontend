@@ -88,6 +88,32 @@
   gap: 18px;
 }
 
+.ld-games-auth-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 36px 20px;
+  border-radius: 10px;
+  border: 1px dashed #c7a977;
+  background-color: #fffaf0;
+}
+
+.ld-games-auth-gate h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #8b0c10;
+}
+
+.ld-games-auth-gate p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #4a3726;
+}
+
 .ld-games-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -260,50 +286,6 @@
 
 .ld-game-msg.is-err {
   color: #b91c1c;
-}
-
-/* X & O */
-.ld-xo-status {
-  font-size: 15px;
-  color: #24190f;
-}
-
-.ld-xo-board {
-  display: grid;
-  grid-template-columns: repeat(3, 78px);
-  gap: 8px;
-}
-
-.ld-xo-cell {
-  width: 78px;
-  height: 78px;
-  border-radius: 10px;
-  border: 1.5px solid #cdb692;
-  background-color: #fffdf8;
-  font-size: 30px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.15s, transform 0.12s;
-}
-
-.ld-xo-cell:hover {
-  background-color: #f7ebd3;
-}
-
-.ld-xo-cell.is-x {
-  color: #8b0c10;
-}
-
-.ld-xo-cell.is-o {
-  color: #1d4ed8;
-}
-
-.ld-xo-cell.is-win {
-  background-color: #fde8e8;
-  border-color: #8b0c10;
 }
 
 /* Crossword */
