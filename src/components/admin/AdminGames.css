@@ -236,3 +236,30 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
+
+.ld-adm-ai-modal {
+  max-width: 720px;
+}
+
+.ld-adm-ai-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ld-adm-ai-results {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e4d8c4;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ld-adm-ai-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}

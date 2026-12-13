@@ -35,9 +35,19 @@ export default function AdminGames({ adminToken }) {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(-1);
+  const [editingAiIndex, setEditingAiIndex] = useState(-1);
   const [draft, setDraft] = useState(createEmptyQuestion);
   const [modalLang, setModalLang] = useState('en');
   const [modalError, setModalError] = useState('');
+
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aiStage, setAiStage] = useState(2);
+  const [aiCount, setAiCount] = useState(5);
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiResults, setAiResults] = useState([]);
+  const [aiPreviewLang, setAiPreviewLang] = useState('en');
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +120,7 @@ export default function AdminGames({ adminToken }) {
 
   const openAddModal = () => {
     setEditingIndex(-1);
+    setEditingAiIndex(-1);
     setDraft(createEmptyQuestion());
     setModalLang('en');
     setModalError('');
@@ -119,6 +130,7 @@ export default function AdminGames({ adminToken }) {
   const openEditModal = (idx) => {
     const item = questions[idx];
     setEditingIndex(idx);
+    setEditingAiIndex(-1);
     setDraft({
       id: item.id || `q_${idx}`,
       stage: Number(item.stage) || 1,
@@ -136,6 +148,81 @@ export default function AdminGames({ adminToken }) {
     setModalLang(viewLang);
     setModalError('');
     setModalOpen(true);
+  };
+
+  const openEditAiModal = (idx) => {
+    const item = aiResults[idx];
+    if (!item) return;
+    setEditingIndex(-1);
+    setEditingAiIndex(idx);
+    setDraft({
+      id: item.id || `q_ai_${idx}`,
+      stage: Number(item.stage) || aiStage,
+      en: {
+        q: item.en?.q || '',
+        options: [0, 1, 2, 3].map((i) => item.en?.options?.[i] || ''),
+        answer: Number(item.en?.answer ?? 0),
+      },
+      bn: {
+        q: item.bn?.q || '',
+        options: [0, 1, 2, 3].map((i) => item.bn?.options?.[i] || ''),
+        answer: Number(item.bn?.answer ?? 0),
+      },
+    });
+    setModalLang(aiPreviewLang);
+    setModalError('');
+    setModalOpen(true);
+  };
+
+  const openAiGenerator = () => {
+    setAiError('');
+    setAiResults([]);
+    setAiPreviewLang(viewLang);
+    setAiModalOpen(true);
+  };
+
+  const handleGenerateWithAi = async (e) => {
+    e.preventDefault();
+    setAiLoading(true);
+    setAiError('');
+    try {
+      const res = await fetch(`${API_BASE}/api/games/admin/generate-quiz`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          stage: aiStage,
+          count: aiCount,
+          topic: aiTopic,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to generate questions');
+      setAiResults(Array.isArray(json.questions) ? json.questions : []);
+    } catch (err) {
+      setAiError(err.message);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleRemoveAiResult = (idx) => {
+    setAiResults((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSaveAiResults = async () => {
+    if (aiResults.length === 0) return;
+    const nextQuestions = [...questions, ...aiResults];
+    setQuestions(nextQuestions);
+    setAiModalOpen(false);
+    setAiResults([]);
+    await persistGames(
+      enabledGames,
+      nextQuestions,
+      `Added ${aiResults.length} AI-generated question${aiResults.length > 1 ? 's' : ''} to Stage ${aiStage}.`
+    );
   };
 
   const updateDraftField = (field, value) => {
@@ -189,6 +276,13 @@ export default function AdminGames({ adminToken }) {
             answer: draft.en.answer,
           },
     };
+
+    if (editingAiIndex >= 0) {
+      setAiResults((prev) => prev.map((q, i) => (i === editingAiIndex ? normalized : q)));
+      setEditingAiIndex(-1);
+      setModalOpen(false);
+      return;
+    }
 
     const nextQuestions =
       editingIndex >= 0
@@ -294,6 +388,10 @@ export default function AdminGames({ adminToken }) {
               </button>
             </div>
 
+            <button type="button" className="ld-adm-btn-secondary" onClick={openAiGenerator}>
+              ✨ Generate with AI
+            </button>
+
             <button type="button" className="ld-adm-btn-primary" onClick={openAddModal}>
               + Add Question
             </button>
@@ -352,6 +450,218 @@ export default function AdminGames({ adminToken }) {
         )}
       </div>
 
+      {aiModalOpen && (
+        <div
+          className="ld-adm-modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !aiLoading) setAiModalOpen(false);
+          }}
+        >
+          <div
+            className="ld-adm-quiz-modal ld-adm-ai-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ld-ai-quiz-modal-title"
+          >
+            <div className="ld-adm-modal-head">
+              <div>
+                <h3 id="ld-ai-quiz-modal-title">✨ Generate Literature Quiz with AI</h3>
+                <p className="ld-adm-card-sub">
+                  Auto-generate bilingual (English &amp; বাংলা) literature questions and edit them before saving.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ld-adm-modal-close"
+                aria-label="Close"
+                disabled={aiLoading}
+                onClick={() => setAiModalOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleGenerateWithAi} className="ld-adm-quiz-form">
+              <div className="ld-adm-field">
+                <span>Target Stage (1 – 5)</span>
+                <div
+                  className="ld-adm-filter-pills ld-adm-stage-pills"
+                  role="radiogroup"
+                  aria-label="AI target stage"
+                >
+                  {[1, 2, 3, 4, 5].map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      className={`ld-adm-filter-pill ${aiStage === st ? 'is-selected' : ''}`}
+                      onClick={() => setAiStage(st)}
+                    >
+                      Stage {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="ld-adm-field">
+                <span>Number of Questions</span>
+                <div className="ld-adm-filter-pills" role="radiogroup" aria-label="Question count">
+                  {[3, 5, 8, 10].map((cnt) => (
+                    <button
+                      key={cnt}
+                      type="button"
+                      className={`ld-adm-filter-pill ${aiCount === cnt ? 'is-selected' : ''}`}
+                      onClick={() => setAiCount(cnt)}
+                    >
+                      {cnt} Questions
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="ld-adm-field">
+                <span>Topic / Literary Focus (optional)</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Rabindranath Tagore, Bengali poetry, Tripura heritage..."
+                  value={aiTopic}
+                  onChange={(e) => setAiTopic(e.target.value)}
+                />
+              </label>
+
+              <div className="ld-adm-ai-presets">
+                {[
+                  'Bengali Literature',
+                  'Tagore & Nazrul',
+                  'Tripura Heritage & Writers',
+                  'Indian & World Classics',
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={`ld-adm-filter-pill ${aiTopic === preset ? 'is-selected' : ''}`}
+                    onClick={() => setAiTopic(preset)}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+
+              {aiError && <p className="ld-adm-alert is-error">{aiError}</p>}
+
+              <div className="ld-adm-modal-actions">
+                <button
+                  type="button"
+                  className="ld-adm-btn-secondary"
+                  disabled={aiLoading}
+                  onClick={() => setAiModalOpen(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="ld-adm-btn-primary" disabled={aiLoading}>
+                  {aiLoading && <span className="ld-adm-spinner" aria-hidden="true" />}
+                  <span>
+                    {aiLoading
+                      ? 'Generating...'
+                      : aiResults.length > 0
+                        ? 'Regenerate'
+                        : 'Generate Questions'}
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            {aiResults.length > 0 && (
+              <div className="ld-adm-ai-results">
+                <div className="ld-adm-ai-results-head">
+                  <strong>Generated Preview ({aiResults.length})</strong>
+                  <div className="ld-adm-filter-pills" role="tablist" aria-label="AI preview language">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={aiPreviewLang === 'en'}
+                      className={`ld-adm-filter-pill ${aiPreviewLang === 'en' ? 'is-selected' : ''}`}
+                      onClick={() => setAiPreviewLang('en')}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={aiPreviewLang === 'bn'}
+                      className={`ld-adm-filter-pill ${aiPreviewLang === 'bn' ? 'is-selected' : ''}`}
+                      onClick={() => setAiPreviewLang('bn')}
+                    >
+                      বাংলা
+                    </button>
+                  </div>
+                </div>
+
+                <div className="ld-adm-quiz-list">
+                  {aiResults.map((item, idx) => {
+                    const loc = item[aiPreviewLang] || item.en || {};
+                    const opts = loc.options || [];
+                    return (
+                      <div key={item.id || idx} className="ld-adm-quiz-item">
+                        <div className="ld-adm-quiz-item-head">
+                          <span className="ld-adm-quiz-num">AI #{idx + 1}</span>
+                          <span className="ld-adm-quiz-num">Stage {Number(item.stage) || aiStage}</span>
+                          <strong className="ld-adm-quiz-q">{loc.q}</strong>
+                          <div className="ld-adm-action-group">
+                            <button
+                              type="button"
+                              className="ld-adm-edit-btn"
+                              onClick={() => openEditAiModal(idx)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="ld-adm-del-btn"
+                              onClick={() => handleRemoveAiResult(idx)}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                        <div className="ld-adm-quiz-opts">
+                          {opts.map((opt, oIdx) => (
+                            <div
+                              key={oIdx}
+                              className={`ld-adm-quiz-opt ${Number(loc.answer) === oIdx ? 'is-correct' : ''}`}
+                            >
+                              <span className="ld-adm-quiz-opt-idx">
+                                {String.fromCharCode(65 + oIdx)}.
+                              </span>
+                              <span>{opt}</span>
+                              {Number(loc.answer) === oIdx && (
+                                <span className="ld-adm-quiz-correct-tag">✓ Correct</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="ld-adm-modal-actions">
+                  <button
+                    type="button"
+                    className="ld-adm-btn-primary"
+                    disabled={saving}
+                    onClick={handleSaveAiResults}
+                  >
+                    {saving && <span className="ld-adm-spinner" aria-hidden="true" />}
+                    <span>Save {aiResults.length} Question{aiResults.length > 1 ? 's' : ''} to Quiz</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {modalOpen && (
         <div
           className="ld-adm-modal-backdrop"
@@ -369,7 +679,11 @@ export default function AdminGames({ adminToken }) {
             <div className="ld-adm-modal-head">
               <div>
                 <h3 id="ld-quiz-modal-title">
-                  {editingIndex >= 0 ? `Edit Question ${editingIndex + 1}` : 'Add New Quiz Question'}
+                  {editingAiIndex >= 0
+                    ? `Edit Generated Question ${editingAiIndex + 1}`
+                    : editingIndex >= 0
+                      ? `Edit Question ${editingIndex + 1}`
+                      : 'Add New Quiz Question'}
                 </h3>
                 <p className="ld-adm-card-sub">
                   Enter the question, 4 options, and select the correct answer.
@@ -479,7 +793,13 @@ export default function AdminGames({ adminToken }) {
                 </button>
                 <button type="submit" className="ld-adm-btn-primary" disabled={saving}>
                   {saving && <span className="ld-adm-spinner" aria-hidden="true" />}
-                  <span>{editingIndex >= 0 ? 'Save Question' : 'Add Question'}</span>
+                  <span>
+                    {editingAiIndex >= 0
+                      ? 'Apply Changes'
+                      : editingIndex >= 0
+                        ? 'Save Question'
+                        : 'Add Question'}
+                  </span>
                 </button>
               </div>
             </form>
