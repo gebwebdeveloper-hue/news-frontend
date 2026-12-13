@@ -36,7 +36,7 @@ function getXoPlayerId() {
 export default function XoGame({ labels, user = null, token = '' }) {
   const [board, setBoard] = useState(Array(9).fill(null));
   const [xIsNext, setXIsNext] = useState(true);
-  const [gameMode, setGameMode] = useState('cpu'); // 'cpu' | 'local' | 'online'
+  const [gameMode, setGameMode] = useState(null); // null | 'cpu' | 'local' | 'online'
 
   const [playerId] = useState(getXoPlayerId);
   const [joinCode, setJoinCode] = useState('');
@@ -257,39 +257,80 @@ export default function XoGame({ labels, user = null, token = '' }) {
     <div className="ld-game-panel">
       <div className="ld-game-top">
         <h3 className="ld-game-title">{labels.title}</h3>
-        <div className="ld-game-mode-group">
-          <button
-            type="button"
-            className={`ld-game-pill ${gameMode === 'cpu' ? 'is-active' : ''}`}
-            onClick={() => {
-              setGameMode('cpu');
-              resetGame();
-            }}
-          >
-            {labels.vsCpu}
-          </button>
-          <button
-            type="button"
-            className={`ld-game-pill ${gameMode === 'local' ? 'is-active' : ''}`}
-            onClick={() => {
-              setGameMode('local');
-              resetGame();
-            }}
-          >
-            {labels.twoPlayer}
-          </button>
-          <button
-            type="button"
-            className={`ld-game-pill ${gameMode === 'online' ? 'is-active' : ''}`}
-            onClick={() => {
-              setGameMode('online');
-              setOnlineError('');
-            }}
-          >
-            {labels.online}
-          </button>
-        </div>
+        {gameMode && (
+          <div className="ld-game-mode-group">
+            <button
+              type="button"
+              className={`ld-game-pill ${gameMode === 'cpu' ? 'is-active' : ''}`}
+              onClick={() => {
+                setGameMode('cpu');
+                resetGame();
+              }}
+            >
+              {labels.vsCpu}
+            </button>
+            <button
+              type="button"
+              className={`ld-game-pill ${gameMode === 'local' ? 'is-active' : ''}`}
+              onClick={() => {
+                setGameMode('local');
+                resetGame();
+              }}
+            >
+              {labels.twoPlayer}
+            </button>
+            <button
+              type="button"
+              className={`ld-game-pill ${gameMode === 'online' ? 'is-active' : ''}`}
+              onClick={() => {
+                setGameMode('online');
+                setOnlineError('');
+              }}
+            >
+              {labels.online}
+            </button>
+          </div>
+        )}
       </div>
+
+      {!gameMode && (
+        <div className="ld-xo-mode-prompt">
+          <h4>{labels.chooseModeTitle}</h4>
+          <p>{labels.chooseModeSub}</p>
+          <div className="ld-xo-mode-cards">
+            <button
+              type="button"
+              className="ld-game-btn"
+              onClick={() => {
+                setGameMode('cpu');
+                resetGame();
+              }}
+            >
+              {labels.singlePlay}
+            </button>
+            <button
+              type="button"
+              className="ld-game-btn is-secondary"
+              onClick={() => {
+                setGameMode('local');
+                resetGame();
+              }}
+            >
+              {labels.duoLocal}
+            </button>
+            <button
+              type="button"
+              className="ld-game-btn is-secondary"
+              onClick={() => {
+                setGameMode('online');
+                setOnlineError('');
+              }}
+            >
+              {labels.duoOnline}
+            </button>
+          </div>
+        </div>
+      )}
 
       {isOnline && !onlineMatch && (
         <div className="ld-xo-online-lobby">
@@ -341,7 +382,7 @@ export default function XoGame({ labels, user = null, token = '' }) {
         </div>
       )}
 
-      {(!isOnline || onlineMatch) && (
+      {gameMode && (!isOnline || onlineMatch) && (
         <>
           <div className="ld-xo-status">
             {isOnline && onlineMatch?.status === 'waiting' ? (
