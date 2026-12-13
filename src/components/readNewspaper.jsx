@@ -459,15 +459,17 @@ export default function ReadNewspaper({
   onOpenAuth,
   onLogout,
   refreshUser,
+  initialDate = '',
 }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const months = MONTH_NAMES[langCode] || MONTH_NAMES.bn;
   const today = useMemo(() => new Date(), []);
 
   const [editions, setEditions] = useState([]);
+  const [calendarReady, setCalendarReady] = useState(false);
   const [selectedYear, setSelectedYear] = useState(() => String(new Date().getFullYear()));
   const [selectedMonth, setSelectedMonth] = useState(() => String(new Date().getMonth() + 1));
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDate] = useState('');
   const [paperState, setPaperState] = useState({ loading: false, data: null, notFound: false, error: '' });
   const [backendOffline, setBackendOffline] = useState(false);
   const [pendingPlan, setPendingPlan] = useState(null);
@@ -489,16 +491,25 @@ export default function ReadNewspaper({
       setEditions(list);
 
       if (list.length > 0) {
-        const latest = list[0];
-        setSelectedYear(String(latest.year));
-        setSelectedMonth(String(latest.month));
-        setSelectedDate(latest.date);
+        const preferred = initialDate ? list.find((e) => e.date === initialDate) : null;
+        const target = preferred || list[0];
+        setSelectedYear(String(target.year));
+        setSelectedMonth(String(target.month));
+        setSelectedDate(target.date);
+      } else {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        setSelectedDate(`${y}-${m}-${d}`);
       }
+      setCalendarReady(true);
     } catch (err) {
       setBackendOffline(true);
+      setCalendarReady(true);
       setPaperState({ loading: false, data: null, notFound: false, error: err.message });
     }
-  }, []);
+  }, [initialDate]);
 
   const fetchEdition = useCallback(async (date, authToken) => {
     if (!date) return;
@@ -519,25 +530,28 @@ export default function ReadNewspaper({
       if (isNetworkErr) setBackendOffline(true);
       setPaperState({ loading: false, data: null, notFound: false, error: err.message });
     }
-  }, []);
+  }, [initialDate]);
 
   useEffect(() => {
     fetchCalendar();
   }, [fetchCalendar]);
-
-  useEffect(() => {
-    if (selectedDate) {
-      setShowPaywall(false);
-      setShowPdfViewer(false);
-      fetchEdition(selectedDate, token);
-    }
-  }, [selectedDate, token, fetchEdition]);
 
   const editionMap = useMemo(() => {
     const map = new Map();
     editions.forEach((e) => map.set(e.date, e));
     return map;
   }, [editions]);
+
+  useEffect(() => {
+    if (!calendarReady || !selectedDate) return;
+    setShowPaywall(false);
+    setShowPdfViewer(false);
+    if (!editionMap.has(selectedDate)) {
+      setPaperState({ loading: false, data: null, notFound: true, error: '' });
+      return;
+    }
+    fetchEdition(selectedDate, token);
+  }, [calendarReady, selectedDate, token, editionMap, fetchEdition]);
 
   const availableYears = useMemo(() => {
     const currentY = today.getFullYear();

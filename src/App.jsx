@@ -7,6 +7,7 @@ import AdBannerSection from './components/adBannerSection';
 import AdvertiseSection from './components/advertiseSection';
 import GamesSection from './components/gamesSection';
 import KnowWriters from './components/knowWriters';
+import SubscriptionPage from './components/SubscriptionPage';
 import AdminPanel from './components/AdminPanel';
 import AuthModal from './components/AuthModal';
 import Footer from './components/footer';
@@ -19,6 +20,7 @@ function getPageFromHash() {
   if (window.location.hash === '#read-newspaper') return 'read-newspaper';
   if (window.location.hash === '#games') return 'games';
   if (window.location.hash === '#know-writers') return 'know-writers';
+  if (window.location.hash === '#subscription') return 'subscription';
   return 'home';
 }
 
@@ -29,6 +31,7 @@ function App() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [user, setUser] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [selectedEditionDate, setSelectedEditionDate] = useState('');
 
   const fetchMe = useCallback(async (authToken) => {
     if (!authToken) {
@@ -73,7 +76,12 @@ function App() {
     if (page === 'admin') {
       window.history.pushState({}, '', '/admin');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (page === 'read-newspaper' || page === 'games' || page === 'know-writers') {
+    } else if (
+      page === 'read-newspaper' ||
+      page === 'games' ||
+      page === 'know-writers' ||
+      page === 'subscription'
+    ) {
       if (window.location.pathname !== '/') {
         window.history.pushState({}, '', `/${hash || `#${page}`}`);
       } else {
@@ -133,6 +141,7 @@ function App() {
           onOpenAuth={() => setAuthModalOpen(true)}
           onLogout={handleLogout}
           refreshUser={() => fetchMe(token)}
+          initialDate={selectedEditionDate}
         />
       ) : currentPage === 'games' ? (
         <GamesSection
@@ -144,6 +153,20 @@ function App() {
         />
       ) : currentPage === 'know-writers' ? (
         <KnowWriters langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
+      ) : currentPage === 'subscription' ? (
+        <SubscriptionPage
+          langCode={langCode}
+          onBackHome={() => navigateTo('home', '#home')}
+          onNavigateRead={() => navigateTo('read-newspaper', '#read-newspaper')}
+          onOpenEdition={(date) => {
+            setSelectedEditionDate(date);
+            navigateTo('read-newspaper', '#read-newspaper');
+          }}
+          user={user}
+          token={token}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          refreshUser={() => fetchMe(token)}
+        />
       ) : (
         <>
           <DiscussionCenter langCode={langCode} />

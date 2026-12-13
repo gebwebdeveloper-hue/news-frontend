@@ -7,6 +7,7 @@ import AdminManageHome from './admin/AdminManageHome';
 import AdminGames from './admin/AdminGames';
 import AdminAdvertise from './admin/AdminAdvertise';
 import AdminWriters from './admin/AdminWriters';
+import AdminSubscription from './admin/AdminSubscription';
 import './AdminPanel.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { id: 'games', label: 'Games', subtitle: 'Manage active games & quiz questions' },
   { id: 'readers', label: 'Readers', subtitle: 'Registered users & subscriptions' },
   { id: 'purchases', label: 'Purchases', subtitle: 'Paid orders & revenue' },
+  { id: 'subscription', label: 'Subscription', subtitle: 'Manage newspaper covers & latest banner' },
   { id: 'advertise', label: 'Advertise', subtitle: 'Advertising inquiries & status' },
   { id: 'writers', label: 'Writers', subtitle: 'Add, edit, or remove featured writers' },
 ];
@@ -483,6 +485,8 @@ export default function AdminPanel({ onBackHome }) {
               onRefresh={() => loadOverview(adminToken)}
             />
           )}
+
+          {activeTab === 'subscription' && <AdminSubscription adminToken={adminToken} />}
 
           {activeTab === 'writers' && <AdminWriters adminToken={adminToken} />}
         </main>

@@ -1,0 +1,156 @@
+.ld-admin-sub-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ld-admin-sub-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.ld-admin-sub-msg.is-err {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.ld-admin-sub-msg.is-ok {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.ld-admin-banner-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ld-admin-banner-preview {
+  min-height: 150px;
+  padding: 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2a0d0f 0%, #5c1014 55%, #181010 100%);
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ld-admin-banner-tag {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background-color: #e50914;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ld-admin-banner-preview strong {
+  font-size: 20px;
+}
+
+.ld-admin-banner-preview small {
+  color: #e6d8c8;
+  font-size: 12.5px;
+}
+
+.ld-admin-banner-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ld-admin-sub-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ld-admin-covers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ld-admin-cover-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e5d8c3;
+  background-color: #fffdf8;
+}
+
+.ld-admin-cover-thumb {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #6b070a 0%, #2d1112 65%, #161111 100%);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffdca8;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ld-admin-cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ld-admin-cover-meta strong {
+  font-size: 14px;
+  color: #2c1e12;
+}
+
+.ld-admin-cover-meta span {
+  font-size: 12.5px;
+  color: #7b634b;
+}
+
+.ld-admin-file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.ld-admin-file-label input[type='file'] {
+  display: none;
+}
+
+.ld-admin-file-label .ld-adm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ld-admin-file-name {
+  font-size: 12.5px;
+  color: #6b523b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.ld-admin-file-label.is-compact .ld-admin-file-name {
+  max-width: 110px;
+}

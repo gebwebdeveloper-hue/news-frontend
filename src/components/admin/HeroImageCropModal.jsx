@@ -15,6 +15,20 @@ const PRESETS = {
     ratioLabel: '8:9 portrait (mobile)',
     title: 'Upload & Crop Mobile Hero Background',
   },
+  banner: {
+    width: 1200,
+    height: 360,
+    label: '1200 × 360 px',
+    ratioLabel: '10:3 landscape (billboard)',
+    title: 'Upload & Crop Latest Newspaper Banner',
+  },
+  cover: {
+    width: 600,
+    height: 800,
+    label: '600 × 800 px',
+    ratioLabel: '3:4 portrait (cover)',
+    title: 'Upload & Crop Newspaper Cover Page',
+  },
 };
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -22,6 +36,7 @@ const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 export default function HeroImageCropModal({
   isOpen,
   variant = 'desktop',
+  acceptVideo = true,
   onClose,
   onApply,
   previewSlide,
@@ -66,9 +81,13 @@ export default function HeroImageCropModal({
     if (!file) return;
     setError('');
     const isImage = file.type.startsWith('image/');
-    const isVideo = file.type.startsWith('video/');
+    const isVideo = acceptVideo && file.type.startsWith('video/');
     if (!isImage && !isVideo) {
-      setError('Please select a valid image (JPG, PNG, WebP) or video (MP4, WebM) file.');
+      setError(
+        acceptVideo
+          ? 'Please select a valid image (JPG, PNG, WebP) or video (MP4, WebM) file.'
+          : 'Please select a valid image (JPG, PNG, WebP) file.'
+      );
       return;
     }
     if (isVideo && file.size > MAX_VIDEO_BYTES) {
@@ -244,10 +263,18 @@ export default function HeroImageCropModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*"
+              accept={acceptVideo ? 'image/*,video/*' : 'image/*'}
               onChange={handleFileChange}
             />
-            <span>{sourceFile ? 'Choose Different Media' : 'Select Image or Video'}</span>
+            <span>
+              {sourceFile
+                ? acceptVideo
+                  ? 'Choose Different Media'
+                  : 'Choose Different Image'
+                : acceptVideo
+                ? 'Select Image or Video'
+                : 'Select Image'}
+            </span>
           </label>
 
           {sourceFile && (
@@ -264,7 +291,8 @@ export default function HeroImageCropModal({
 
         {!sourceUrl ? (
           <div
-            className={`ld-adm-crop-empty ${variant === 'mobile' ? 'is-mobile' : ''}`}
+            className={`ld-adm-crop-empty ${TARGET_HEIGHT > TARGET_WIDTH ? 'is-mobile' : ''}`}
+            style={{ aspectRatio: `${TARGET_WIDTH} / ${TARGET_HEIGHT}` }}
             onClick={() => fileInputRef.current?.click()}
             role="button"
             tabIndex={0}
@@ -272,16 +300,19 @@ export default function HeroImageCropModal({
               if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
             }}
           >
-            <strong>Click to select an image or video</strong>
+            <strong>{acceptVideo ? 'Click to select an image or video' : 'Click to select an image'}</strong>
             <span>
-              Images (JPG, PNG, WebP) crop to {preset.label} (&lt; 5 MB) &middot; Videos (MP4, WebM) up to 100 MB
+              {acceptVideo
+                ? `Images (JPG, PNG, WebP) crop to ${preset.label} (< 5 MB) · Videos (MP4, WebM) up to 100 MB`
+                : `Images (JPG, PNG, WebP) crop to ${preset.label} (${preset.ratioLabel}, < 5 MB)`}
             </span>
           </div>
         ) : (
           <>
             <div
               ref={frameRef}
-              className={`ld-adm-crop-stage ${variant === 'mobile' ? 'is-mobile' : ''}`}
+              className={`ld-adm-crop-stage ${TARGET_HEIGHT > TARGET_WIDTH ? 'is-mobile' : ''}`}
+              style={{ aspectRatio: `${TARGET_WIDTH} / ${TARGET_HEIGHT}` }}
               onPointerDown={mediaType === 'image' ? handlePointerDown : undefined}
               onPointerMove={mediaType === 'image' ? handlePointerMove : undefined}
               onPointerUp={mediaType === 'image' ? handlePointerUp : undefined}
@@ -346,14 +377,16 @@ export default function HeroImageCropModal({
                 </label>
               )}
 
-              <label className="ld-adm-crop-toggle">
-                <input
-                  type="checkbox"
-                  checked={showOverlay}
-                  onChange={(e) => setShowOverlay(e.target.checked)}
-                />
-                <span>Preview Home Page Text</span>
-              </label>
+              {previewSlide && (
+                <label className="ld-adm-crop-toggle">
+                  <input
+                    type="checkbox"
+                    checked={showOverlay}
+                    onChange={(e) => setShowOverlay(e.target.checked)}
+                  />
+                  <span>Preview Home Page Text</span>
+                </label>
+              )}
             </div>
           </>
         )}
