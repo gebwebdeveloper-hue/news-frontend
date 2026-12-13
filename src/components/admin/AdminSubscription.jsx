@@ -12,10 +12,15 @@ export default function AdminSubscription({ adminToken }) {
   const [bannerPreviewUrl, setBannerPreviewUrl] = useState('');
   const [bannerBusy, setBannerBusy] = useState(false);
 
+  const [latestBannerMobileUrl, setLatestBannerMobileUrl] = useState('');
+  const [bannerMobileFile, setBannerMobileFile] = useState(null);
+  const [bannerMobilePreviewUrl, setBannerMobilePreviewUrl] = useState('');
+  const [bannerMobileBusy, setBannerMobileBusy] = useState(false);
+
   const [coverFiles, setCoverFiles] = useState({});
   const [coverPreviewUrls, setCoverPreviewUrls] = useState({});
   const [coverBusyDate, setCoverBusyDate] = useState('');
-  const [cropTarget, setCropTarget] = useState(null); // null | 'banner' | <date>
+  const [cropTarget, setCropTarget] = useState(null); // null | 'banner' | 'bannerMobile' | <date>
   const [status, setStatus] = useState({ message: '', error: '' });
 
   const loadSubscriptionMedia = useCallback(async () => {
@@ -26,6 +31,7 @@ export default function AdminSubscription({ adminToken }) {
       if (!res.ok) throw new Error(json.error || 'Failed to load subscription media');
       setEditions(Array.isArray(json.editions) ? json.editions : []);
       setLatestBannerUrl(json.latestBannerImageUrl || '');
+      setLatestBannerMobileUrl(json.latestBannerMobileImageUrl || '');
     } catch (err) {
       setStatus({ message: '', error: err.message });
     } finally {
@@ -48,6 +54,16 @@ export default function AdminSubscription({ adminToken }) {
   }, [bannerFile]);
 
   useEffect(() => {
+    if (!bannerMobileFile) {
+      setBannerMobilePreviewUrl('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(bannerMobileFile);
+    setBannerMobilePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [bannerMobileFile]);
+
+  useEffect(() => {
     const urls = {};
     Object.entries(coverFiles).forEach(([date, file]) => {
       if (file) urls[date] = URL.createObjectURL(file);
@@ -58,19 +74,26 @@ export default function AdminSubscription({ adminToken }) {
     };
   }, [coverFiles]);
 
-  const handleUploadBanner = async (reset = false) => {
+  const handleUploadBanner = async (device = 'desktop', reset = false) => {
     setStatus({ message: '', error: '' });
-    if (!reset && !bannerFile) {
-      setStatus({ message: '', error: 'Please choose a banner image first.' });
+    const isMobile = device === 'mobile';
+    const selectedFile = isMobile ? bannerMobileFile : bannerFile;
+    if (!reset && !selectedFile) {
+      setStatus({
+        message: '',
+        error: `Please choose a ${isMobile ? 'mobile' : 'desktop'} banner image first.`,
+      });
       return;
     }
-    setBannerBusy(true);
+    if (isMobile) setBannerMobileBusy(true);
+    else setBannerBusy(true);
     try {
       const formData = new FormData();
+      formData.append('device', isMobile ? 'mobile' : 'desktop');
       if (reset) {
         formData.append('reset', 'true');
       } else {
-        formData.append('banner', bannerFile);
+        formData.append('banner', selectedFile);
       }
       const res = await fetch(`${API_BASE}/api/newspapers/admin/latest-banner`, {
         method: 'PUT',
@@ -80,12 +103,15 @@ export default function AdminSubscription({ adminToken }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update banner');
       setLatestBannerUrl(json.latestBannerImageUrl || '');
-      setBannerFile(null);
+      setLatestBannerMobileUrl(json.latestBannerMobileImageUrl || '');
+      if (isMobile) setBannerMobileFile(null);
+      else setBannerFile(null);
       setStatus({ message: json.message || 'Latest banner updated.', error: '' });
     } catch (err) {
       setStatus({ message: '', error: err.message });
     } finally {
-      setBannerBusy(false);
+      if (isMobile) setBannerMobileBusy(false);
+      else setBannerBusy(false);
     }
   };
 
@@ -144,60 +170,128 @@ export default function AdminSubscription({ adminToken }) {
           </div>
         </div>
 
-        <div className="ld-admin-banner-editor">
-          <div
-            className="ld-admin-banner-preview"
-            style={
-              bannerPreviewUrl || latestBannerUrl
-                ? {
-                    backgroundImage: `linear-gradient(90deg, rgba(20, 10, 10, 0.86) 0%, rgba(20, 10, 10, 0.45) 60%, rgba(20, 10, 10, 0.2) 100%), url(${bannerPreviewUrl || latestBannerUrl})`,
-                  }
-                : undefined
-            }
-          >
-            <span className="ld-admin-banner-tag">LATEST EDITION</span>
-            <strong>{editions[0]?.title || 'Lekhak Darpan Latest Edition'}</strong>
-            <small>
-              {bannerPreviewUrl
-                ? 'Preview selected — click Upload Banner to save'
-                : latestBannerUrl
-                ? 'Custom banner active'
-                : 'Using default crimson gradient'}
-            </small>
-          </div>
-
-          <div className="ld-admin-banner-controls">
-            <div className="ld-admin-file-label">
-              <button
-                type="button"
-                className="ld-adm-btn-secondary"
-                onClick={() => setCropTarget('banner')}
-              >
-                Choose Banner Image
-              </button>
-              <span className="ld-admin-file-name">
-                {bannerFile ? bannerFile.name : 'No file selected'}
-              </span>
+        <div className="ld-admin-banner-split">
+          <div className="ld-admin-banner-editor">
+            <div className="ld-admin-banner-device-head">
+              <strong>Desktop Banner</strong>
+              <span>1200 × 360 px (Landscape)</span>
             </div>
-            <div className="ld-admin-sub-actions">
-              <button
-                type="button"
-                className="ld-adm-btn-primary"
-                disabled={bannerBusy || !bannerFile}
-                onClick={() => handleUploadBanner(false)}
-              >
-                {bannerBusy ? 'Uploading...' : 'Upload Banner'}
-              </button>
-              {latestBannerUrl && (
+            <div
+              className="ld-admin-banner-preview"
+              style={
+                bannerPreviewUrl || latestBannerUrl
+                  ? {
+                      backgroundImage: `linear-gradient(90deg, rgba(20, 10, 10, 0.86) 0%, rgba(20, 10, 10, 0.45) 60%, rgba(20, 10, 10, 0.2) 100%), url(${bannerPreviewUrl || latestBannerUrl})`,
+                    }
+                  : undefined
+              }
+            >
+              <span className="ld-admin-banner-tag">LATEST EDITION</span>
+              <strong>{editions[0]?.title || 'Lekhak Darpan Latest Edition'}</strong>
+              <small>
+                {bannerPreviewUrl
+                  ? 'Preview selected — click Upload Desktop to save'
+                  : latestBannerUrl
+                  ? 'Custom desktop banner active'
+                  : 'Using default crimson gradient'}
+              </small>
+            </div>
+
+            <div className="ld-admin-banner-controls">
+              <div className="ld-admin-file-label">
                 <button
                   type="button"
                   className="ld-adm-btn-secondary"
-                  disabled={bannerBusy}
-                  onClick={() => handleUploadBanner(true)}
+                  onClick={() => setCropTarget('banner')}
                 >
-                  Reset to Default
+                  Choose Desktop Image
                 </button>
-              )}
+                <span className="ld-admin-file-name">
+                  {bannerFile ? bannerFile.name : 'No file selected'}
+                </span>
+              </div>
+              <div className="ld-admin-sub-actions">
+                <button
+                  type="button"
+                  className="ld-adm-btn-primary"
+                  disabled={bannerBusy || !bannerFile}
+                  onClick={() => handleUploadBanner('desktop', false)}
+                >
+                  {bannerBusy ? 'Uploading...' : 'Upload Desktop'}
+                </button>
+                {latestBannerUrl && (
+                  <button
+                    type="button"
+                    className="ld-adm-btn-secondary"
+                    disabled={bannerBusy}
+                    onClick={() => handleUploadBanner('desktop', true)}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="ld-admin-banner-editor">
+            <div className="ld-admin-banner-device-head">
+              <strong>Mobile Banner</strong>
+              <span>640 × 720 px (Portrait)</span>
+            </div>
+            <div
+              className="ld-admin-banner-preview is-mobile-preview"
+              style={
+                bannerMobilePreviewUrl || latestBannerMobileUrl
+                  ? {
+                      backgroundImage: `linear-gradient(180deg, rgba(20, 10, 10, 0.35) 0%, rgba(20, 10, 10, 0.85) 100%), url(${bannerMobilePreviewUrl || latestBannerMobileUrl})`,
+                    }
+                  : undefined
+              }
+            >
+              <span className="ld-admin-banner-tag">LATEST EDITION</span>
+              <strong>{editions[0]?.title || 'Lekhak Darpan Latest Edition'}</strong>
+              <small>
+                {bannerMobilePreviewUrl
+                  ? 'Preview selected — click Upload Mobile to save'
+                  : latestBannerMobileUrl
+                  ? 'Custom mobile banner active'
+                  : 'Falls back to desktop banner / default gradient'}
+              </small>
+            </div>
+
+            <div className="ld-admin-banner-controls">
+              <div className="ld-admin-file-label">
+                <button
+                  type="button"
+                  className="ld-adm-btn-secondary"
+                  onClick={() => setCropTarget('bannerMobile')}
+                >
+                  Choose Mobile Image
+                </button>
+                <span className="ld-admin-file-name">
+                  {bannerMobileFile ? bannerMobileFile.name : 'No file selected'}
+                </span>
+              </div>
+              <div className="ld-admin-sub-actions">
+                <button
+                  type="button"
+                  className="ld-adm-btn-primary"
+                  disabled={bannerMobileBusy || !bannerMobileFile}
+                  onClick={() => handleUploadBanner('mobile', false)}
+                >
+                  {bannerMobileBusy ? 'Uploading...' : 'Upload Mobile'}
+                </button>
+                {latestBannerMobileUrl && (
+                  <button
+                    type="button"
+                    className="ld-adm-btn-secondary"
+                    disabled={bannerMobileBusy}
+                    onClick={() => handleUploadBanner('mobile', true)}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -291,12 +385,20 @@ export default function AdminSubscription({ adminToken }) {
       {cropTarget && (
         <HeroImageCropModal
           isOpen
-          variant={cropTarget === 'banner' ? 'banner' : 'cover'}
+          variant={
+            cropTarget === 'banner'
+              ? 'banner'
+              : cropTarget === 'bannerMobile'
+                ? 'bannerMobile'
+                : 'cover'
+          }
           acceptVideo={false}
           onClose={() => setCropTarget(null)}
           onApply={(croppedFile) => {
             if (cropTarget === 'banner') {
               setBannerFile(croppedFile);
+            } else if (cropTarget === 'bannerMobile') {
+              setBannerMobileFile(croppedFile);
             } else {
               setCoverFiles((prev) => ({ ...prev, [cropTarget]: croppedFile }));
             }

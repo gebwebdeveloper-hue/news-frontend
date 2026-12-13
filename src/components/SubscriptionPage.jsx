@@ -155,6 +155,7 @@ export default function SubscriptionPage({
   });
   const [editions, setEditions] = useState([]);
   const [latestBannerUrl, setLatestBannerUrl] = useState('');
+  const [latestBannerMobileUrl, setLatestBannerMobileUrl] = useState('');
   const [yearFilter, setYearFilter] = useState('all');
   const [showActiveBanner, setShowActiveBanner] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -197,6 +198,7 @@ export default function SubscriptionPage({
         if (!cancelled && json) {
           if (Array.isArray(json.editions)) setEditions(json.editions);
           if (json.latestBannerImageUrl) setLatestBannerUrl(json.latestBannerImageUrl);
+          if (json.latestBannerMobileImageUrl) setLatestBannerMobileUrl(json.latestBannerMobileImageUrl);
         }
       })
       .catch(() => {});
@@ -391,11 +393,12 @@ export default function SubscriptionPage({
 
                   {featuredEdition && (
                     <div
-                      className="ld-nf-billboard"
+                      className={`ld-nf-billboard ${latestBannerUrl || latestBannerMobileUrl ? 'has-custom-bg' : ''}`}
                       style={
-                        latestBannerUrl
+                        latestBannerUrl || latestBannerMobileUrl
                           ? {
-                              backgroundImage: `linear-gradient(90deg, rgba(16, 8, 8, 0.9) 0%, rgba(16, 8, 8, 0.55) 55%, rgba(16, 8, 8, 0.25) 100%), url(${latestBannerUrl})`,
+                              '--ld-billboard-bg-desktop': `linear-gradient(90deg, rgba(16, 8, 8, 0.9) 0%, rgba(16, 8, 8, 0.55) 55%, rgba(16, 8, 8, 0.25) 100%), url(${latestBannerUrl || latestBannerMobileUrl})`,
+                              '--ld-billboard-bg-mobile': `linear-gradient(180deg, rgba(16, 8, 8, 0.35) 0%, rgba(16, 8, 8, 0.88) 100%), url(${latestBannerMobileUrl || latestBannerUrl})`,
                             }
                           : undefined
                       }

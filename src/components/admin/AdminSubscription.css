@@ -24,14 +24,41 @@
   color: #15803d;
 }
 
+.ld-admin-banner-split {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ld-admin-banner-device-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ld-admin-banner-device-head strong {
+  font-size: 14px;
+  color: #2c1e12;
+}
+
+.ld-admin-banner-device-head span {
+  font-size: 12px;
+  color: #7c624b;
+}
+
 .ld-admin-banner-editor {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e5d8c3;
+  background-color: #fffdf8;
 }
 
 .ld-admin-banner-preview {
-  min-height: 150px;
+  min-height: 180px;
   padding: 22px;
   border-radius: 12px;
   background: linear-gradient(135deg, #2a0d0f 0%, #5c1014 55%, #181010 100%);
@@ -42,6 +69,20 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 6px;
+}
+
+.ld-admin-banner-preview.is-mobile-preview {
+  max-width: 240px;
+  width: 100%;
+  min-height: 240px;
+  aspect-ratio: 8 / 9;
+  padding: 16px;
+}
+
+@media (max-width: 860px) {
+  .ld-admin-banner-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 .ld-admin-banner-tag {

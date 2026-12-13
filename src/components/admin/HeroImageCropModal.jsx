@@ -20,7 +20,14 @@ const PRESETS = {
     height: 360,
     label: '1200 × 360 px',
     ratioLabel: '10:3 landscape (billboard)',
-    title: 'Upload & Crop Latest Newspaper Banner',
+    title: 'Upload & Crop Desktop Newspaper Banner',
+  },
+  bannerMobile: {
+    width: 640,
+    height: 720,
+    label: '640 × 720 px',
+    ratioLabel: '8:9 portrait (mobile banner)',
+    title: 'Upload & Crop Mobile Newspaper Banner',
   },
   cover: {
     width: 600,

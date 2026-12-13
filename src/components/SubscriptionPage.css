@@ -418,6 +418,19 @@
   overflow: hidden;
 }
 
+.ld-nf-billboard.has-custom-bg {
+  background-image: var(--ld-billboard-bg-desktop);
+}
+
+@media (max-width: 720px) {
+  .ld-nf-billboard.has-custom-bg {
+    background-image: var(--ld-billboard-bg-mobile);
+    min-height: 260px;
+    display: flex;
+    align-items: flex-end;
+  }
+}
+
 .ld-nf-billboard-content {
   max-width: 620px;
   display: flex;
