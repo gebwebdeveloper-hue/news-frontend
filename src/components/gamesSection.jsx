@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import XoGame from './XoGame';
+import DotsAndBoxesGame from './DotsAndBoxesGame';
 import './gamesSection.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -46,6 +47,11 @@ const CONTENT = {
           singleDesc: 'কম্পিউটারের বিরুদ্ধে খেলুন',
           duoDesc: 'একই ডিভাইসে বা অনলাইনে ২ জন খেলুন',
         },
+        dots: {
+          title: 'বিন্দু ও বক্স (Dots & Boxes)',
+          singleDesc: 'কম্পিউটারের (AI) বিরুদ্ধে বিন্দু যুক্ত করে বক্স দখল করুন',
+          duoDesc: 'বিন্দু যুক্ত করে বক্স দখল করুন — একই ডিভাইস বা অনলাইনে',
+        },
         crossword: {
           title: 'বাংলা শব্দছক',
           singleDesc: 'সংকেত দেখে বাংলা অক্ষরে শব্দছক পূরণ করুন',
@@ -82,6 +88,39 @@ const CONTENT = {
       yourTurn: 'আপনার চাল',
       opponentTurn: 'প্রতিপক্ষের চাল...',
       youAre: 'আপনি:',
+      rematch: 'আবার খেলুন',
+      leaveRoom: 'রুম ছাড়ুন',
+    },
+    dots: {
+      title: 'বিন্দু ও বক্স (Dots & Boxes)',
+      chooseModeSub: 'একই ডিভাইসে অথবা রুম কোড দিয়ে অনলাইনে ২ জন খেলুন।',
+      ruleHint: 'বক্স সম্পূর্ণ করলে আপনি একটি অতিরিক্ত চাল পাবেন!',
+      singlePlay: 'সিঙ্গেল প্লে (কম্পিউটার)',
+      singlePlayDesc: 'কম্পিউটারের (AI) বিরুদ্ধে খেলুন',
+      youLabel: 'আপনি',
+      computer: 'কম্পিউটার (AI)',
+      duoLocal: 'ডুও (একই ডিভাইস)',
+      duoLocalDesc: 'পাশাপাশি বসে পালা করে দাগ টানুন',
+      duoOnline: 'ডুও (অনলাইন ২ জন)',
+      duoOnlineDesc: 'রুম কোড তৈরি করে বন্ধুর সাথে খেলুন',
+      changeMode: '← ধরন পরিবর্তন',
+      boardSize: 'বোর্ডের আকার',
+      player1: 'খেলোয়াড় ১',
+      player2: 'খেলোয়াড় ২',
+      youTag: '(আপনি)',
+      turn: 'চাল:',
+      winner: 'বিজয়ী:',
+      draw: 'খেলা ড্র হয়েছে!',
+      reset: 'নতুন খেলা',
+      createRoom: 'নতুন রুম তৈরি করুন',
+      joinCodePlaceholder: 'রুম কোড',
+      joinRoom: 'যোগ দিন',
+      roomCodeLabel: 'রুম কোড:',
+      copyCode: 'কপি করুন',
+      copied: 'কপি হয়েছে!',
+      waitingOpponent: 'দ্বিতীয় খেলোয়াড়ের জন্য অপেক্ষা করা হচ্ছে...',
+      yourTurn: 'আপনার চাল',
+      opponentTurn: 'প্রতিপক্ষের চাল...',
       rematch: 'আবার খেলুন',
       leaveRoom: 'রুম ছাড়ুন',
     },
@@ -192,6 +231,11 @@ const CONTENT = {
           singleDesc: 'Play solo against the computer',
           duoDesc: 'Play on the same device or online with 2 users',
         },
+        dots: {
+          title: 'Dots & Boxes',
+          singleDesc: 'Play solo against Computer (AI) and claim boxes',
+          duoDesc: 'Connect dots to claim boxes — same device or online with 2 users',
+        },
         crossword: {
           title: 'Bengali Crossword',
           singleDesc: 'Fill the grid with Bengali letters using clues',
@@ -228,6 +272,39 @@ const CONTENT = {
       yourTurn: 'Your Turn',
       opponentTurn: "Opponent's Turn...",
       youAre: 'You are:',
+      rematch: 'Rematch',
+      leaveRoom: 'Leave Room',
+    },
+    dots: {
+      title: 'Dots & Boxes',
+      chooseModeSub: 'Play together on the same device or online with a room code.',
+      ruleHint: 'Complete a box to score a point and earn an extra turn!',
+      singlePlay: 'Single Play (Vs AI)',
+      singlePlayDesc: 'Challenge the Computer AI',
+      youLabel: 'You',
+      computer: 'Computer (AI)',
+      duoLocal: 'Duo (Same Device)',
+      duoLocalDesc: 'Take turns drawing lines on one screen',
+      duoOnline: 'Duo (Online 2 Users)',
+      duoOnlineDesc: 'Create or join a room code with a friend',
+      changeMode: '← Change Mode',
+      boardSize: 'Grid Size',
+      player1: 'Player 1',
+      player2: 'Player 2',
+      youTag: '(You)',
+      turn: 'Turn:',
+      winner: 'Winner:',
+      draw: "It's a Draw!",
+      reset: 'New Game',
+      createRoom: 'Create Room',
+      joinCodePlaceholder: 'Room Code',
+      joinRoom: 'Join Room',
+      roomCodeLabel: 'Room Code:',
+      copyCode: 'Copy Code',
+      copied: 'Copied!',
+      waitingOpponent: 'Waiting for 2nd player to join...',
+      yourTurn: 'Your Turn',
+      opponentTurn: "Opponent's Turn...",
       rematch: 'Rematch',
       leaveRoom: 'Leave Room',
     },
@@ -789,8 +866,8 @@ export default function GamesSection({
   }, []);
 
   const isGameEnabled = (id) => !enabledGames || enabledGames[id] !== false;
-  const singleGames = ['xo', 'crossword', 'sudoku'].filter(isGameEnabled);
-  const duoGames = ['xo'].filter(isGameEnabled);
+  const singleGames = ['xo', 'dots', 'crossword', 'sudoku'].filter(isGameEnabled);
+  const duoGames = ['xo', 'dots'].filter(isGameEnabled);
   const quizEnabled = isGameEnabled('quiz');
 
   const activeModeGames = playMode === 'single' ? singleGames : playMode === 'duo' ? duoGames : [];
@@ -995,6 +1072,16 @@ export default function GamesSection({
                   <XoGame
                     key={playMode}
                     labels={t.xo}
+                    user={user}
+                    token={token}
+                    initialMode={playMode === 'single' ? 'cpu' : null}
+                    allowedModes={playMode === 'single' ? ['cpu'] : ['local', 'online']}
+                  />
+                )}
+                {activeSelectedGame === 'dots' && (
+                  <DotsAndBoxesGame
+                    key={playMode}
+                    labels={t.dots}
                     user={user}
                     token={token}
                     initialMode={playMode === 'single' ? 'cpu' : null}

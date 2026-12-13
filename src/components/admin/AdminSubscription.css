@@ -85,6 +85,36 @@
   }
 }
 
+@media (max-width: 600px) {
+  .ld-admin-banner-editor {
+    padding: 12px;
+  }
+
+  .ld-admin-banner-preview {
+    min-height: 140px;
+    padding: 16px;
+  }
+
+  .ld-admin-banner-preview.is-mobile-preview {
+    max-width: 220px;
+    min-height: 210px;
+    margin: 0 auto;
+  }
+
+  .ld-admin-banner-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ld-admin-sub-actions {
+    width: 100%;
+  }
+
+  .ld-admin-sub-actions button {
+    flex: 1 1 auto;
+  }
+}
+
 .ld-admin-banner-tag {
   align-self: flex-start;
   padding: 3px 8px;

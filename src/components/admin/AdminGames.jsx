@@ -5,6 +5,7 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const GAME_META = [
   { key: 'xo', label: 'X & O (Tic-Tac-Toe)', desc: 'Classic 3×3 game vs Computer or 2 Players' },
+  { key: 'dots', label: 'Dots & Boxes', desc: '2-Player strategy game (Same Device or Online)' },
   { key: 'crossword', label: 'Bangla Crossword', desc: 'Interactive Bengali word grid puzzle' },
   { key: 'sudoku', label: 'Sudoku (9×9)', desc: 'Number logic puzzle with hints' },
   { key: 'quiz', label: 'Literature Quiz', desc: 'Bilingual multiple-choice quiz' },
@@ -26,6 +27,7 @@ export default function AdminGames({ adminToken }) {
 
   const [enabledGames, setEnabledGames] = useState({
     xo: true,
+    dots: true,
     crossword: true,
     sudoku: true,
     quiz: true,
