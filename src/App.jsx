@@ -16,11 +16,14 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const TOKEN_KEY = 'ld_auth_token';
 
 function getPageFromHash() {
-  if (window.location.pathname === '/admin' || window.location.hash === '#admin') return 'admin';
-  if (window.location.hash === '#read-newspaper') return 'read-newspaper';
-  if (window.location.hash === '#games') return 'games';
-  if (window.location.hash === '#know-writers') return 'know-writers';
-  if (window.location.hash === '#subscription') return 'subscription';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const hash = window.location.hash;
+
+  if (path === '/admin' || hash === '#admin') return 'admin';
+  if (path === '/read-newspaper' || hash === '#read-newspaper') return 'read-newspaper';
+  if (path === '/games' || hash === '#games') return 'games';
+  if (path === '/know-writers' || hash === '#know-writers') return 'know-writers';
+  if (path === '/subscription' || hash === '#subscription') return 'subscription';
   return 'home';
 }
 
@@ -82,11 +85,7 @@ function App() {
       page === 'know-writers' ||
       page === 'subscription'
     ) {
-      if (window.location.pathname !== '/') {
-        window.history.pushState({}, '', `/${hash || `#${page}`}`);
-      } else {
-        window.location.hash = hash || `#${page}`;
-      }
+      window.history.pushState({}, '', `/${page}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       if (window.location.pathname !== '/') {
