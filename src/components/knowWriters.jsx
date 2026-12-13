@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import './knowWriters.css';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const CONTENT = {
   bn: {
@@ -187,16 +189,55 @@ export default function KnowWriters({ langCode = 'bn', onBackHome }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [selectedWriterId, setSelectedWriterId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [remoteWriters, setRemoteWriters] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch(`${API_BASE}/api/writers`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!ignore && Array.isArray(json?.writers)) {
+          setRemoteWriters(json.writers);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const writersList = useMemo(() => {
+    if (!remoteWriters) return t.writers;
+    const otherLang = langCode === 'bn' ? 'en' : 'bn';
+    return remoteWriters.map((w) => {
+      const primary = w[langCode] || {};
+      const fallback = w[otherLang] || {};
+      return {
+        id: w._id || w.slug,
+        name: primary.name || fallback.name || '',
+        address: primary.address || fallback.address || '',
+        email: w.email || '',
+        photo: w.photo || '',
+        about: primary.about || fallback.about || '',
+        tags:
+          Array.isArray(primary.tags) && primary.tags.length > 0
+            ? primary.tags
+            : Array.isArray(fallback.tags)
+            ? fallback.tags
+            : [],
+      };
+    });
+  }, [remoteWriters, langCode, t.writers]);
 
   const filteredWriters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return t.writers;
-    return t.writers.filter((w) => w.name.toLowerCase().includes(q));
-  }, [t.writers, searchQuery]);
+    if (!q) return writersList;
+    return writersList.filter((w) => w.name.toLowerCase().includes(q));
+  }, [writersList, searchQuery]);
 
   const selectedWriter = useMemo(
-    () => t.writers.find((w) => w.id === selectedWriterId) || null,
-    [t.writers, selectedWriterId]
+    () => writersList.find((w) => w.id === selectedWriterId) || null,
+    [writersList, selectedWriterId]
   );
 
   return (

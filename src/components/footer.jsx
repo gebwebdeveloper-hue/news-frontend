@@ -56,9 +56,9 @@ const FOOTER_CONTENT = {
   en: {
     ariaLabel: 'Footer',
     aboutHeading: 'About Us',
-    tagline: 'সাহিত্যের আলোয়, সৃষ্টির আয়নায়',
+    tagline: 'In the Light of Literature, In the Mirror of Creation',
     aboutText:
-      'লেখক দর্পণ একটি বাংলা মাসিক সাহিত্য পত্রিকা। বাংলা ভাষা, সাহিত্য, সংস্কৃতি ও সৃজনশীল চিন্তাধারার প্রসারে আমরা প্রতিশ্রুতিবদ্ধ। নতুন ও প্রতিষ্ঠিত লেখকদের সাহিত্যকর্ম প্রকাশ, অজানা গল্পের সন্ধান এবং সাহিত্যের বিভিন্ন ধারাকে পাঠকের কাছে পৌঁছে দেওয়াই আমাদের মূল উদ্দেশ্য।\nগল্প, কবিতা, উপন্যাস, প্রবন্ধ, ভ্রমণকাহিনি, স্মৃতিকথা ও মননশীল সাহিত্যচর্চার এক সম্মিলিত মঞ্চ—লেখক দর্পণ।\nআমাদের লক্ষ্য: নতুন লেখকের প্রতিভাকে পরিচিতি দেওয়া এবং বাংলা সাহিত্যকে আরও সমৃদ্ধ করে তোলা।',
+      'Lekhak Darpan is a Bengali monthly literary magazine. We are committed to promoting Bengali language, literature, culture, and creative thought. Our primary purpose is to publish the literary works of both emerging and established writers, uncover untold stories, and bring diverse literary genres to readers.\nA collective platform for stories, poems, novels, essays, travelogues, memoirs, and thoughtful literary practice—Lekhak Darpan.\nOur goal: to introduce the talent of new writers and further enrich Bengali literature.',
     quickLinksTitle: 'Quick Links',
     quickLinks: [
       { label: 'Home', href: '#home', page: 'home' },
