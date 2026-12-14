@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import AdminDashboard from './admin/AdminDashboard';
 import AdminNewspaper from './admin/AdminNewspaper';
 import AdminReaders from './admin/AdminReaders';
+import AdminCrm from './admin/AdminCrm';
 import AdminPurchases from './admin/AdminPurchases';
 import AdminManageHome from './admin/AdminManageHome';
 import AdminGames from './admin/AdminGames';
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { id: 'manage-home', label: 'Manage Home', subtitle: 'Edit hero card background image & taglines' },
   { id: 'games', label: 'Games', subtitle: 'Manage active games & quiz questions' },
   { id: 'readers', label: 'Readers', subtitle: 'Registered users & subscriptions' },
+  { id: 'crm', label: 'CRM Database', subtitle: 'Contacts, phone numbers, stages, notes & export' },
   { id: 'purchases', label: 'Purchases', subtitle: 'Paid orders & revenue' },
   { id: 'subscription', label: 'Subscription', subtitle: 'Manage newspaper covers & latest banner' },
   { id: 'advertise', label: 'Advertise', subtitle: 'Advertising inquiries & status' },
@@ -73,6 +75,15 @@ function NavIcon({ id }) {
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    );
+  }
+  if (id === 'crm') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+        <path d="M3 12a9 3 0 0 0 18 0" />
       </svg>
     );
   }
@@ -466,6 +477,8 @@ export default function AdminPanel({ onBackHome }) {
               onRefresh={() => loadOverview(adminToken)}
             />
           )}
+
+          {activeTab === 'crm' && <AdminCrm adminToken={adminToken} />}
 
           {activeTab === 'purchases' && (
             <AdminPurchases

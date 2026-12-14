@@ -10,6 +10,28 @@ const CONTENT = {
     articleExcerpt:
       'উত্তর-পূর্ব ভারতের ইতিহাসে ত্রিপুরার রাজবংশের এক অনন্য অধ্যায়, যার প্রশাসনিক বৈশিষ্ট্য আজও গবেষণার বিষয় হয়ে আছে।',
     cta: 'বিস্তারিত পড়ুন',
+    closeModal: 'বন্ধ করুন',
+    detailsKicker: 'ঐতিহ্য ও ইতিহাস · ত্রিপুরা',
+    detailsLead:
+      'উত্তর-পূর্ব ভারতের প্রাচীনতম রাজবংশগুলোর অন্যতম ত্রিপুরার মাণিক্য রাজবংশ শতাব্দীর পর শতাব্দী ধরে শিল্প, সাহিত্য, স্থাপত্য ও সাংস্কৃতিক সমন্বয়ের এক অনন্য ধারা গড়ে তুলেছিল।',
+    detailsFacts: [
+      {
+        title: 'রাজমালা ও বাংলা সাহিত্যের পৃষ্ঠপোষকতা',
+        body: 'পঞ্চদশ শতকে মহারাজা ধর্ম মাণিক্যের পৃষ্ঠপোষকতায় রচিত ‘রাজমালা’ বাংলা পদ্যে লিখিত ভারতের অন্যতম প্রাচীন রাজবংশীয় ইতিহাস। ত্রিপুরার রাজসভা ছিল বাংলা ভাষা ও সাহিত্যের এক উজ্জ্বল আশ্রয়কেন্দ্র।',
+      },
+      {
+        title: 'রবীন্দ্রনাথ ঠাকুরের সঙ্গে ত্রিপুরার আত্মিক সম্পর্ক',
+        body: 'মহারাজা বীরচন্দ্র মাণিক্য ও রাধাকিশোর মাণিক্যের সঙ্গে রবীন্দ্রনাথ ঠাকুরের গভীর সখ্য ছিল। কবিগুরু একাধিকবার আগরতলায় এসেছেন এবং ত্রিপুরার ইতিহাস ও রাজপরিবারের পটভূমিতেই রচিত হয়েছে ‘রাজর্ষি’ ও ‘বিসর্জন’।',
+      },
+      {
+        title: 'উজ্জয়ন্ত প্রাসাদ ও নীরমহল',
+        body: '১৯০১ সালে নির্মিত উজ্জয়ন্ত প্রাসাদ এবং ১৯৩০ সালে রুদ্রসাগর হ্রদের বুকে নির্মিত ‘নীরমহল’ ত্রিপুরার স্থাপত্যশিল্পের অনন্য নিদর্শন। ভারতের দুটি মাত্র জল-প্রাসাদের একটি হলো এই নীরমহল।',
+      },
+      {
+        title: 'ঊনকোটির প্রাচীন শৈব ভাস্কর্য',
+        body: 'সপ্তম থেকে নবম শতাব্দীর মধ্যে পাহাড় কেটে তৈরি ঊনকোটির বিশাল শিলাভাস্কর্য আজও ইতিহাসবিদদের বিস্মিত করে। লোককথা অনুযায়ী এখানে এক কোটির চেয়ে একটি কম দেবমূর্তি রয়েছে।',
+      },
+    ],
     imageAlt: 'উজ্জয়ন্ত প্রাসাদ, আগরতলা',
     issueAria: 'মাসিক পত্রিকা — সাম্প্রতিক সংখ্যা',
     issueHeaderTitle: 'বই প্রকাশনা',
@@ -28,6 +50,28 @@ const CONTENT = {
     articleExcerpt:
       'A remarkable chapter in Northeast Indian history, the royal administration of Tripura remains a subject of deep scholarly research today.',
     cta: 'Read Details',
+    closeModal: 'Close',
+    detailsKicker: 'Heritage & History · Tripura',
+    detailsLead:
+      'One of the oldest continuous royal lineages in Northeast India, the Manikya dynasty of Tripura shaped centuries of literature, architecture, and cultural synthesis.',
+    detailsFacts: [
+      {
+        title: 'The Rajmala & Early Bengali Literature',
+        body: 'Composed in Bengali verse in the 15th century under Maharaja Dharma Manikya I, the Rajmala is one of the earliest written royal chronicles in the region—making Tripura’s court a pioneering patron of Bengali letters.',
+      },
+      {
+        title: 'Rabindranath Tagore’s Bond with Tripura',
+        body: 'Rabindranath Tagore shared a lifelong friendship with Maharajas Bir Chandra Manikya and Radha Kishore Manikya. His visits to Agartala and deep familiarity with Tripura’s royal history inspired works like Rajarshi and Bisarjan.',
+      },
+      {
+        title: 'Ujjayanta Palace & Neermahal',
+        body: 'Built in 1901, Ujjayanta Palace stands as Agartala’s iconic royal landmark, while Neermahal (1930)—constructed in the middle of Rudrasagar Lake—is one of only two water palaces in all of India.',
+      },
+      {
+        title: 'The Rock Carvings of Unakoti',
+        body: 'Dating back to the 7th–9th centuries CE, Unakoti’s colossal rock-cut reliefs and stone sculptures nestled in forested hills remain an extraordinary archaeological treasure, named after the legend of “one less than a crore” images.',
+      },
+    ],
     imageAlt: 'Ujjayanta Palace in bloom, Agartala',
     issueAria: 'Monthly Magazine — Recent Issue',
     issueHeaderTitle: 'Book Publishing',
@@ -112,11 +156,21 @@ function RiverBoatIllustration() {
 export default function DiscussionCenter({ langCode = 'bn' }) {
   const t = CONTENT[langCode] || CONTENT.bn;
   const [now, setNow] = useState(() => new Date());
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!detailsOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDetailsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [detailsOpen]);
 
   const locale = langCode === 'bn' ? 'bn-IN' : 'en-IN';
   const currentMonth = now.toLocaleDateString(locale, {
@@ -169,12 +223,16 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
 
                 <p className="ld-discussion-excerpt">{t.articleExcerpt}</p>
 
-                <a href="#discussion-detail" className="ld-discussion-cta">
+                <button
+                  type="button"
+                  className="ld-discussion-cta"
+                  onClick={() => setDetailsOpen(true)}
+                >
                   <span>{t.cta}</span>
                   <span className="ld-discussion-arrow">
                     <ArrowRightIcon />
                   </span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -235,6 +293,73 @@ export default function DiscussionCenter({ langCode = 'bn' }) {
           </aside>
         </div>
       </div>
+      {detailsOpen && (
+        <div
+          className="ld-discussion-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ld-discussion-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailsOpen(false);
+          }}
+        >
+          <div className="ld-discussion-modal">
+            <header className="ld-discussion-modal-header">
+              <div>
+                <span className="ld-discussion-modal-kicker">{t.detailsKicker}</span>
+                <h3 id="ld-discussion-modal-title">{t.articleTitle}</h3>
+              </div>
+              <button
+                type="button"
+                className="ld-discussion-modal-close"
+                onClick={() => setDetailsOpen(false)}
+                aria-label={t.closeModal}
+              >
+                ×
+              </button>
+            </header>
+
+            <div className="ld-discussion-modal-body">
+              <p className="ld-discussion-modal-lead">{t.detailsLead}</p>
+
+              <div className="ld-discussion-facts-list">
+                {t.detailsFacts.map((fact, idx) => (
+                  <article key={fact.title} className="ld-discussion-fact-item">
+                    <span className="ld-discussion-fact-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <h4>{fact.title}</h4>
+                      <p>{fact.body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <footer className="ld-discussion-modal-footer">
+              <a
+                href="https://lekhoktripura.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ld-discussion-cta"
+              >
+                <span>{t.viewAll}</span>
+                <span className="ld-discussion-arrow">
+                  <ArrowRightIcon />
+                </span>
+              </a>
+              <button
+                type="button"
+                className="ld-discussion-modal-close-btn"
+                onClick={() => setDetailsOpen(false)}
+              >
+                {t.closeModal}
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

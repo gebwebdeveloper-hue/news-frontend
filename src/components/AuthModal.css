@@ -117,6 +117,23 @@
   gap: 5px;
 }
 
+.ld-auth-name-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ld-auth-name-row input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 400px) {
+  .ld-auth-name-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ld-auth-form label span {
   font-size: 13px;
   font-weight: 700;
@@ -129,6 +146,40 @@
   border: 1px solid #cdb894;
   background-color: #ffffff;
   font-size: 14px;
+}
+
+.ld-auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ld-auth-password-wrap input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.ld-auth-eye-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #5c4632;
+  cursor: pointer;
+}
+
+.ld-auth-eye-btn:hover {
+  color: #1a120b;
+}
+
+.ld-auth-eye-btn:focus-visible {
+  outline: 2px solid #8b0c10;
+  outline-offset: 1px;
 }
 
 .ld-auth-msg-err {

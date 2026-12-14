@@ -15,11 +15,15 @@ const LABELS = {
     authTitleVerify: 'ইমেইল যাচাই করুন',
     authTitleForgot: 'পাসওয়ার্ড পুনরুদ্ধার',
     authTitleReset: 'নতুন পাসওয়ার্ড সেট করুন',
-    nameLabel: 'পূর্ণ নাম',
+    authTitleGooglePhone: 'ফোন নম্বর দিন',
+    firstNameLabel: 'প্রথম নাম',
+    lastNameLabel: 'শেষ নাম',
+    phoneLabel: 'ফোন নম্বর',
     emailLabel: 'ইমেইল',
     passwordLabel: 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
     otpLabel: '৬-অঙ্কের ইমেইল OTP',
     verifyHint: 'আপনার ইমেইলে পাঠানো ৬-অঙ্কের OTP দিন:',
+    googlePhoneHint: 'Google দিয়ে সাইন ইন সম্পন্ন করতে আপনার ফোন নম্বর সংরক্ষণ করুন:',
     resetCodeLabel: '৬-অঙ্কের ভেরিফিকেশন কোড',
     newPasswordLabel: 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
     loginSubmit: 'লগইন করুন',
@@ -28,11 +32,14 @@ const LABELS = {
     resendOtp: 'আবার OTP পাঠান',
     forgotSubmit: 'রিসেট কোড পাঠান',
     resetSubmit: 'পাসওয়ার্ড পরিবর্তন করুন',
+    savePhoneSubmit: 'সংরক্ষণ করুন ও এগিয়ে যান',
     forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
     backToLogin: 'লগইনে ফিরে যান',
     switchToRegister: 'নতুন পাঠক? সাইন ইন করুন',
     switchToLogin: 'আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন',
     or: 'অথবা',
+    showPassword: 'পাসওয়ার্ড দেখুন',
+    hidePassword: 'পাসওয়ার্ড লুকান',
   },
   en: {
     tabLogin: 'Login',
@@ -42,11 +49,15 @@ const LABELS = {
     authTitleVerify: 'Verify Your Email',
     authTitleForgot: 'Forgot Password',
     authTitleReset: 'Set New Password',
-    nameLabel: 'Full Name',
+    authTitleGooglePhone: 'Phone Number Required',
+    firstNameLabel: 'First Name',
+    lastNameLabel: 'Last Name',
+    phoneLabel: 'Phone Number',
     emailLabel: 'Email',
     passwordLabel: 'Password (min 6 characters)',
     otpLabel: '6-Digit Email OTP',
     verifyHint: 'Enter the 6-digit OTP sent to',
+    googlePhoneHint: 'Please save your phone number to complete Google Sign-In:',
     resetCodeLabel: '6-Digit Verification Code',
     newPasswordLabel: 'New Password (min 6 characters)',
     loginSubmit: 'Login',
@@ -55,27 +66,75 @@ const LABELS = {
     resendOtp: 'Resend OTP',
     forgotSubmit: 'Send Reset Code',
     resetSubmit: 'Reset Password',
+    savePhoneSubmit: 'Save & Continue',
     forgotLink: 'Forgot password?',
     backToLogin: 'Back to Login',
     switchToRegister: 'New user? Sign In',
     switchToLogin: 'Already signed in before? Login',
     or: 'or',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
   },
+};
+
+function EyeIcon({ visible }) {
+  if (visible) {
+    return (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+const INITIAL_FORM = {
+  firstName: '',
+  lastName: '',
+  phone: '',
+  email: '',
+  password: '',
+  code: '',
+  newPassword: '',
 };
 
 export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSuccess }) {
   const t = LABELS[langCode] || LABELS.bn;
   const [authMode, setAuthMode] = useState('login');
-  const [authForm, setAuthForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    code: '',
-    newPassword: '',
-  });
+  const [authForm, setAuthForm] = useState(INITIAL_FORM);
+  const [pendingGoogleAuth, setPendingGoogleAuth] = useState(null);
   const [authError, setAuthError] = useState('');
   const [authSuccess, setAuthSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const googleBtnRef = useRef(null);
 
   const formatAuthError = useCallback(
@@ -108,7 +167,13 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Google authentication failed');
-        setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
+        if (!json.user?.phone) {
+          setPendingGoogleAuth(json);
+          setAuthForm((prev) => ({ ...prev, phone: '' }));
+          setAuthMode('google-phone');
+          return;
+        }
+        setAuthForm(INITIAL_FORM);
         onAuthSuccess?.(json);
       } catch (err) {
         setAuthError(formatAuthError(err));
@@ -187,6 +252,25 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         return;
       }
 
+      if (authMode === 'google-phone') {
+        const res = await fetch(`${API_BASE}/api/auth/phone`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${pendingGoogleAuth?.token || ''}`,
+          },
+          body: JSON.stringify({ phone: authForm.phone }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to save phone number');
+        const completedAuth = { token: pendingGoogleAuth.token, user: json.user };
+        setPendingGoogleAuth(null);
+        setAuthForm(INITIAL_FORM);
+        setAuthMode('login');
+        onAuthSuccess?.(completedAuth);
+        return;
+      }
+
       if (authMode === 'verify') {
         const res = await fetch(`${API_BASE}/api/auth/verify-email`, {
           method: 'POST',
@@ -198,7 +282,7 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'OTP verification failed');
-        setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
+        setAuthForm(INITIAL_FORM);
         setAuthMode('login');
         onAuthSuccess?.(json);
         return;
@@ -208,7 +292,13 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
       const payload =
         authMode === 'login'
           ? { email: authForm.email, password: authForm.password }
-          : { name: authForm.name, email: authForm.email, password: authForm.password };
+          : {
+              firstName: authForm.firstName,
+              lastName: authForm.lastName,
+              phone: authForm.phone,
+              email: authForm.email,
+              password: authForm.password,
+            };
 
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method: 'POST',
@@ -233,7 +323,7 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
       }
 
       if (!res.ok) throw new Error(json.error || 'Authentication failed');
-      setAuthForm({ name: '', email: '', password: '', code: '', newPassword: '' });
+      setAuthForm(INITIAL_FORM);
       onAuthSuccess?.(json);
     } catch (err) {
       setAuthError(formatAuthError(err));
@@ -268,6 +358,7 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
     verify: t.authTitleVerify,
     forgot: t.authTitleForgot,
     reset: t.authTitleReset,
+    'google-phone': t.authTitleGooglePhone,
   };
 
   const submitLabelByMode = {
@@ -276,19 +367,22 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
     verify: t.verifySubmit,
     forgot: t.forgotSubmit,
     reset: t.resetSubmit,
+    'google-phone': t.savePhoneSubmit,
   };
 
   return (
     <div className="ld-auth-modal-backdrop" role="dialog" aria-modal="true">
       <div className="ld-auth-modal">
-        <button
-          type="button"
-          className="ld-auth-modal-close"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          ×
-        </button>
+        {authMode !== 'google-phone' && (
+          <button
+            type="button"
+            className="ld-auth-modal-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        )}
         <h2>{titleByMode[authMode] || t.authTitleLogin}</h2>
 
         {(authMode === 'login' || authMode === 'register') && (
@@ -334,17 +428,54 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
 
         <form onSubmit={handleAuthSubmit} className="ld-auth-form">
           {authMode === 'register' && (
-            <label>
-              <span>{t.nameLabel}</span>
-              <input
-                type="text"
-                required
-                value={authForm.name}
-                onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-              />
-            </label>
+            <>
+              <div className="ld-auth-name-row">
+                <label>
+                  <span>{t.firstNameLabel}</span>
+                  <input
+                    type="text"
+                    required
+                    value={authForm.firstName}
+                    onChange={(e) => setAuthForm({ ...authForm, firstName: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <span>{t.lastNameLabel}</span>
+                  <input
+                    type="text"
+                    required
+                    value={authForm.lastName}
+                    onChange={(e) => setAuthForm({ ...authForm, lastName: e.target.value })}
+                  />
+                </label>
+              </div>
+              <label>
+                <span>{t.phoneLabel}</span>
+                <input
+                  type="tel"
+                  required
+                  value={authForm.phone}
+                  onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                />
+              </label>
+            </>
           )}
-          {authMode !== 'verify' && (
+          {authMode === 'google-phone' && (
+            <>
+              <p className="ld-auth-verify-hint">{t.googlePhoneHint}</p>
+              <label>
+                <span>{t.phoneLabel}</span>
+                <input
+                  type="tel"
+                  required
+                  autoFocus
+                  value={authForm.phone}
+                  onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                />
+              </label>
+            </>
+          )}
+          {authMode !== 'verify' && authMode !== 'google-phone' && (
             <label>
               <span>{t.emailLabel}</span>
               <input
@@ -384,13 +515,24 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
           {(authMode === 'login' || authMode === 'register') && (
             <label>
               <span>{t.passwordLabel}</span>
-              <input
-                type="password"
-                minLength={6}
-                required
-                value={authForm.password}
-                onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-              />
+              <div className="ld-auth-password-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  minLength={6}
+                  required
+                  value={authForm.password}
+                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="ld-auth-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? t.hidePassword : t.showPassword}
+                  aria-pressed={showPassword}
+                >
+                  <EyeIcon visible={showPassword} />
+                </button>
+              </div>
             </label>
           )}
           {authMode === 'reset' && (
@@ -407,13 +549,24 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
               </label>
               <label>
                 <span>{t.newPasswordLabel}</span>
-                <input
-                  type="password"
-                  minLength={6}
-                  required
-                  value={authForm.newPassword}
-                  onChange={(e) => setAuthForm({ ...authForm, newPassword: e.target.value })}
-                />
+                <div className="ld-auth-password-wrap">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    minLength={6}
+                    required
+                    value={authForm.newPassword}
+                    onChange={(e) => setAuthForm({ ...authForm, newPassword: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="ld-auth-eye-btn"
+                    onClick={() => setShowNewPassword((prev) => !prev)}
+                    aria-label={showNewPassword ? t.hidePassword : t.showPassword}
+                    aria-pressed={showNewPassword}
+                  >
+                    <EyeIcon visible={showNewPassword} />
+                  </button>
+                </div>
               </label>
             </>
           )}
@@ -437,21 +590,23 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
           </button>
         </form>
 
-        <button
-          type="button"
-          className="ld-auth-switch-btn"
-          onClick={() => {
-            setAuthError('');
-            setAuthSuccess('');
-            setAuthMode((prev) => (prev === 'login' ? 'register' : 'login'));
-          }}
-        >
-          {authMode === 'login'
-            ? t.switchToRegister
-            : authMode === 'register'
-            ? t.switchToLogin
-            : t.backToLogin}
-        </button>
+        {authMode !== 'google-phone' && (
+          <button
+            type="button"
+            className="ld-auth-switch-btn"
+            onClick={() => {
+              setAuthError('');
+              setAuthSuccess('');
+              setAuthMode((prev) => (prev === 'login' ? 'register' : 'login'));
+            }}
+          >
+            {authMode === 'login'
+              ? t.switchToRegister
+              : authMode === 'register'
+              ? t.switchToLogin
+              : t.backToLogin}
+          </button>
+        )}
       </div>
     </div>
   );

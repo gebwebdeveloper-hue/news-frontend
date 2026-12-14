@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+// import { useLayoutEffect, useRef } from 'react';
 import Hero from './components/hero';
-import BookScrollStory from './components/BookScrollStory';
+// import BookScrollStory from './components/BookScrollStory';
 import ReadNewspaper from './components/readNewspaper';
 import DiscussionCenter from './components/discussionCenter';
 import ActionCards from './components/actionCards';
@@ -36,29 +37,31 @@ function App() {
   const [user, setUser] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [selectedEditionDate, setSelectedEditionDate] = useState('');
-  const [showBookStory, setShowBookStory] = useState(() => getPageFromHash() === 'home');
-  const [revealStage, setRevealStage] = useState(() =>
-    getPageFromHash() === 'home' ? 'waiting' : 'ready'
-  );
-  const pendingScrollAdjustRef = useRef(null);
-
-  const handleBookStoryReveal = useCallback(() => {
-    setRevealStage('revealing');
-  }, []);
-
-  const handleBookStoryComplete = useCallback((removedHeight) => {
-    pendingScrollAdjustRef.current = Math.max(0, window.scrollY - removedHeight);
-    setShowBookStory(false);
-    setRevealStage('revealing');
-  }, []);
-
-  useLayoutEffect(() => {
-    if (pendingScrollAdjustRef.current !== null) {
-      const targetY = pendingScrollAdjustRef.current;
-      pendingScrollAdjustRef.current = null;
-      window.scrollTo({ top: targetY, behavior: 'instant' });
-    }
-  }, [showBookStory]);
+  // Temporarily disabled book scroll intro animation
+  // const [showBookStory, setShowBookStory] = useState(() => getPageFromHash() === 'home');
+  // const [revealStage, setRevealStage] = useState(() =>
+  //   getPageFromHash() === 'home' ? 'waiting' : 'ready'
+  // );
+  // const pendingScrollAdjustRef = useRef(null);
+  //
+  // const handleBookStoryReveal = useCallback(() => {
+  //   setRevealStage('revealing');
+  // }, []);
+  //
+  // const handleBookStoryComplete = useCallback((removedHeight) => {
+  //   pendingScrollAdjustRef.current = Math.max(0, window.scrollY - removedHeight);
+  //   setShowBookStory(false);
+  //   setRevealStage('revealing');
+  // }, []);
+  //
+  // useLayoutEffect(() => {
+  //   if (pendingScrollAdjustRef.current !== null) {
+  //     const targetY = pendingScrollAdjustRef.current;
+  //     pendingScrollAdjustRef.current = null;
+  //     window.scrollTo({ top: targetY, behavior: 'instant' });
+  //   }
+  // }, [showBookStory]);
+  const revealStage = 'ready';
 
   useEffect(() => {
     if (currentPage !== 'home' || revealStage === 'waiting') return undefined;
@@ -192,13 +195,13 @@ function App() {
 
   return (
     <main>
-      {showBookStory && currentPage === 'home' && (
+      {/* {showBookStory && currentPage === 'home' && (
         <BookScrollStory
           langCode={langCode}
           onReveal={handleBookStoryReveal}
           onComplete={handleBookStoryComplete}
         />
-      )}
+      )} */}
       <div className={`ld-home-shell is-${revealStage}`}>
         <Hero
           langCode={langCode}
