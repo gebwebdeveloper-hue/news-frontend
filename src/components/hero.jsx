@@ -10,7 +10,7 @@ const LANGUAGES = [
 
 const CONTENT = {
   bn: {
-    pageTitle: 'লেখক দর্পণ | সময়ের সংবাদ, সমাজের দর্পণ',
+    pageTitle: 'লেখক দর্পণ | বাংলা সাহিত্যিক পত্রিকা',
     breakingBadge: 'সর্বশেষ খবর',
     breakingNews: [
       'উচ্চমাধ্যমিক পরীক্ষার সময়সূচি প্রকাশ',
@@ -77,7 +77,7 @@ const CONTENT = {
     ],
   },
   en: {
-    pageTitle: "Lekhak Darpan | News of the Times, Mirror of Society",
+    pageTitle: 'Lekhak Darpan | Bengali Literary Magazine',
     breakingBadge: 'Breaking News',
     breakingNews: [
       'Higher Secondary Exam Schedule Released',

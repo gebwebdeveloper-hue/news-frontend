@@ -2,6 +2,25 @@ import { useEffect, useState } from 'react';
 import './adBannerSection.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const ADS_CACHE_KEY = 'ld_cached_ads_v1';
+
+function readCachedAds() {
+  try {
+    const raw = sessionStorage.getItem(ADS_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedAds(ads) {
+  try {
+    sessionStorage.setItem(ADS_CACHE_KEY, JSON.stringify(ads));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const LABELS = {
   bn: {
@@ -22,24 +41,37 @@ const LABELS = {
 
 export default function AdBannerSection({ langCode = 'bn', onOpenAdvertise }) {
   const t = LABELS[langCode] || LABELS.bn;
-  const [ads, setAds] = useState([]);
-  const [loaded, setLoaded] = useState(false);
+  const [ads, setAds] = useState(readCachedAds);
+  const [loaded, setLoaded] = useState(() => readCachedAds().length > 0);
 
   useEffect(() => {
     let ignore = false;
-    fetch(`${API_BASE}/api/ads`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
+    let retryTimer;
+
+    const loadAds = async (attempt = 0) => {
+      try {
+        const res = await fetch(`${API_BASE}/api/ads`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
         if (!ignore && Array.isArray(json?.ads)) {
           setAds(json.ads);
+          writeCachedAds(json.ads);
+          setLoaded(true);
         }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!ignore) setLoaded(true);
-      });
+      } catch {
+        if (ignore) return;
+        if (attempt < 2) {
+          retryTimer = setTimeout(() => loadAds(attempt + 1), (attempt + 1) * 1500);
+        } else {
+          setLoaded(true);
+        }
+      }
+    };
+
+    loadAds(0);
     return () => {
       ignore = true;
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 
@@ -56,7 +88,6 @@ export default function AdBannerSection({ langCode = 'bn', onOpenAdvertise }) {
                     src={ad.imageUrl}
                     alt={ad.title || t.sectionAria}
                     className="ld-ad-banner-img"
-                    loading="lazy"
                   />
                   {(ad.title || ad.subtitle) && (
                     <div className="ld-ad-banner-caption">

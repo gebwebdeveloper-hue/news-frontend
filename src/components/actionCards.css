@@ -142,3 +142,265 @@
     padding: 18px;
   }
 }
+
+.ld-action-card-btn {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Submit Writing Modal */
+.ld-writing-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  background-color: rgba(20, 12, 8, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ld-writing-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #8b0c10;
+  background-color: #fbf5e8;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+}
+
+.ld-writing-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 24px;
+  background: linear-gradient(180deg, #8b0c10 0%, #6b070a 100%);
+  color: #ffffff;
+}
+
+.ld-writing-modal-header h3 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ld-writing-modal-header p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ld-writing-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 26px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.ld-writing-form {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ld-writing-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ld-writing-form label span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a3726;
+}
+
+.ld-writing-form input,
+.ld-writing-form select,
+.ld-writing-form textarea {
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #cdb894;
+  background-color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1a120b;
+}
+
+.ld-writing-form textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.55;
+}
+
+.ld-writing-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ld-writing-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ld-writing-field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a3726;
+}
+
+.ld-writing-select {
+  position: relative;
+}
+
+.ld-writing-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #cdb894;
+  background-color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a120b;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ld-writing-select.is-open .ld-writing-select-trigger,
+.ld-writing-select-trigger:focus-visible {
+  outline: none;
+  border-color: #8b0c10;
+  box-shadow: 0 0 0 3px rgba(139, 12, 16, 0.12);
+}
+
+.ld-writing-select-chevron {
+  width: 16px;
+  height: 16px;
+  color: #6b523b;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.ld-writing-select.is-open .ld-writing-select-chevron {
+  transform: rotate(180deg);
+  color: #8b0c10;
+}
+
+.ld-writing-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border-radius: 10px;
+  border: 1px solid #d4c4aa;
+  background-color: #fffdf9;
+  box-shadow: 0 14px 32px rgba(42, 24, 12, 0.18);
+}
+
+.ld-writing-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2b1d12;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ld-writing-select-option:hover {
+  background-color: #f6efe2;
+}
+
+.ld-writing-select-option.is-selected {
+  background-color: #8b0c10;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ld-writing-select-check {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.ld-writing-msg-err {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.ld-writing-msg-ok {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: #dcfce7;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.ld-writing-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ld-writing-cancel-btn {
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 1.5px solid #1a120b;
+  background-color: #ffffff;
+  color: #1a120b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ld-writing-submit-btn {
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.ld-writing-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .ld-writing-form-row {
+    grid-template-columns: 1fr;
+  }
+}
