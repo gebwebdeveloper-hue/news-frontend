@@ -4,6 +4,13 @@ import './AdminManageHome.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const DEFAULT_BG_URL = '/Vintage Library Bookshelf Background.png';
+const DEFAULT_COLORS = {
+  titleHighlight: '#a31116',
+  titleMain: '#17120d',
+  subtitle: '#3a2c1e',
+  buttonBg: '#b23612',
+  buttonText: '#fffaf0',
+};
 
 export default function AdminManageHome({ adminToken }) {
   const [loading, setLoading] = useState(true);
@@ -87,6 +94,10 @@ export default function AdminManageHome({ adminToken }) {
     subtitleLine2: '',
     cta: '',
   };
+  const currentColors = {
+    ...DEFAULT_COLORS,
+    ...(currentSlide?.colors || {}),
+  };
 
   const updateField = (field, value) => {
     setSlides((prev) =>
@@ -98,6 +109,36 @@ export default function AdminManageHome({ adminToken }) {
                 ...slide[editLang],
                 [field]: value,
               },
+            }
+          : slide
+      )
+    );
+  };
+
+  const updateColor = (colorKey, value) => {
+    setSlides((prev) =>
+      prev.map((slide, idx) =>
+        idx === activeSlideIdx
+          ? {
+              ...slide,
+              colors: {
+                ...DEFAULT_COLORS,
+                ...(slide.colors || {}),
+                [colorKey]: value,
+              },
+            }
+          : slide
+      )
+    );
+  };
+
+  const resetColors = () => {
+    setSlides((prev) =>
+      prev.map((slide, idx) =>
+        idx === activeSlideIdx
+          ? {
+              ...slide,
+              colors: { ...DEFAULT_COLORS },
             }
           : slide
       )
@@ -231,7 +272,7 @@ export default function AdminManageHome({ adminToken }) {
               className="ld-adm-btn-secondary"
               onClick={() => setCropTarget('desktop')}
             >
-              {activeBgFile ? 'Change / Crop Desktop' : 'Upload Desktop'}
+              {activeDesktopMediaType === 'image' ? 'Adjust / Upload Desktop' : 'Upload Desktop'}
             </button>
             <button
               type="button"
@@ -266,13 +307,21 @@ export default function AdminManageHome({ adminToken }) {
           )}
           <div className="ld-adm-home-preview-overlay">
             <h4>
-              <span className="is-red">{currentFields.titleHighlight}</span>{' '}
-              <span>{currentFields.titleMain}</span>
+              <span style={{ color: currentColors.titleHighlight }}>{currentFields.titleHighlight}</span>{' '}
+              <span style={{ color: currentColors.titleMain }}>{currentFields.titleMain}</span>
             </h4>
-            <p>
+            <p style={{ color: currentColors.subtitle }}>
               {currentFields.subtitleLine1} {currentFields.subtitleLine2}
             </p>
-            <span className="ld-adm-home-preview-cta">{currentFields.cta || 'Read More'} →</span>
+            <span
+              className="ld-adm-home-preview-cta"
+              style={{
+                backgroundColor: currentColors.buttonBg,
+                color: currentColors.buttonText,
+              }}
+            >
+              {currentFields.cta || 'Read More'} →
+            </span>
           </div>
         </div>
 
@@ -304,7 +353,7 @@ export default function AdminManageHome({ adminToken }) {
               className="ld-adm-btn-secondary"
               onClick={() => setCropTarget('mobile')}
             >
-              {activeMobileBgFile || hasCustomMobileBg ? 'Change / Crop Mobile' : 'Upload Mobile'}
+              {activeMobileMediaType === 'image' ? 'Adjust / Upload Mobile' : 'Upload Mobile'}
             </button>
             <button
               type="button"
@@ -340,13 +389,21 @@ export default function AdminManageHome({ adminToken }) {
             )}
             <div className="ld-adm-home-preview-overlay">
               <h4>
-                <span className="is-red">{currentFields.titleHighlight}</span>{' '}
-                <span>{currentFields.titleMain}</span>
+                <span style={{ color: currentColors.titleHighlight }}>{currentFields.titleHighlight}</span>{' '}
+                <span style={{ color: currentColors.titleMain }}>{currentFields.titleMain}</span>
               </h4>
-              <p>
+              <p style={{ color: currentColors.subtitle }}>
                 {currentFields.subtitleLine1} {currentFields.subtitleLine2}
               </p>
-              <span className="ld-adm-home-preview-cta">{currentFields.cta || 'Read More'} →</span>
+              <span
+                className="ld-adm-home-preview-cta"
+                style={{
+                  backgroundColor: currentColors.buttonBg,
+                  color: currentColors.buttonText,
+                }}
+              >
+                {currentFields.cta || 'Read More'} →
+              </span>
             </div>
           </div>
         </div>
@@ -467,6 +524,79 @@ export default function AdminManageHome({ adminToken }) {
                 placeholder="e.g. Browse All Sections"
               />
             </label>
+
+            <div className="ld-adm-home-colors-wrap ld-adm-home-span">
+              <div className="ld-adm-home-colors-head">
+                <div>
+                  <strong>Text &amp; Button Colours (Slide {activeSlideIdx + 1})</strong>
+                  <span>Customize colours to match this slide&apos;s background image.</span>
+                </div>
+                <button type="button" className="ld-adm-btn-secondary" onClick={resetColors}>
+                  Reset Colours
+                </button>
+              </div>
+              <div className="ld-adm-home-colors-grid">
+                <label className="ld-adm-color-field">
+                  <span>Highlight Title</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={currentColors.titleHighlight}
+                      onChange={(e) => updateColor('titleHighlight', e.target.value)}
+                    />
+                    <code>{currentColors.titleHighlight}</code>
+                  </div>
+                </label>
+
+                <label className="ld-adm-color-field">
+                  <span>Main Title</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={currentColors.titleMain}
+                      onChange={(e) => updateColor('titleMain', e.target.value)}
+                    />
+                    <code>{currentColors.titleMain}</code>
+                  </div>
+                </label>
+
+                <label className="ld-adm-color-field">
+                  <span>Tagline Text</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={currentColors.subtitle}
+                      onChange={(e) => updateColor('subtitle', e.target.value)}
+                    />
+                    <code>{currentColors.subtitle}</code>
+                  </div>
+                </label>
+
+                <label className="ld-adm-color-field">
+                  <span>Button Background</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={currentColors.buttonBg}
+                      onChange={(e) => updateColor('buttonBg', e.target.value)}
+                    />
+                    <code>{currentColors.buttonBg}</code>
+                  </div>
+                </label>
+
+                <label className="ld-adm-color-field">
+                  <span>Button Text</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={currentColors.buttonText}
+                      onChange={(e) => updateColor('buttonText', e.target.value)}
+                    />
+                    <code>{currentColors.buttonText}</code>
+                  </div>
+                </label>
+              </div>
+            </div>
           </div>
         )}
 
@@ -484,8 +614,19 @@ export default function AdminManageHome({ adminToken }) {
       <HeroImageCropModal
         isOpen={Boolean(cropTarget)}
         variant={cropTarget || 'desktop'}
+        initialImageUrl={
+          cropTarget === 'mobile'
+            ? activeMobileMediaType === 'image'
+              ? activeMobilePreviewBg
+              : ''
+            : activeDesktopMediaType === 'image'
+            ? activePreviewBg
+            : ''
+        }
         onClose={() => setCropTarget(null)}
         previewSlide={currentFields}
+        previewColors={currentColors}
+        onChangeColor={updateColor}
         onApply={(croppedFile) => {
           if (cropTarget === 'mobile') {
             setMobileBgFiles((prev) => ({ ...prev, [activeSlideIdx]: croppedFile }));

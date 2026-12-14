@@ -1,0 +1,135 @@
+.ld-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #0b0704;
+  overflow: hidden;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.ld-intro-overlay.is-exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ld-intro-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ld-intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, transparent 48%, rgba(10, 6, 3, 0.52) 100%),
+    linear-gradient(180deg, rgba(10, 6, 3, 0.36) 0%, transparent 22%, transparent 74%, rgba(10, 6, 3, 0.8) 100%);
+}
+
+.ld-intro-top {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 2;
+}
+
+.ld-intro-skip {
+  padding: 8px 16px;
+  background-color: rgba(247, 235, 211, 0.92);
+  color: #1a120b;
+  border: 1.5px solid #1a120b;
+  box-shadow: 3px 3px 0 #1a120b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease;
+}
+
+.ld-intro-skip:hover {
+  background-color: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a120b;
+}
+
+.ld-intro-skip:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1a120b;
+}
+
+.ld-intro-bottom {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ld-intro-caption {
+  margin: 0;
+  padding: 7px 16px;
+  background-color: rgba(16, 10, 6, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(246, 235, 212, 0.24);
+  color: #f7ebd3;
+  font-size: clamp(13.5px, 1.4vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  animation: ldIntroCaptionIn 0.4s ease;
+}
+
+@keyframes ldIntroCaptionIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ld-intro-bar-track {
+  width: 100%;
+  max-width: 420px;
+  height: 3px;
+  background-color: rgba(246, 235, 212, 0.22);
+  overflow: hidden;
+}
+
+.ld-intro-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #b23612 0%, #e8b86d 100%);
+  transform-origin: left center;
+}
+
+@media (max-width: 768px) {
+  .ld-intro-top {
+    top: 14px;
+    right: 14px;
+  }
+
+  .ld-intro-bottom {
+    left: 14px;
+    right: 14px;
+    bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-intro-overlay,
+  .ld-intro-caption {
+    transition: none;
+    animation: none;
+  }
+}

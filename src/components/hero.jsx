@@ -266,6 +266,7 @@ export default function Hero({
           bgMediaType: s.bgMediaType || 'image',
           mobileBgImageUrl: s.mobileBgImageUrl || '',
           mobileBgMediaType: s.mobileBgMediaType || 'image',
+          colors: s.colors || {},
           ...(s[langCode] || s.en || s.bn || {}),
         }))
       : t.featuredSlides;
@@ -604,16 +605,52 @@ export default function Hero({
             )}
             <div className="ld-hero-card" key={`content-${currentSlide.id}`}>
               <h1 className="ld-hero-title">
-                <span className="ld-hero-title-highlight">{currentSlide.titleHighlight}</span>{' '}
-                <span className="ld-hero-title-main">{currentSlide.titleMain}</span>
+                <span
+                  className="ld-hero-title-highlight"
+                  style={
+                    currentSlide.colors?.titleHighlight
+                      ? { color: currentSlide.colors.titleHighlight }
+                      : undefined
+                  }
+                >
+                  {currentSlide.titleHighlight}
+                </span>{' '}
+                <span
+                  className="ld-hero-title-main"
+                  style={
+                    currentSlide.colors?.titleMain
+                      ? { color: currentSlide.colors.titleMain }
+                      : undefined
+                  }
+                >
+                  {currentSlide.titleMain}
+                </span>
               </h1>
 
-              <p className="ld-hero-subtitle">
+              <p
+                className="ld-hero-subtitle"
+                style={
+                  currentSlide.colors?.subtitle
+                    ? { color: currentSlide.colors.subtitle }
+                    : undefined
+                }
+              >
                 <span>{currentSlide.subtitleLine1}</span>{' '}
                 <span>{currentSlide.subtitleLine2}</span>
               </p>
 
-              <a href="#featured-story" className="ld-hero-cta">
+              <a
+                href="#featured-story"
+                className="ld-hero-cta"
+                style={{
+                  ...(currentSlide.colors?.buttonBg
+                    ? { backgroundColor: currentSlide.colors.buttonBg }
+                    : {}),
+                  ...(currentSlide.colors?.buttonText
+                    ? { color: currentSlide.colors.buttonText }
+                    : {}),
+                }}
+              >
                 <span>{currentSlide.cta}</span>
                 <span className="ld-cta-arrow">
                   <ArrowRightIcon />

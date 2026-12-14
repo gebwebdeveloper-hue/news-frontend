@@ -36,6 +36,13 @@ const PRESETS = {
     ratioLabel: '3:4 portrait (cover)',
     title: 'Upload & Crop Newspaper Cover Page',
   },
+  adBanner: {
+    width: 1200,
+    height: 280,
+    label: '1200 × 280 px',
+    ratioLabel: '30:7 landscape (home ad banner)',
+    title: 'Upload & Adjust Home Ad Banner',
+  },
 };
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -44,9 +51,12 @@ export default function HeroImageCropModal({
   isOpen,
   variant = 'desktop',
   acceptVideo = true,
+  initialImageUrl = '',
   onClose,
   onApply,
   previewSlide,
+  previewColors,
+  onChangeColor,
 }) {
   const preset = PRESETS[variant] || PRESETS.desktop;
   const TARGET_WIDTH = preset.width;
@@ -77,9 +87,58 @@ export default function HeroImageCropModal({
 
   useEffect(() => {
     return () => {
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      if (sourceUrl && sourceUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(sourceUrl);
+      }
     };
   }, [sourceUrl]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSourceUrl('');
+      setSourceFile(null);
+      setMediaType('image');
+      setNaturalSize({ w: 0, h: 0 });
+      setZoom(1);
+      setOffset({ x: 0, y: 0 });
+      setError('');
+      return undefined;
+    }
+
+    if (!initialImageUrl) return undefined;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(initialImageUrl);
+        if (!res.ok) throw new Error('Fetch failed');
+        const blob = await res.blob();
+        if (cancelled) return;
+        const file = new File([blob], 'existing-image.jpg', {
+          type: blob.type || 'image/jpeg',
+        });
+        const objectUrl = URL.createObjectURL(blob);
+        setSourceFile(file);
+        setMediaType('image');
+        setSourceUrl(objectUrl);
+        setZoom(1);
+        setOffset({ x: 0, y: 0 });
+        setError('');
+      } catch {
+        if (!cancelled) {
+          setSourceFile(null);
+          setMediaType('image');
+          setSourceUrl(initialImageUrl);
+          setZoom(1);
+          setOffset({ x: 0, y: 0 });
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, initialImageUrl]);
 
   if (!isOpen) return null;
 
@@ -338,6 +397,7 @@ export default function HeroImageCropModal({
                 <img
                   ref={imgRef}
                   src={sourceUrl}
+                  crossOrigin="anonymous"
                   alt="Crop preview"
                   className="ld-adm-crop-img"
                   style={getPreviewImgStyle()}
@@ -354,13 +414,45 @@ export default function HeroImageCropModal({
               {showOverlay && previewSlide && (
                 <div className="ld-adm-crop-home-overlay" aria-hidden="true">
                   <h4>
-                    <span className="is-red">{previewSlide.titleHighlight}</span>{' '}
-                    <span>{previewSlide.titleMain}</span>
+                    <span
+                      style={
+                        previewColors?.titleHighlight
+                          ? { color: previewColors.titleHighlight }
+                          : undefined
+                      }
+                    >
+                      {previewSlide.titleHighlight}
+                    </span>{' '}
+                    <span
+                      style={
+                        previewColors?.titleMain
+                          ? { color: previewColors.titleMain }
+                          : undefined
+                      }
+                    >
+                      {previewSlide.titleMain}
+                    </span>
                   </h4>
-                  <p>
+                  <p
+                    style={
+                      previewColors?.subtitle ? { color: previewColors.subtitle } : undefined
+                    }
+                  >
                     {previewSlide.subtitleLine1} {previewSlide.subtitleLine2}
                   </p>
-                  <span className="ld-adm-home-preview-cta">{previewSlide.cta || 'Read More'} →</span>
+                  <span
+                    className="ld-adm-home-preview-cta"
+                    style={{
+                      ...(previewColors?.buttonBg
+                        ? { backgroundColor: previewColors.buttonBg }
+                        : {}),
+                      ...(previewColors?.buttonText
+                        ? { color: previewColors.buttonText }
+                        : {}),
+                    }}
+                  >
+                    {previewSlide.cta || 'Read More'} →
+                  </span>
                 </div>
               )}
 
@@ -395,6 +487,66 @@ export default function HeroImageCropModal({
                 </label>
               )}
             </div>
+
+            {showOverlay && previewSlide && onChangeColor && previewColors && (
+              <div className="ld-adm-home-colors-grid" style={{ marginTop: '10px' }}>
+                <label className="ld-adm-color-field">
+                  <span>Highlight</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={previewColors.titleHighlight}
+                      onChange={(e) => onChangeColor('titleHighlight', e.target.value)}
+                    />
+                    <code>{previewColors.titleHighlight}</code>
+                  </div>
+                </label>
+                <label className="ld-adm-color-field">
+                  <span>Title</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={previewColors.titleMain}
+                      onChange={(e) => onChangeColor('titleMain', e.target.value)}
+                    />
+                    <code>{previewColors.titleMain}</code>
+                  </div>
+                </label>
+                <label className="ld-adm-color-field">
+                  <span>Tagline</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={previewColors.subtitle}
+                      onChange={(e) => onChangeColor('subtitle', e.target.value)}
+                    />
+                    <code>{previewColors.subtitle}</code>
+                  </div>
+                </label>
+                <label className="ld-adm-color-field">
+                  <span>Button Bg</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={previewColors.buttonBg}
+                      onChange={(e) => onChangeColor('buttonBg', e.target.value)}
+                    />
+                    <code>{previewColors.buttonBg}</code>
+                  </div>
+                </label>
+                <label className="ld-adm-color-field">
+                  <span>Button Text</span>
+                  <div className="ld-adm-color-input-row">
+                    <input
+                      type="color"
+                      value={previewColors.buttonText}
+                      onChange={(e) => onChangeColor('buttonText', e.target.value)}
+                    />
+                    <code>{previewColors.buttonText}</code>
+                  </div>
+                </label>
+              </div>
+            )}
           </>
         )}
 

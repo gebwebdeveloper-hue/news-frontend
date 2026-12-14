@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Hero from './components/hero';
+import BookScrollStory from './components/BookScrollStory';
 import ReadNewspaper from './components/readNewspaper';
 import DiscussionCenter from './components/discussionCenter';
 import ActionCards from './components/actionCards';
@@ -35,6 +36,75 @@ function App() {
   const [user, setUser] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [selectedEditionDate, setSelectedEditionDate] = useState('');
+  const [showBookStory, setShowBookStory] = useState(() => getPageFromHash() === 'home');
+  const [revealStage, setRevealStage] = useState(() =>
+    getPageFromHash() === 'home' ? 'waiting' : 'ready'
+  );
+  const pendingScrollAdjustRef = useRef(null);
+
+  const handleBookStoryReveal = useCallback(() => {
+    setRevealStage('revealing');
+  }, []);
+
+  const handleBookStoryComplete = useCallback((removedHeight) => {
+    pendingScrollAdjustRef.current = Math.max(0, window.scrollY - removedHeight);
+    setShowBookStory(false);
+    setRevealStage('revealing');
+  }, []);
+
+  useLayoutEffect(() => {
+    if (pendingScrollAdjustRef.current !== null) {
+      const targetY = pendingScrollAdjustRef.current;
+      pendingScrollAdjustRef.current = null;
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    }
+  }, [showBookStory]);
+
+  useEffect(() => {
+    if (currentPage !== 'home' || revealStage === 'waiting') return undefined;
+
+    const selector =
+      '.ld-discussion-card, .ld-issue-card, .ld-action-card, .ld-ad-banner-card, .ld-ad-placeholder-card, .ld-footer';
+    const elements = Array.from(document.querySelectorAll(selector));
+    if (elements.length === 0) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      elements.forEach((el) => el.classList.add('is-in-view'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    const container = document.querySelector('.ld-home-sections');
+    let mutationObserver;
+    if (container && typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(() => {
+        container.querySelectorAll(selector).forEach((el) => {
+          if (!el.classList.contains('is-in-view')) {
+            observer.observe(el);
+          }
+        });
+      });
+      mutationObserver.observe(container, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [currentPage, revealStage]);
 
   const fetchMe = useCallback(async (authToken) => {
     if (!authToken) {
@@ -122,67 +192,76 @@ function App() {
 
   return (
     <main>
-      <Hero
-        langCode={langCode}
-        onLangChange={setLangCode}
-        currentPage={currentPage}
-        onNavigate={navigateTo}
-        user={user}
-        onOpenAuth={() => setAuthModalOpen(true)}
-        onLogout={handleLogout}
-      />
-      {currentPage === 'read-newspaper' ? (
-        <ReadNewspaper
+      {showBookStory && currentPage === 'home' && (
+        <BookScrollStory
           langCode={langCode}
-          onBackHome={() => navigateTo('home', '#home')}
-          token={token}
+          onReveal={handleBookStoryReveal}
+          onComplete={handleBookStoryComplete}
+        />
+      )}
+      <div className={`ld-home-shell is-${revealStage}`}>
+        <Hero
+          langCode={langCode}
+          onLangChange={setLangCode}
+          currentPage={currentPage}
+          onNavigate={navigateTo}
           user={user}
           onOpenAuth={() => setAuthModalOpen(true)}
           onLogout={handleLogout}
-          refreshUser={() => fetchMe(token)}
-          initialDate={selectedEditionDate}
         />
-      ) : currentPage === 'games' ? (
-        <GamesSection
-          langCode={langCode}
-          onBackHome={() => navigateTo('home', '#home')}
-          user={user}
-          token={token}
-          onOpenAuth={() => setAuthModalOpen(true)}
-        />
-      ) : currentPage === 'know-writers' ? (
-        <KnowWriters langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
-      ) : currentPage === 'subscription' ? (
-        <SubscriptionPage
-          langCode={langCode}
-          onBackHome={() => navigateTo('home', '#home')}
-          onNavigateRead={() => navigateTo('read-newspaper', '#read-newspaper')}
-          onOpenEdition={(date) => {
-            setSelectedEditionDate(date);
-            navigateTo('read-newspaper', '#read-newspaper');
-          }}
-          user={user}
-          token={token}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          refreshUser={() => fetchMe(token)}
-        />
-      ) : (
-        <>
-          <DiscussionCenter langCode={langCode} />
-          <ActionCards langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
-          <AdBannerSection langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
-          <AdvertiseSection
+        {currentPage === 'read-newspaper' ? (
+          <ReadNewspaper
             langCode={langCode}
-            isOpen={advertiseOpen}
-            onClose={() => setAdvertiseOpen(false)}
+            onBackHome={() => navigateTo('home', '#home')}
+            token={token}
+            user={user}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onLogout={handleLogout}
+            refreshUser={() => fetchMe(token)}
+            initialDate={selectedEditionDate}
           />
-        </>
-      )}
-      <Footer
-        langCode={langCode}
-        onNavigate={navigateTo}
-        onOpenAdvertise={handleOpenAdvertise}
-      />
+        ) : currentPage === 'games' ? (
+          <GamesSection
+            langCode={langCode}
+            onBackHome={() => navigateTo('home', '#home')}
+            user={user}
+            token={token}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        ) : currentPage === 'know-writers' ? (
+          <KnowWriters langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
+        ) : currentPage === 'subscription' ? (
+          <SubscriptionPage
+            langCode={langCode}
+            onBackHome={() => navigateTo('home', '#home')}
+            onNavigateRead={() => navigateTo('read-newspaper', '#read-newspaper')}
+            onOpenEdition={(date) => {
+              setSelectedEditionDate(date);
+              navigateTo('read-newspaper', '#read-newspaper');
+            }}
+            user={user}
+            token={token}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            refreshUser={() => fetchMe(token)}
+          />
+        ) : (
+          <div className="ld-home-sections">
+            <DiscussionCenter langCode={langCode} />
+            <ActionCards langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
+            <AdBannerSection langCode={langCode} onOpenAdvertise={handleOpenAdvertise} />
+            <AdvertiseSection
+              langCode={langCode}
+              isOpen={advertiseOpen}
+              onClose={() => setAdvertiseOpen(false)}
+            />
+          </div>
+        )}
+        <Footer
+          langCode={langCode}
+          onNavigate={navigateTo}
+          onOpenAdvertise={handleOpenAdvertise}
+        />
+      </div>
       <AuthModal
         isOpen={authModalOpen}
         langCode={langCode}

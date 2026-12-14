@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import HeroImageCropModal from './HeroImageCropModal';
 import './AdminAdvertise.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -23,6 +24,7 @@ export default function AdminAdvertise({
   const [adsLoading, setAdsLoading] = useState(true);
   const [editingAdId, setEditingAdId] = useState(null);
   const [uploadingAd, setUploadingAd] = useState(false);
+  const [cropModalOpen, setCropModalOpen] = useState(false);
   const [savingAd, setSavingAd] = useState(false);
   const [adForm, setAdForm] = useState({
     title: '',
@@ -59,9 +61,7 @@ export default function AdminAdvertise({
     return () => clearTimeout(timer);
   }, [adMsg.text]);
 
-  const handleAdImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
+  const uploadAdImageFile = async (file) => {
     if (!file) return;
     setUploadingAd(true);
     setAdMsg({ type: '', text: '' });
@@ -76,7 +76,7 @@ export default function AdminAdvertise({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to upload banner image');
       setAdForm((p) => ({ ...p, imageUrl: json.imageUrl }));
-      setAdMsg({ type: 'success', text: 'Banner image uploaded.' });
+      setAdMsg({ type: 'success', text: 'Banner image cropped & uploaded.' });
     } catch (err) {
       setAdMsg({ type: 'error', text: err.message });
     } finally {
@@ -257,21 +257,20 @@ export default function AdminAdvertise({
         <form className="ld-adm-ad-form" onSubmit={handleAddAd}>
           <div className="ld-adm-ad-form-grid">
             <div className="ld-adm-ad-field">
-              <span>Banner Image *</span>
+              <span>Banner Image * (1200 × 280 px)</span>
               <div className="ld-adm-ad-upload-row">
-                {adForm.imageUrl && (
-                  <img src={adForm.imageUrl} alt="Banner preview" className="ld-adm-ad-preview" />
-                )}
-                <label className="ld-adm-btn-secondary ld-adm-ad-upload-btn">
-                  {uploadingAd ? 'Uploading...' : adForm.imageUrl ? 'Change Image' : 'Upload Image'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    disabled={uploadingAd}
-                    onChange={handleAdImageUpload}
-                  />
-                </label>
+                <button
+                  type="button"
+                  className="ld-adm-btn-secondary ld-adm-ad-upload-btn"
+                  disabled={uploadingAd}
+                  onClick={() => setCropModalOpen(true)}
+                >
+                  {uploadingAd
+                    ? 'Uploading...'
+                    : adForm.imageUrl
+                    ? 'Change & Adjust Image'
+                    : 'Upload & Adjust Image'}
+                </button>
               </div>
             </div>
 
@@ -320,7 +319,45 @@ export default function AdminAdvertise({
               </button>
             </div>
           </div>
+
+          {adForm.imageUrl && (
+            <div className="ld-adm-ad-live-preview-wrap">
+              <div className="ld-adm-ad-live-preview-head">
+                <span>Live Banner Preview (1200 × 280 px)</span>
+                <button
+                  type="button"
+                  className="ld-adm-ad-adjust-link"
+                  onClick={() => setCropModalOpen(true)}
+                >
+                  Adjust Existing Image
+                </button>
+              </div>
+              <div className="ld-adm-ad-live-card">
+                <span className="ld-adm-ad-live-badge">AD</span>
+                <img
+                  src={adForm.imageUrl}
+                  alt={adForm.title || 'Banner preview'}
+                  className="ld-adm-ad-live-img"
+                />
+                {(adForm.title || adForm.subtitle) && (
+                  <div className="ld-adm-ad-live-caption">
+                    {adForm.title && <h4>{adForm.title}</h4>}
+                    {adForm.subtitle && <p>{adForm.subtitle}</p>}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </form>
+
+        <HeroImageCropModal
+          isOpen={cropModalOpen}
+          variant="adBanner"
+          acceptVideo={false}
+          initialImageUrl={adForm.imageUrl}
+          onClose={() => setCropModalOpen(false)}
+          onApply={(file) => uploadAdImageFile(file)}
+        />
       </div>
 
       <div className="ld-adm-card">

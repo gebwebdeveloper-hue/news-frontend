@@ -24,7 +24,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--surface-page);
   color: var(--text-primary);
   font-family: var(--font-bengali);
@@ -44,4 +44,101 @@ a {
 
 button {
   font-family: inherit;
+}
+
+/* Staggered homepage reveal after book scroll animation */
+.ld-home-shell.is-waiting .ld-header,
+.ld-home-shell.is-waiting .ld-nav,
+.ld-home-shell.is-waiting .ld-hero-section,
+.ld-home-shell.is-waiting .ld-home-sections {
+  opacity: 0;
+}
+
+.ld-home-shell.is-revealing .ld-header {
+  animation: ldRevealDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.ld-home-shell.is-revealing .ld-nav {
+  animation: ldRevealDown 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+.ld-home-shell.is-revealing .ld-hero-section {
+  animation: ldRevealUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
+}
+
+/* Scroll-triggered reveal for lower homepage cards & footer */
+.ld-home-sections .ld-discussion-card,
+.ld-home-sections .ld-issue-card,
+.ld-home-sections .ld-action-card,
+.ld-home-sections .ld-ad-banner-card,
+.ld-home-sections .ld-ad-placeholder-card,
+.ld-home-shell .ld-footer {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ld-home-sections .ld-issue-card,
+.ld-home-sections .ld-action-card:nth-child(2) {
+  transition-delay: 0.16s;
+}
+
+.ld-home-sections .ld-discussion-card.is-in-view,
+.ld-home-sections .ld-issue-card.is-in-view,
+.ld-home-sections .ld-action-card.is-in-view,
+.ld-home-sections .ld-ad-banner-card.is-in-view,
+.ld-home-sections .ld-ad-placeholder-card.is-in-view,
+.ld-home-shell .ld-footer.is-in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes ldRevealDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ldRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-home-shell.is-waiting .ld-header,
+  .ld-home-shell.is-waiting .ld-nav,
+  .ld-home-shell.is-waiting .ld-hero-section,
+  .ld-home-shell.is-waiting .ld-home-sections {
+    opacity: 1;
+  }
+
+  .ld-home-shell.is-revealing .ld-header,
+  .ld-home-shell.is-revealing .ld-nav,
+  .ld-home-shell.is-revealing .ld-hero-section {
+    animation: none;
+  }
+
+  .ld-home-sections .ld-discussion-card,
+  .ld-home-sections .ld-issue-card,
+  .ld-home-sections .ld-action-card,
+  .ld-home-sections .ld-ad-banner-card,
+  .ld-home-sections .ld-ad-placeholder-card,
+  .ld-home-shell .ld-footer {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
