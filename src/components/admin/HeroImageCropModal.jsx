@@ -57,6 +57,9 @@ export default function HeroImageCropModal({
   previewSlide,
   previewColors,
   onChangeColor,
+  onChangeField,
+  editLang = 'en',
+  onChangeLang,
 }) {
   const preset = PRESETS[variant] || PRESETS.desktop;
   const TARGET_WIDTH = preset.width;
@@ -545,6 +548,78 @@ export default function HeroImageCropModal({
                     <code>{previewColors.buttonText}</code>
                   </div>
                 </label>
+              </div>
+            )}
+
+            {showOverlay && previewSlide && onChangeField && (
+              <div className="ld-adm-home-colors-wrap" style={{ marginTop: '10px' }}>
+                <div className="ld-adm-home-colors-head">
+                  <strong>Edit Slide Text ({editLang === 'bn' ? 'বাংলা' : 'English'})</strong>
+                  {onChangeLang && (
+                    <div className="ld-adm-filter-pills" role="tablist" aria-label="Edit language">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={editLang === 'en'}
+                        className={`ld-adm-filter-pill ${editLang === 'en' ? 'is-selected' : ''}`}
+                        onClick={() => onChangeLang('en')}
+                      >
+                        English
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={editLang === 'bn'}
+                        className={`ld-adm-filter-pill ${editLang === 'bn' ? 'is-selected' : ''}`}
+                        onClick={() => onChangeLang('bn')}
+                      >
+                        বাংলা
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="ld-adm-home-fields">
+                  <label className="ld-adm-field">
+                    <span>Title Highlight</span>
+                    <input
+                      type="text"
+                      value={previewSlide.titleHighlight || ''}
+                      onChange={(e) => onChangeField('titleHighlight', e.target.value)}
+                    />
+                  </label>
+                  <label className="ld-adm-field">
+                    <span>Title Main</span>
+                    <input
+                      type="text"
+                      value={previewSlide.titleMain || ''}
+                      onChange={(e) => onChangeField('titleMain', e.target.value)}
+                    />
+                  </label>
+                  <label className="ld-adm-field">
+                    <span>Tagline Line 1</span>
+                    <input
+                      type="text"
+                      value={previewSlide.subtitleLine1 || ''}
+                      onChange={(e) => onChangeField('subtitleLine1', e.target.value)}
+                    />
+                  </label>
+                  <label className="ld-adm-field">
+                    <span>Tagline Line 2</span>
+                    <input
+                      type="text"
+                      value={previewSlide.subtitleLine2 || ''}
+                      onChange={(e) => onChangeField('subtitleLine2', e.target.value)}
+                    />
+                  </label>
+                  <label className="ld-adm-field ld-adm-home-span">
+                    <span>Button Text (CTA)</span>
+                    <input
+                      type="text"
+                      value={previewSlide.cta || ''}
+                      onChange={(e) => onChangeField('cta', e.target.value)}
+                    />
+                  </label>
+                </div>
               </div>
             )}
           </>

@@ -288,7 +288,17 @@ export default function AdminManageHome({ adminToken }) {
         </div>
 
         <div
-          className="ld-adm-home-preview"
+          className="ld-adm-home-preview is-clickable"
+          role="button"
+          tabIndex={0}
+          title="Click to adjust or change desktop image"
+          onClick={() => setCropTarget('desktop')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setCropTarget('desktop');
+            }
+          }}
           style={
             activeDesktopMediaType === 'image'
               ? { backgroundImage: `url('${activePreviewBg}')` }
@@ -370,7 +380,17 @@ export default function AdminManageHome({ adminToken }) {
 
         <div className="ld-adm-home-mobile-frame">
           <div
-            className="ld-adm-home-preview is-mobile-preview"
+            className="ld-adm-home-preview is-mobile-preview is-clickable"
+            role="button"
+            tabIndex={0}
+            title="Click to adjust or change mobile image"
+            onClick={() => setCropTarget('mobile')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setCropTarget('mobile');
+              }
+            }}
             style={
               activeMobileMediaType === 'image'
                 ? { backgroundImage: `url('${activeMobilePreviewBg}')` }
@@ -627,6 +647,9 @@ export default function AdminManageHome({ adminToken }) {
         previewSlide={currentFields}
         previewColors={currentColors}
         onChangeColor={updateColor}
+        onChangeField={updateField}
+        editLang={editLang}
+        onChangeLang={setEditLang}
         onApply={(croppedFile) => {
           if (cropTarget === 'mobile') {
             setMobileBgFiles((prev) => ({ ...prev, [activeSlideIdx]: croppedFile }));

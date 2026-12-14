@@ -332,7 +332,19 @@ export default function AdminAdvertise({
                   Adjust Existing Image
                 </button>
               </div>
-              <div className="ld-adm-ad-live-card">
+              <div
+                className="ld-adm-ad-live-card is-clickable"
+                role="button"
+                tabIndex={0}
+                title="Click to adjust banner image"
+                onClick={() => setCropModalOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setCropModalOpen(true);
+                  }
+                }}
+              >
                 <span className="ld-adm-ad-live-badge">AD</span>
                 <img
                   src={adForm.imageUrl}
