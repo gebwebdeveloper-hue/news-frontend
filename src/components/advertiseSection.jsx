@@ -240,9 +240,9 @@ export default function AdvertiseSection({ langCode = 'bn', isOpen = false, onCl
 
               <div className="ld-adv-direct">
                 <span className="ld-adv-direct-label">{t.contactLabel}</span>
-                <a href="mailto:info@lekhakdarpan.in">info@lekhakdarpan.in</a>
+                <a href="mailto:lekhakdarpan@gmail.com">lekhakdarpan@gmail.com</a>
                 <span aria-hidden="true">•</span>
-                <a href="tel:+919366000000">+91 93660 00000</a>
+                <a href="tel:+916033550539">+91 6033550539</a>
               </div>
             </div>
 

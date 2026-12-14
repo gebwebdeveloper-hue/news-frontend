@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .ld-dots-topbar {
@@ -126,6 +128,13 @@
   letter-spacing: 0.12em;
 }
 
+.ld-dots-room-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .ld-dots-scoreboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -137,6 +146,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid #e4d8c4;
@@ -213,8 +223,10 @@
 }
 
 .ld-dots-board {
+  --dot-size: 14px;
   display: grid;
   width: 100%;
+  box-sizing: border-box;
   margin: 6px auto;
   padding: 18px;
   border-radius: 14px;
@@ -226,8 +238,8 @@
 }
 
 .ld-dots-dot {
-  width: 14px;
-  height: 14px;
+  width: var(--dot-size);
+  height: var(--dot-size);
   border-radius: 50%;
   background-color: #2b1d12;
   z-index: 2;
@@ -460,16 +472,71 @@
     grid-template-columns: 1fr;
   }
 
+  .ld-dots-room-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .ld-dots-room-code-wrap {
+    justify-content: space-between;
+  }
+
+  .ld-dots-room-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ld-dots-room-actions .ld-game-pill {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
   .ld-dots-scoreboard {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ld-dots-score-card {
+    padding: 8px 10px;
+    gap: 7px;
+  }
+
+  .ld-dots-player-badge {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .ld-dots-player-info strong {
+    font-size: 12.5px;
+  }
+
+  .ld-dots-score-num {
+    font-size: 17px;
+    flex-shrink: 0;
   }
 
   .ld-dots-status-pill {
     grid-column: 1 / -1;
     order: -1;
+    padding: 6px 12px;
+    font-size: 12.5px;
   }
 
   .ld-dots-board {
+    --dot-size: 12px;
     padding: 12px;
+  }
+
+  .ld-dots-hline {
+    height: 20px;
+  }
+
+  .ld-dots-vline {
+    width: 18px;
   }
 }

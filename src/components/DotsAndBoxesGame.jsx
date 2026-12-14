@@ -522,20 +522,22 @@ export default function DotsAndBoxesGame({
               <div className="ld-dots-room-code-wrap">
                 <span>{labels.roomCodeLabel}</span>
                 <strong>{onlineMatch.roomCode}</strong>
+              </div>
+              <div className="ld-dots-room-actions">
                 <button type="button" className="ld-game-pill" onClick={handleCopyCode}>
                   {copied ? labels.copied : labels.copyCode}
                 </button>
+                <button
+                  type="button"
+                  className="ld-game-pill"
+                  onClick={() => {
+                    setOnlineMatch(null);
+                    setOnlineError('');
+                  }}
+                >
+                  {labels.leaveRoom}
+                </button>
               </div>
-              <button
-                type="button"
-                className="ld-game-pill"
-                onClick={() => {
-                  setOnlineMatch(null);
-                  setOnlineError('');
-                }}
-              >
-                {labels.leaveRoom}
-              </button>
             </div>
           )}
 
@@ -641,10 +643,10 @@ export default function DotsAndBoxesGame({
 
             <div
               className="ld-dots-board"
-            style={{
-              gridTemplateColumns: `repeat(${activeSize}, 16px minmax(34px, 1fr)) 16px`,
-            }}
-          >
+              style={{
+                gridTemplateColumns: `repeat(${activeSize}, var(--dot-size, 14px) minmax(0, 1fr)) var(--dot-size, 14px)`,
+              }}
+            >
             {Array.from({ length: activeSize + 1 }).map((_, r) => (
               <Fragment key={`row-${r}`}>
                 {Array.from({ length: activeSize + 1 }).map((__, c) => {
