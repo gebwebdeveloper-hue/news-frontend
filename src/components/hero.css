@@ -426,6 +426,8 @@
    3. Category Navigation Bar
    ========================================= */
 .ld-nav {
+  position: relative;
+  z-index: 40;
   background: linear-gradient(180deg, #6e0a0e 0%, #500609 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: 2px solid #3a0305;
