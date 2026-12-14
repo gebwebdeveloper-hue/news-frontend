@@ -81,9 +81,15 @@ export default function AuthModal({ isOpen, langCode = 'bn', onClose, onAuthSucc
   const formatAuthError = useCallback(
     (err) => {
       if (err?.name === 'TypeError' || /failed to fetch/i.test(err?.message || '')) {
+        const isLocal = /localhost|127\.0\.0\.1/i.test(API_BASE);
+        if (isLocal) {
+          return langCode === 'bn'
+            ? `ব্যাকএন্ড সার্ভার (${API_BASE}) চালু নেই। টার্মিনালে "cd backend && npm run dev" চালান।`
+            : `Backend server (${API_BASE}) is not running. Start it with: cd backend && npm run dev`;
+        }
         return langCode === 'bn'
-          ? 'ব্যাকএন্ড সার্ভার (localhost:5000) চালু নেই। টার্মিনালে "cd backend && npm run dev" চালান।'
-          : 'Backend server (http://localhost:5000) is not running. Start it with: cd backend && npm run dev';
+          ? 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।'
+          : 'Unable to reach the server right now. Please try again in a moment.';
       }
       return err?.message || 'Authentication failed';
     },
