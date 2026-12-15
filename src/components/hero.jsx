@@ -10,7 +10,7 @@ const LANGUAGES = [
 
 const CONTENT = {
   bn: {
-    pageTitle: 'লেখক দর্পণ | বাংলা সাহিত্যিক পত্রিকা',
+    pageTitle: 'লেখক দর্পণ | সময়ের সংবাদ, সমাজের দর্পণ',
     breakingBadge: 'সর্বশেষ খবর',
     breakingNews: [
       'উচ্চমাধ্যমিক পরীক্ষার সময়সূচি প্রকাশ',
