@@ -9,6 +9,7 @@ import AdminGames from './admin/AdminGames';
 import AdminAdvertise from './admin/AdminAdvertise';
 import AdminWritings from './admin/AdminWritings';
 import AdminWriters from './admin/AdminWriters';
+import AdminAnnouncements from './admin/AdminAnnouncements';
 import AdminSubscription from './admin/AdminSubscription';
 import './AdminPanel.css';
 
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { id: 'advertise', label: 'Advertise', subtitle: 'Advertising inquiries & status' },
   { id: 'writings', label: 'Submissions', subtitle: 'Reader writing submissions & editorial review' },
   { id: 'writers', label: 'Writers', subtitle: 'Add, edit, or remove featured writers' },
+  { id: 'announcements', label: 'Announcements', subtitle: 'Publish notices with image or PDF attachments' },
 ];
 
 function NavIcon({ id }) {
@@ -113,6 +115,14 @@ function NavIcon({ id }) {
         <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
         <line x1="16" y1="8" x2="2" y2="22" />
         <line x1="17.5" y1="15" x2="9" y2="15" />
+      </svg>
+    );
+  }
+  if (id === 'announcements') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z" />
+        <path d="M16 8.5a5 5 0 0 1 0 7" />
       </svg>
     );
   }
@@ -516,6 +526,8 @@ export default function AdminPanel({ onBackHome }) {
           {activeTab === 'subscription' && <AdminSubscription adminToken={adminToken} />}
 
           {activeTab === 'writers' && <AdminWriters adminToken={adminToken} />}
+
+          {activeTab === 'announcements' && <AdminAnnouncements adminToken={adminToken} />}
         </main>
       </div>
     </div>

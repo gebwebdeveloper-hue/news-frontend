@@ -9,6 +9,7 @@ import AdBannerSection from './components/adBannerSection';
 import AdvertiseSection from './components/advertiseSection';
 import GamesSection from './components/gamesSection';
 import KnowWriters from './components/knowWriters';
+import AnnouncementPage from './components/AnnouncementPage';
 import SubscriptionPage from './components/SubscriptionPage';
 import AdminPanel from './components/AdminPanel';
 import AuthModal from './components/AuthModal';
@@ -25,6 +26,7 @@ function getPageFromHash() {
   if (path === '/read-newspaper' || hash === '#read-newspaper') return 'read-newspaper';
   if (path === '/games' || hash === '#games') return 'games';
   if (path === '/know-writers' || hash === '#know-writers') return 'know-writers';
+  if (path === '/announcements' || hash === '#announcements') return 'announcements';
   if (path === '/subscription' || hash === '#subscription') return 'subscription';
   return 'home';
 }
@@ -156,6 +158,7 @@ function App() {
       page === 'read-newspaper' ||
       page === 'games' ||
       page === 'know-writers' ||
+      page === 'announcements' ||
       page === 'subscription'
     ) {
       window.history.pushState({}, '', `/${page}`);
@@ -233,6 +236,8 @@ function App() {
           />
         ) : currentPage === 'know-writers' ? (
           <KnowWriters langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
+        ) : currentPage === 'announcements' ? (
+          <AnnouncementPage langCode={langCode} onBackHome={() => navigateTo('home', '#home')} />
         ) : currentPage === 'subscription' ? (
           <SubscriptionPage
             langCode={langCode}

@@ -31,6 +31,7 @@ const CONTENT = {
       { id: 'home', label: 'হোম', href: '#home', isHome: true },
       { id: 'read-newspaper', label: 'পত্রিকা পড়ুন', href: '#read-newspaper' },
       { id: 'know-writers', label: 'লেখক পরিচিতি', href: '#know-writers' },
+      { id: 'announcements', label: 'ঘোষণা', href: '#announcements' },
       { id: 'games', label: 'মগজাস্ত্র', href: '#games' },
       {
         id: 'contact-for',
@@ -98,6 +99,7 @@ const CONTENT = {
       { id: 'home', label: 'Home', href: '#home', isHome: true },
       { id: 'read-newspaper', label: 'Read Newspaper', href: '#read-newspaper' },
       { id: 'know-writers', label: 'Know Writers', href: '#know-writers' },
+      { id: 'announcements', label: 'Announcements', href: '#announcements' },
       { id: 'games', label: 'Games', href: '#games' },
       {
         id: 'contact-for',
@@ -434,6 +436,7 @@ export default function Hero({
                       (item.id === 'read-newspaper' && currentPage === 'read-newspaper') ||
                       (item.id === 'games' && currentPage === 'games') ||
                       (item.id === 'know-writers' && currentPage === 'know-writers') ||
+                      (item.id === 'announcements' && currentPage === 'announcements') ||
                       (currentPage === 'home' && isActive)
                         ? 'is-active'
                         : ''
@@ -450,6 +453,9 @@ export default function Hero({
                       } else if (item.id === 'know-writers') {
                         e.preventDefault();
                         onNavigate?.('know-writers', '#know-writers');
+                      } else if (item.id === 'announcements') {
+                        e.preventDefault();
+                        onNavigate?.('announcements', '#announcements');
                       } else if (currentPage !== 'home') {
                         onNavigate?.('home', item.href || '#home');
                       }
