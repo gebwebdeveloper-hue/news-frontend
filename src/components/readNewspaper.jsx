@@ -17,7 +17,7 @@ const MONTH_NAMES = {
 const CONTENT = {
   bn: {
     backHome: 'হোমে ফিরুন',
-    pageTitle: 'দৈনিক পত্রিকা পড়ুন',
+    pageTitle: 'লেখক দর্পণ - সাহিত্যিক পত্রিকা',
     pageSubtitle: 'বছর, মাস ও দিন অনুযায়ী প্রতিদিনের ই-পেপার PDF',
     yearLabel: 'বছর',
     monthLabel: 'মাস',
@@ -91,7 +91,7 @@ const CONTENT = {
   },
   en: {
     backHome: 'Back to Home',
-    pageTitle: 'Read Daily Newspaper',
+    pageTitle: 'Lekhak Darpan - Literary Magazine',
     pageSubtitle: 'Select Year, Month & Day to automatically open the daily e-paper PDF',
     yearLabel: 'Year',
     monthLabel: 'Month',
